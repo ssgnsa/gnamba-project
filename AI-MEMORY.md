@@ -32,9 +32,9 @@
 
 ### Derniers commits
 ```
+d674ddab chore: suppression fichiers parasites (corruption shell) + mémoire
 68045a95 feat: add inter-form event subscription for lotissement:created
 84e42bee docs(memory): Phase A+B terminées (FoncierProvider + QR sanitize)
-bd1f0bd8 chore(immobilier): reformatage fetchData + Promise.allSettled
 ```
 
 ### Branches
