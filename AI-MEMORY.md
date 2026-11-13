@@ -32,12 +32,18 @@
 
 ### Derniers commits
 ```
+68045a95 feat: add inter-form event subscription for lotissement:created
+84e42bee docs(memory): Phase A+B terminées (FoncierProvider + QR sanitize)
 bd1f0bd8 chore(immobilier): reformatage fetchData + Promise.allSettled
-d8360554 fix(foncier): sanitize qr_payload + code_barre = reference
-1297bb66 feat(foncier): FoncierProvider + migration 4 formulaires (Phase A+B)
 ```
 
 ### Branches
+    archive/stash-0
+    archive/stash-1
+    archive/stash-2
+    archive/stash-3
+    archive/stash-4
+    archive/stash-5
     audit/fix-schema-site
     backup-index-2026-07-24
     backup/pre-refonte-foncier-20261107
@@ -67,6 +73,7 @@ d8360554 fix(foncier): sanitize qr_payload + code_barre = reference
     main
     refonte/clean-slate
   * refonte/foncier-v2
+    refonte/foncier-v2-events
     wip/pack-ilot
     wip/user-deactivation-guards
     remotes/origin/audit/fix-schema-site
@@ -87,8 +94,8 @@ d8360554 fix(foncier): sanitize qr_payload + code_barre = reference
     remotes/origin/refonte/foncier-v2
 <!-- /AUTO:git --><!-- AUTO:versions -->
 ### Versions
-- Node : v22.23.1
-- npm : 12.0.2
+- Node : v20.20.2
+- npm : 10.8.2
 - Vite : 8.0.2
 <!-- /AUTO:versions --><!-- AUTO:build -->
 Build & tests
