@@ -200,6 +200,8 @@ class UserApplicationService:
         if not self.auth_state.session_is_active(payload["sid"], user.id, _now()):
             raise AuthorizationError("Session révoquée ou expirée")
         current = get_user_payload(user.to_payload())
+        # L'indicateur step-up provient du claim JWT (élevé via /auth/step-up).
+        current["step_up"] = bool(payload.get("step_up", False))
         aal2 = bool(
             payload.get("aal") == 2
             and self._totp_secret_for(user)
@@ -358,6 +360,47 @@ class UserApplicationService:
             _rate_identifier(f"user:{user_id}"),
         )
         self.auth_state.revoke_user_sessions(user_id, "password_changed", _now())
+
+    def step_up(
+        self,
+        authorization: str | None,
+        password: str,
+    ) -> dict[str, Any]:
+        """Réauthentifie l'utilisateur (step-up) et émet un token avec claim step_up=True.
+
+        Vérifie le mot de passe de l'utilisateur connecté puis retourne un
+        nouvel access token marqué step_up, autorisant les opérations sensibles
+        (ex: sauvegarde des paramètres) pour la durée de vie du token.
+        """
+        if not authorization or not authorization.startswith("Bearer "):
+            raise AuthorizationError("Authorization header manquant")
+
+        # Valider la session courante (même logique que get_current_user).
+        user = self.get_current_user(authorization)
+        user_model = self.user_repository.get_by_id(user["id"])
+        if not user_model or not user_model.is_active:
+            raise AuthorizationError("Utilisateur introuvable ou inactif")
+
+        # Vérifier le mot de passe.
+        if not verify_password(password, user_model.password_hash):
+            raise AuthenticationError("Mot de passe incorrect.")
+
+        # Récupérer le session_id du token existant pour le conserver.
+        payload = require_token(authorization.split(" ", 1)[1])
+        session_id = payload.get("sid")
+        if not session_id:
+            raise AuthorizationError("Token invalide")
+
+        # Émettre un nouvel access token marqué step_up=True.
+        user_payload = get_user_payload(user_model.to_payload())
+        user_payload["step_up"] = True
+        access_token = issue_token(user_payload, "access", session_id, step_up=True)
+
+        return {
+            "access_token": access_token,
+            "user": user_payload,
+        }
+
     def setup_mfa(self, user: User) -> dict[str, Any]:
         """Génère un secret TOTP, le stocke, et retourne les détails de setup."""
         import base64

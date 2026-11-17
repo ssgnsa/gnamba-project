@@ -21,6 +21,7 @@ from app.schemas.auth import (
     PasswordForgotRequest,
     PasswordResetRequest,
     RefreshTokenResponse,
+    StepUpRequest,
 )
 from app.services.auth_service import AuthService
 
@@ -224,6 +225,26 @@ def change_password(
         return {"status": "ok", "message": "Mot de passe mis à jour. Veuillez vous reconnecter."}
     except (AuthenticationError, AuthorizationError) as exc:
         raise get_http_exception_for_error(exc) from exc
+
+
+@router.post("/step-up", response_model=AuthTokenResponse)
+def step_up(
+    payload: StepUpRequest,
+    authorization: str | None = Header(default=None),
+    auth_service: AuthService = Depends(get_auth_service),
+) -> AuthTokenResponse:
+    """Réauthentification step-up : vérifie le mot de passe et émet un token
+    marqué step_up=True, autorisant les opérations sensibles (ex: settings)."""
+    try:
+        result = auth_service.step_up(authorization, payload.password)
+        return AuthTokenResponse(
+            access_token=result["access_token"],
+            user=result["user"],
+        )
+    except (AuthenticationError, AuthorizationError) as exc:
+        raise get_http_exception_for_error(exc) from exc
+
+
 @router.post("/mfa/setup", response_model=MfaSetupResponse)
 def setup_mfa(request: Request, authorization: str | None = Header(default=None), auth_service: AuthService = Depends(get_auth_service)) -> MfaSetupResponse:
     user = auth_service.get_current_user(authorization)

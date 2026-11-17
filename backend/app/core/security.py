@@ -2,6 +2,7 @@ import base64
 import binascii
 import hashlib
 import hmac
+import logging
 import secrets
 import struct
 import time
@@ -12,6 +13,9 @@ from fastapi import HTTPException
 from passlib.hash import bcrypt
 
 from app.core.config import settings
+
+# Initialisation du logger
+logger = logging.getLogger(__name__)
 
 
 class AuthenticationError(Exception):
@@ -37,7 +41,14 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def issue_token(user: dict[str, Any], token_type: str, session_id: str, *, aal: int | None = None) -> str:
+def issue_token(
+    user: dict[str, Any],
+    token_type: str,
+    session_id: str,
+    *,
+    aal: int | None = None,
+    step_up: bool = False,
+) -> str:
     now = int(time.time())
     ttl = settings.ACCESS_TOKEN_TTL_SECONDS if token_type == "access" else settings.REFRESH_TOKEN_TTL_SECONDS
     payload = {
@@ -51,6 +62,8 @@ def issue_token(user: dict[str, Any], token_type: str, session_id: str, *, aal: 
     }
     if aal is not None:
         payload["aal"] = aal
+    if step_up:
+        payload["step_up"] = True
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
@@ -121,8 +134,27 @@ def get_user_payload(user: dict[str, Any]) -> dict[str, Any]:
 
 
 def get_http_exception_for_error(exc: Exception) -> HTTPException:
+    """
+    Convertit une exception métier en réponse HTTP appropriée.
+    Empêche les erreurs 500 génériques de masquer les vraies erreurs (ex: 403 Step-up).
+    """
+    # 1. Si c'est déjà une erreur HTTP (levée par FastAPI ou nos routes), on la laisse passer
+    if isinstance(exc, HTTPException):
+        return exc
+    
+    # 2. Erreurs d'authentification
     if isinstance(exc, AuthenticationError):
         return HTTPException(status_code=401, detail="Identifiants invalides")
+    
+    # 3. Erreurs d'autorisation (Permissions / Rôles)
     if isinstance(exc, AuthorizationError):
-        return HTTPException(status_code=401, detail=str(exc))
-    return HTTPException(status_code=500, detail="Erreur interne")
+        return HTTPException(status_code=403, detail=str(exc))
+    
+    # 4. Erreurs de limitation de débit (Rate Limiting)
+    if isinstance(exc, RateLimitError):
+        return HTTPException(status_code=429, detail=str(exc))
+        
+    # 5. Erreurs inattendues (500) : on log l'erreur pour les développeurs, 
+    # mais on renvoie un message générique à l'utilisateur pour ne pas fuiter d'infos.
+    logger.error(f"Erreur interne inattendue : {str(exc)}", exc_info=True)
+    return HTTPException(status_code=500, detail="Une erreur interne est survenue. Veuillez contacter l'administrateur.")
