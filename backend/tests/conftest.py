@@ -1,17 +1,30 @@
 """Pytest configuration for backend tests.
 
-This conftest forces a local SQLite test database to allow running tests
-without a PostgreSQL instance. It must set `DATABASE_URL` before importing
-the application so `app.core.database` creates an engine bound to SQLite.
+By default forces a local SQLite test database so tests run without a
+PostgreSQL instance. When `EGS_ALLOW_FONCIER_INTEGRATION=1`, uses the
+PostgreSQL test database on port 5433 (db `egs_test`) with the password
+from `POSTGRES_PASSWORD` (loaded from `.env`).
 """
 import os
 import secrets
+from pathlib import Path
+from dotenv import load_dotenv
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect, text
 
-# Force a local sqlite DB for tests to run isolated from Postgres
-os.environ.setdefault("DATABASE_URL", "sqlite:///./_test_sqlite.db")
+# Load POSTGRES_PASSWORD (and other vars) from backend/.env before deciding
+# the test DATABASE_URL, so the password is available for injection.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+
+if os.getenv("EGS_ALLOW_FONCIER_INTEGRATION") == "1":
+    _pg_password = os.getenv("POSTGRES_PASSWORD", "")
+    os.environ["DATABASE_URL"] = (
+        f"postgresql://postgres:{_pg_password}@127.0.0.1:5433/egs_test"
+    )
+else:
+    # Force a local sqlite DB for tests to run isolated from Postgres
+    os.environ.setdefault("DATABASE_URL", "sqlite:///./_test_sqlite.db")
 os.environ.setdefault(
     "LOCAL_AUTH_SECRET",
     "test-only-local-auth-secret-012345678901234567890123456789",

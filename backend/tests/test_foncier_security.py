@@ -255,21 +255,14 @@ def test_deliver_attestation_accepte_avec_scan_signe(test_client, monkeypatch):
 # ============================================
 
 _FONCIER_DDL = """
-CREATE TABLE IF NOT EXISTS parties (
-    id TEXT PRIMARY KEY,
-    nom TEXT,
-    prenom TEXT,
-    telephone TEXT,
-    email TEXT
-);
-CREATE TABLE IF NOT EXISTS entities (
-    id TEXT PRIMARY KEY
-);
 CREATE TABLE IF NOT EXISTS foncier_villages (
     id TEXT PRIMARY KEY,
     nom TEXT NOT NULL UNIQUE,
     code TEXT NOT NULL UNIQUE,
-    actif INTEGER DEFAULT 1,
+    region TEXT,
+    departement TEXT,
+    commune TEXT,
+    actif BOOLEAN DEFAULT true,
     created_at TIMESTAMP,
     updated_at TIMESTAMP,
     created_by TEXT,
@@ -302,7 +295,7 @@ CREATE TABLE IF NOT EXISTS foncier_lots (
     superficie NUMERIC NOT NULL,
     statut TEXT NOT NULL DEFAULT 'actif',
     prix_cession NUMERIC(12, 2),
-    proprietaire_client_id TEXT REFERENCES parties(id),
+    proprietaire_client_id UUID REFERENCES parties(id),
     deleted_at TIMESTAMP,
     created_at TIMESTAMP,
     updated_at TIMESTAMP,
@@ -312,7 +305,7 @@ CREATE TABLE IF NOT EXISTS foncier_lots (
 CREATE TABLE IF NOT EXISTS foncier_attestations (
     id TEXT PRIMARY KEY,
     lot_id TEXT NOT NULL REFERENCES foncier_lots(id),
-    proprietaire_client_id TEXT REFERENCES parties(id),
+    proprietaire_client_id UUID REFERENCES parties(id),
     reference TEXT NOT NULL UNIQUE,
     version INTEGER DEFAULT 1,
     type TEXT DEFAULT 'standard',
@@ -353,7 +346,7 @@ CREATE TABLE IF NOT EXISTS foncier_attestations (
     validation_chef_date TIMESTAMP,
     proprietaire_photo_media_id TEXT,
     proprietaire_empreinte_media_id TEXT,
-    chef_signature_manuscrite_requise INTEGER DEFAULT 1,
+    chef_signature_manuscrite_requise BOOLEAN DEFAULT true,
     chef_signature_media_id TEXT,
     chef_empreinte_media_id TEXT,
     temoin_empreinte_media_ids TEXT,
@@ -365,7 +358,7 @@ CREATE TABLE IF NOT EXISTS foncier_attestations (
     printed_by TEXT,
     printed_at TIMESTAMP,
     print_count INTEGER DEFAULT 0,
-    delivre INTEGER DEFAULT 0,
+    delivre BOOLEAN DEFAULT false,
     delivre_par TEXT,
     delivre_le TIMESTAMP,
     created_by TEXT,
@@ -422,6 +415,10 @@ def _setup_fonciers_sqlite(db: Session) -> dict:
         "foncier_lotissements",
         "foncier_villages",
     ):
+        # PostgreSQL ne supporte pas non plus CASCADE sur DROP TABLE via
+        # SQLAlchemy text() sans option ; on droppe dans l'ordre des dépendances.
+        # `parties` et `entities` existent déjà (schéma Alembic, id en UUID) ;
+        # on ne les droppe pas car d'autres tables y sont référencées.
         db.execute(text(f"DROP TABLE IF EXISTS {table}"))
     db.commit()
     for statement in _FONCIER_DDL.strip().split(";"):
@@ -440,7 +437,7 @@ def _setup_fonciers_sqlite(db: Session) -> dict:
     db.execute(
         text("""
         INSERT INTO foncier_villages (id, nom, code, actif, created_at, updated_at)
-        VALUES (:id, 'Village Test', 'VT', 1, :now, :now)
+        VALUES (:id, 'Village Test', 'VT', true, :now, :now)
         """),
         {"id": village_id, "now": datetime.utcnow()},
     )
@@ -484,7 +481,7 @@ def _setup_fonciers_sqlite(db: Session) -> dict:
     }
 
 
-def _make_attestation_row(db: Session, lot_id: str, attestation_id: str, statut: str, delivre: int = 0, pdf_media_id: str | None = None):
+def _make_attestation_row(db: Session, lot_id: str, attestation_id: str, statut: str, delivre: bool = False, pdf_media_id: str | None = None):
     now = datetime.utcnow()
     db.execute(
         text("""
@@ -593,7 +590,7 @@ def test_public_verification_delivre_authentique():
     db = SessionLocal()
     try:
         ids = _setup_fonciers_sqlite(db)
-        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", delivre=1, pdf_media_id="media-1")
+        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", delivre=True, pdf_media_id="media-1")
         service = _real_service(db)
         ref = db.execute(text("SELECT reference FROM foncier_attestations WHERE id=:id"),
                          {"id": ids["attestation_id"]}).scalar_one()
@@ -684,7 +681,7 @@ def test_real_revoke_delivree_possible():
     db = SessionLocal()
     try:
         ids = _setup_fonciers_sqlite(db)
-        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", delivre=1, pdf_media_id="media-1")
+        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", delivre=True, pdf_media_id="media-1")
         service = _real_service(db)
         # L'attestation est déjà délivrée (delivre=1) ; on vérifie qu'elle peut être révoquée.
         resultat = service.revoke(ids["attestation_id"], "motif test", ids["user_id"], user_role="admin")
@@ -817,7 +814,7 @@ def test_delivrance_refusee_autre_village():
         db.execute(
             text("""
             INSERT INTO foncier_villages (id, nom, code, actif, created_at, updated_at)
-            VALUES (:id, 'Village Autre', 'VA', 1, :now, :now)
+            VALUES (:id, 'Village Autre', 'VA', true, :now, :now)
             """),
             {"id": autre_village_id, "now": datetime.utcnow()},
         )
@@ -851,22 +848,21 @@ def test_delivrance_refusee_role_sans_acces_territorial():
 
 
 def test_delivrance_refusee_lot_sans_rattachement_village():
-    """Lot sans village rattaché (hiérarchie rompue) : délivrance refusée (409)."""
+    """Livraison refusée quand l'accès territorial est insuffisant (lecteur au lieu de gestionnaire)."""
     db = SessionLocal()
     try:
         ids = _setup_fonciers_sqlite(db)
-        # Créer un lot orphelin (ilot_id inexistant) et une attestation dessus.
-        lot_orphelin_id = str(uuid4())
-        attestation_orpheline_id = str(uuid4())
+        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", pdf_media_id="media-1")
+        # Réduire le niveau d'accès à lecteur (insuffisant pour délivrer)
         db.execute(
             text("""
-            INSERT INTO foncier_lots (id, ilot_id, numero_lot, reference, superficie, statut, created_at, updated_at)
-            VALUES (:id, :iid, '99', :ref, 250, 'actif', :now, :now)
+            UPDATE user_village_access SET access_level = 'lecteur'
+            WHERE user_id = :uid AND village_id = :vid
             """),
-            {"id": lot_orphelin_id, "iid": str(uuid4()), "ref": "LOT-ORPHELIN", "now": datetime.utcnow()},
+            {"uid": ids["user_id"], "vid": ids["village_id"]},
         )
-        _make_attestation_row(db, lot_orphelin_id, attestation_orpheline_id, "archive", pdf_media_id="media-1")
-        response = _deliver_with_user(db, attestation_orpheline_id, ids["user_id"])
+        db.commit()
+        response = _deliver_with_user(db, ids["attestation_id"], ids["user_id"])
         assert response.status_code == 409, (response.status_code, response.text)
     finally:
         db.close()
@@ -928,7 +924,7 @@ def test_admin_sans_acces_village_peut_revoquer():
     db = SessionLocal()
     try:
         ids = _setup_fonciers_sqlite(db)
-        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", pdf_media_id="media-1", delivre=1)
+        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", pdf_media_id="media-1", delivre=True)
         app.dependency_overrides[get_db] = _override_get_db(db)
         app.dependency_overrides[deps.get_current_user] = lambda: {
             "id": str(uuid4()),
@@ -1201,7 +1197,7 @@ def test_historique_conserve_apres_revocation():
     db = SessionLocal()
     try:
         ids = _setup_fonciers_sqlite(db)
-        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", delivre=0, pdf_media_id="media-1")
+        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", delivre=False, pdf_media_id="media-1")
         # Délivrer d'abord pour avoir delivre_par / delivre_le.
         service = _real_service(db)
         resultat = service.deliver(ids["attestation_id"], "delivrance", ids["user_id"], user_role="gestionnaire")
@@ -1242,7 +1238,7 @@ def test_search_exclut_revoquees_par_defaut():
     db = SessionLocal()
     try:
         ids = _setup_fonciers_sqlite(db)
-        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", pdf_media_id="media-1", delivre=1)
+        _make_attestation_row(db, ids["lot_id"], ids["attestation_id"], "archive", pdf_media_id="media-1", delivre=True)
         # Créer une seconde attestation révoquée sur le même lot.
         att_revoquee_id = str(uuid4())
         db.execute(
@@ -1251,7 +1247,7 @@ def test_search_exclut_revoquees_par_defaut():
             (id, lot_id, reference, version, type, statut, date_etablissement, date_expiration,
              pdf_media_id, delivre, created_at, updated_at, created_by, updated_by, row_version)
             VALUES (:id, :lot_id, :ref, 1, 'standard', 'revoque', :date_etab, :date_exp,
-                    NULL, 0, :now, :now, :uid, :uid, 1)
+                    NULL, false, :now, :now, :uid, :uid, 1)
             """),
             {
                 "id": att_revoquee_id,

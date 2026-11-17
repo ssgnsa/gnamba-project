@@ -1,6 +1,7 @@
 """Database configuration and session management."""
 import os
 from pathlib import Path
+from urllib.parse import urlparse, urlunparse
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
@@ -14,6 +15,20 @@ if not DATABASE_URL:
         "DATABASE_URL doit être défini explicitement; aucun DSN PostgreSQL "
         "implicite n'est autorisé"
     )
+
+# Si l'URL est PostgreSQL et ne contient pas de mot de passe, l'injecter
+# depuis POSTGRES_PASSWORD pour éviter les erreurs d'authentification psycopg2
+# ("fe_sendauth: no password supplied") lorsque DATABASE_URL est fourni
+# par l'environnement sans le champ password.
+if DATABASE_URL.startswith("postgresql://"):
+    _parsed = urlparse(DATABASE_URL)
+    if _parsed.password is None:
+        _password = os.getenv("POSTGRES_PASSWORD")
+        if _password:
+            _netloc = f"{_parsed.username}:{_password}@{_parsed.hostname}"
+            if _parsed.port:
+                _netloc += f":{_parsed.port}"
+            DATABASE_URL = urlunparse(_parsed._replace(netloc=_netloc))
 
 _engine_options = {
     "echo": os.getenv("SQL_ECHO", "false").lower() == "true",
