@@ -23,8 +23,10 @@ if os.getenv("EGS_ALLOW_FONCIER_INTEGRATION") == "1":
         f"postgresql://postgres:{_pg_password}@127.0.0.1:5433/egs_test"
     )
 else:
-    # Force a local sqlite DB for tests to run isolated from Postgres
-    os.environ.setdefault("DATABASE_URL", "sqlite:///./_test_sqlite.db")
+    # Force a local sqlite DB for tests to run isolated from Postgres.
+    # `setdefault` ne suffit pas: .env (chargé juste avant avec override=False)
+    # définit déjà DATABASE_URL sur PostgreSQL. On l'écrase explicitement.
+    os.environ["DATABASE_URL"] = "sqlite:///./_test_sqlite.db"
 os.environ.setdefault(
     "LOCAL_AUTH_SECRET",
     "test-only-local-auth-secret-012345678901234567890123456789",

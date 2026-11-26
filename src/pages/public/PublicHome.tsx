@@ -318,11 +318,7 @@ export default function PublicHome({ onNavigate }: Props) {
     "Votre terrain, votre construction, votre projet immobilier — accompagnés avec rigueur en Côte d'Ivoire.",
   );
   const heroHeadline = normalizeHeroTitle(heroTitle, appCompany);
-  const heroSubtitle = get(
-    "hero",
-    "subtitle",
-    "GNAMBA SERVICES vous accompagne à Sikensi et dans le Grand Abidjan pour sécuriser vos démarches foncières, construire avec sérénité et valoriser vos biens immobiliers.",
-  );
+  const heroSubtitle = ""; // Remplacer toute la ligne par ceci
   const ctaPrimary = get("hero", "cta_primary", "Échanger sur WhatsApp");
   const ctaSecondary = get("hero", "cta_secondary", "Voir les terrains disponibles");
   const primaryTarget: PublicPage = /whatsapp|échang/i.test(ctaPrimary)

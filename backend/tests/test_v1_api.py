@@ -3,8 +3,10 @@ from __future__ import annotations
 import os
 
 import unittest
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 
+from app.core.config import settings
 from app.main import app
 from app.repositories.user_repository import InMemoryUserRepository
 from app.services.auth_service import AuthService
@@ -13,6 +15,10 @@ from app.api import deps
 
 class UnifiedV1ApiTests(unittest.TestCase):
     def setUp(self) -> None:
+        # Désactiver Turnstile pour ces tests (pas de vérification anti-bot en local)
+        self.turnstile_patch = patch.object(settings, "CLOUDFLARE_TURNSTILE_SECRET_KEY", "")
+        self.turnstile_patch.start()
+
         self.memory_repo = InMemoryUserRepository()
 
         def override_get_user_repository():
@@ -26,6 +32,7 @@ class UnifiedV1ApiTests(unittest.TestCase):
         self.client = TestClient(app)
 
     def tearDown(self) -> None:
+        self.turnstile_patch.stop()
         app.dependency_overrides.clear()
 
     def test_v1_auth_login_and_me(self) -> None:

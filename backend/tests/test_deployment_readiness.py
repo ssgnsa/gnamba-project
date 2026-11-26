@@ -6,7 +6,7 @@ from app.core import migration_runner
 
 class _Result:
     def scalar_one(self):
-        return "038_fix_foncier_schema_drift"
+        return "040_villages_partial_unique"
 
 
 class _DatabaseSession:

@@ -409,6 +409,7 @@ def _setup_fonciers_sqlite(db: Session) -> dict:
     for table in (
         "activity_logs",
         "user_village_access",
+        "foncier_attestation_temoins",
         "foncier_attestations",
         "foncier_lots",
         "foncier_ilots",

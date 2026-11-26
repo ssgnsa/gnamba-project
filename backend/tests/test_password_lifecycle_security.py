@@ -561,7 +561,7 @@ def test_reset_password_rate_limited(auth_api, monkeypatch):
             "/api/v1/auth/password/reset",
             json={"token": token, "new_password": "NouvellePhraseSolide2026!"},
         )
-        assert response.status_code == 403
+        assert response.status_code == 401
     # Troisième tentative : rate-limit déclenché sur l'IP → 429
     limited = client.post(
         "/api/v1/auth/password/reset",

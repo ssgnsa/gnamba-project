@@ -190,16 +190,16 @@ class UserApplicationService:
 
     def get_current_user(self, authorization: str | None) -> dict[str, Any]:
         if not authorization or not authorization.startswith("Bearer "):
-            raise AuthorizationError("Authorization header manquant")
+            raise AuthenticationError("Authorization header manquant")
         payload = require_token(authorization.split(" ", 1)[1])
         if payload.get("type") != "access" or not payload.get("sid"):
-            raise AuthorizationError("Access token invalide")
+            raise AuthenticationError("Access token invalide")
         user_id = payload.get("sub")
         user = self.user_repository.get_by_id(user_id)
         if not user or not user.is_active:
-            raise AuthorizationError("Token invalide")
+            raise AuthenticationError("Token invalide")
         if not self.auth_state.session_is_active(payload["sid"], user.id, _now()):
-            raise AuthorizationError("Session révoquée ou expirée")
+            raise AuthenticationError("Session révoquée ou expirée")
         current = get_user_payload(user.to_payload())
         # L'indicateur step-up provient du claim JWT (élevé via /auth/step-up).
         current["step_up"] = bool(payload.get("step_up", False))
@@ -228,12 +228,12 @@ class UserApplicationService:
             raise AuthorizationError("Authorization header manquant")
         payload = require_token(authorization.split(" ", 1)[1])
         if payload.get("type") != "access" or not payload.get("sid"):
-            raise AuthorizationError("Access token invalide")
+            raise AuthenticationError("Access token invalide")
         user = self.user_repository.get_by_id(payload.get("sub"))
         if not user or not user.is_active or user.role != "admin":
             raise AuthorizationError("Vérification MFA refusée")
         if not self.auth_state.session_is_active(payload["sid"], user.id, _now()):
-            raise AuthorizationError("Session révoquée ou expirée")
+            raise AuthenticationError("Session révoquée ou expirée")
 
         identifiers = [f"mfa-user:{user.id}", f"mfa-ip:{ip_address or ''}"]
         if not self._consume_rate_limit("mfa_attempt", identifiers, settings.AUTH_LOGIN_RATE_LIMIT):
@@ -301,10 +301,10 @@ class UserApplicationService:
             raise RateLimitError("Trop de tentatives. Réessayez plus tard.")
         user_id = self.auth_state.consume_reset_token(token_identifier, _now())
         if not user_id:
-            raise AuthorizationError("Lien de réinitialisation invalide ou expiré")
+            raise AuthenticationError("Lien de réinitialisation invalide ou expiré")
         user = self.user_repository.update(user_id, {"password_hash": hash_password(new_password)})
         if not user:
-            raise AuthorizationError("Lien de réinitialisation invalide ou expiré")
+            raise AuthenticationError("Lien de réinitialisation invalide ou expiré")
         self.auth_state.revoke_user_sessions(user_id, "password_reset", _now())
 
     def create_user(self, payload: dict[str, Any]) -> dict[str, Any]:
