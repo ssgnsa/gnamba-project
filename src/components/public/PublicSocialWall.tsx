@@ -230,10 +230,6 @@ export default function PublicSocialWall() {
   const facebookUrl = normalizeFacebookPageUrl(
     settings.social_facebook?.trim() || DEFAULT_FACEBOOK_PAGE,
   );
-  const facebookEmbedUrl = useMemo(
-    () => buildFacebookPagePluginUrl(facebookUrl),
-    [facebookUrl],
-  );
   const youtubeSource =
     settings.social_youtube?.trim() || DEFAULT_YOUTUBE_SOURCE;
 
@@ -425,30 +421,14 @@ export default function PublicSocialWall() {
 
             <div className="flex-1 bg-slate-50 p-3 sm:p-4">
               <div className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
-                {socialBlocked ? (
-                  <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 px-6 text-center">
-                    <div className="max-w-sm">
-                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
-                        <Facebook size={28} />
-                      </div>
-                      <p className="mt-4 text-lg font-semibold text-slate-900">
-                        Intégration Facebook indisponible ici
-                      </p>
-                      <p className="mt-2 text-sm leading-6 text-slate-600">
-                        Le contenu est disponible directement sur notre page
-                        officielle.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <iframe
-                    title="Fil Facebook GNAMBA SERVICES"
-                    src={facebookEmbedUrl}
-                    className="h-[620px] w-full border-0"
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                  />
-                )}
+                <a
+                  href="https://www.facebook.com/votre-page-ici"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex aspect-[4/5] items-center justify-center rounded-[26px] border border-slate-200 bg-white px-6 py-4 text-sm font-semibold text-blue-700 shadow-sm transition hover:bg-slate-50"
+                >
+                  Visitez notre page Facebook
+                </a>
               </div>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
