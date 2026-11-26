@@ -1,5 +1,5 @@
 import { FC, useState, useEffect, useCallback } from "react";
-import { FileText, Printer, ExternalLink } from "lucide-react";
+import { FileText, Printer, ExternalLink, Download } from "lucide-react";
 import { attestationsApi } from "@/api/foncier";
 import Badge from "@/components/ui/Badge";
 import { formatDateLong } from "@/utils/reference";
@@ -182,6 +182,23 @@ export const AttestationHistoryModal: FC<AttestationHistoryModalProps> = ({
     }
   };
 
+  const handleDownloadPdf = async (record: AttestationFull) => {
+    try {
+      const blob = await attestationsApi.downloadPdf(record.id);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `attestation-${record.reference || record.id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Download PDF error:", err);
+      alert("Impossible de télécharger le PDF de l'attestation.");
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -267,6 +284,13 @@ export const AttestationHistoryModal: FC<AttestationHistoryModalProps> = ({
                                 className="p-1.5 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 transition-colors"
                               >
                                 <Printer size={15} />
+                              </button>
+                              <button
+                                onClick={() => handleDownloadPdf(record)}
+                                title="Télécharger le PDF"
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                              >
+                                <Download size={15} />
                               </button>
                               <button
                                 onClick={() => handlePrintAnnex(record)}

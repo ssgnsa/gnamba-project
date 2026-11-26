@@ -2,13 +2,19 @@ from __future__ import annotations
 
 import logging
 
+import requests
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 
 from app.api.deps import get_auth_service, get_password_reset_mailer
 from app.core.config import settings
 from app.core.mail import PasswordResetMailer
-from app.core.security import AuthenticationError, AuthorizationError, get_http_exception_for_error
+from app.core.security import (
+    AuthenticationError,
+    AuthorizationError,
+    get_client_ip,
+    get_http_exception_for_error,
+)
 from app.schemas.auth import (
     AuthMeResponse,
     AuthTokenResponse,
@@ -22,6 +28,7 @@ from app.schemas.auth import (
     PasswordResetRequest,
     RefreshTokenResponse,
     StepUpRequest,
+    TurnstileVerifyRequest,
 )
 from app.services.auth_service import AuthService
 
@@ -79,10 +86,46 @@ def login(
     request: Request,
     auth_service: AuthService = Depends(get_auth_service),
 ) -> dict:
+    # Turnstile obligatoire côté serveur quand la clé secrète est configurée.
+    # Empêche tout contournement depuis le frontend ou un appel direct à l'API.
+    if settings.CLOUDFLARE_TURNSTILE_SECRET_KEY:
+        if not payload.turnstile_token:
+            raise HTTPException(
+                status_code=422,
+                detail="Vérification anti-bot requise",
+            )
+        try:
+            turnstile_resp = requests.post(
+                settings.TURNSTILE_VERIFY_URL,
+                data={
+                    "secret": settings.CLOUDFLARE_TURNSTILE_SECRET_KEY,
+                    "response": payload.turnstile_token,
+                },
+                timeout=10,
+            )
+            turnstile_result = turnstile_resp.json()
+            if not turnstile_result.get("success"):
+                logger.warning(
+                    "Jeton Turnstile invalide lors de la connexion: %s",
+                    turnstile_result.get("error-codes", []),
+                )
+                raise HTTPException(
+                    status_code=422,
+                    detail="Vérification anti-bot échouée",
+                )
+        except HTTPException:
+            raise
+        except Exception:
+            logger.exception("Échec de la vérification Turnstile (service indisponible)")
+            raise HTTPException(
+                status_code=422,
+                detail="Service anti-bot indisponible",
+            )
+
     tokens = auth_service.authenticate(
         payload.email,
         payload.password,
-        request.client.host if request.client else None,
+        get_client_ip(request),
         request.headers.get("user-agent"),
     )
     _set_refresh_cookie(response, tokens["refresh_token"], request)
@@ -90,6 +133,40 @@ def login(
     if auth_service.requires_mfa(tokens["user"]):
         result.update({"aal": "AAL1", "mfa_challenge_required": True})
     return result
+
+
+@router.post("/verify-turnstile")
+def verify_turnstile(
+    payload: TurnstileVerifyRequest,
+    request: Request,
+) -> dict:
+    """Vérifie un jeton Turnstile auprès de Cloudflare.
+
+    Retourne toujours HTTP 200 avec un corps ``{"success": true/false}`` pour
+    ne pas distinguer « jeton invalide » de « service indisponible » côté
+    client. En cas d'erreur de configuration (clé secrète absente) ou
+    d'indisponibilité du service Cloudflare, la requête échoue fermée
+    (fail-secure) : le front doit bloquer la connexion.
+    """
+    if not settings.CLOUDFLARE_TURNSTILE_SECRET_KEY:
+        logger.error("Turnstile secret non configuré sur le serveur")
+        raise HTTPException(status_code=500, detail="Turnstile non configuré sur le serveur")
+    try:
+        resp = requests.post(
+            settings.TURNSTILE_VERIFY_URL,
+            data={
+                "secret": settings.CLOUDFLARE_TURNSTILE_SECRET_KEY,
+                "response": payload.token,
+            },
+            timeout=10,
+        )
+        result = resp.json()
+        if not result.get("success"):
+            return {"success": False, "error-codes": result.get("error-codes", [])}
+        return {"success": True}
+    except Exception:
+        logger.exception("Échec de la vérification Turnstile (service indisponible)")
+        return {"success": False, "error-codes": ["service_unavailable"]}
 
 
 @router.post("/mfa/verify")
@@ -103,7 +180,7 @@ def verify_mfa(
         result = auth_service.verify_mfa(
             authorization,
             payload.code,
-            request.client.host if request.client else None,
+            get_client_ip(request),
         )
         return {
             "access_token": result["access_token"],
@@ -167,7 +244,7 @@ def forgot_password(
 ) -> dict[str, str]:
     delivery = auth_service.request_password_reset(
         payload.email,
-        request.client.host if request.client else None,
+        get_client_ip(request),
         mailer,
     )
     if delivery:
@@ -186,7 +263,7 @@ def reset_password(
         auth_service.complete_password_reset(
             payload.token,
             payload.new_password,
-            request.client.host if request.client else None,
+            get_client_ip(request),
         )
         _clear_refresh_cookie(response, request)
         return {"status": "ok", "message": "Mot de passe mis à jour. Veuillez vous reconnecter."}
@@ -272,7 +349,7 @@ def confirm_mfa(
         result = auth_service.verify_mfa(
             authorization,
             payload.code,
-            request.client.host if request.client else None,
+            get_client_ip(request),
         )
         return AuthTokenResponse(
             access_token=result["access_token"], user=result["user"]

@@ -321,7 +321,10 @@ export default function PublicLots() {
 
   const handleSubmitLead = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedLot || !leadConsent) return;
+    if (!selectedLot || !leadConsent) {
+      setError("Veuillez accepter d'être recontacté avant d'envoyer.");
+      return;
+    }
 
     setSubmitting(true);
     setError(null);

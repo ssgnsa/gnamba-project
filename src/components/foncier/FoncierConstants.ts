@@ -43,7 +43,6 @@ export type FoncierConfigKey =
   | "chef_village"
   | "arrete_prefectoral"
   | "nom_chef_signe"
-  | "lieu_signature"
   | "logo_url"
   | "village_logo_url"
   | "primary_color"
@@ -51,8 +50,6 @@ export type FoncierConfigKey =
   | "layout_preference"
   | "registre_volume"
   | "registre_next_numero"
-  | "arrete_lotissement"
-  | "arrete_date"
   | "limites_nord"
   | "limites_sud"
   | "limites_est"
@@ -68,7 +65,6 @@ export const emptyConfig: FoncierConfigMap = {
   chef_village: "",
   arrete_prefectoral: "",
   nom_chef_signe: "",
-  lieu_signature: "",
   logo_url: "",
   village_logo_url: "",
   primary_color: "",
@@ -76,8 +72,6 @@ export const emptyConfig: FoncierConfigMap = {
   layout_preference: "",
   registre_volume: "",
   registre_next_numero: "",
-  arrete_lotissement: "",
-  arrete_date: "",
   limites_nord: "",
   limites_sud: "",
   limites_est: "",
@@ -510,11 +504,6 @@ export const configFields: {
     key: "nom_chef_signe",
     label: "Nom signataire (majuscules)",
     placeholder: "ex: NANAN YAO KOUAME ROGER",
-  },
-  {
-    key: "lieu_signature",
-    label: "Lieu de Signature",
-    placeholder: "ex: Kokoti-Kouamékro",
   },
 ];
 

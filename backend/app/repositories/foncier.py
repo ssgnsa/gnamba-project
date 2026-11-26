@@ -194,8 +194,8 @@ class VillageRepository(BaseRepository):
                 "departement": m["departement"],
                 "commune": m["commune"],
                 "actif": m["actif"],
-                "created_at": m["created_at"].isoformat() if m["created_at"] else None,
-                "updated_at": m["updated_at"].isoformat() if m["updated_at"] else None,
+                "created_at": m["created_at"].isoformat() if hasattr(m["created_at"], "isoformat") else m["created_at"] if m["created_at"] else None,
+                "updated_at": m["updated_at"].isoformat() if hasattr(m["updated_at"], "isoformat") else m["updated_at"] if m["updated_at"] else None,
                 "stats": {
                     "village_id": str(m["id"]),
                     "village_nom": m["nom"],
@@ -274,8 +274,8 @@ class VillageRepository(BaseRepository):
                 "departement": m["departement"],
                 "commune": m["commune"],
                 "actif": m["actif"],
-                "created_at": m["created_at"].isoformat() if m["created_at"] else None,
-                "updated_at": m["updated_at"].isoformat() if m["updated_at"] else None,
+                "created_at": m["created_at"].isoformat() if hasattr(m["created_at"], "isoformat") else m["created_at"] if m["created_at"] else None,
+                "updated_at": m["updated_at"].isoformat() if hasattr(m["updated_at"], "isoformat") else m["updated_at"] if m["updated_at"] else None,
                 "stats": {
                     "village_id": str(m["id"]),
                     "village_nom": m["nom"],

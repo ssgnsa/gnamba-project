@@ -26,11 +26,8 @@ const configFields = [
   { key: "departement", label: "Département", type: "text" as const, required: false, icon: MapPin },
   { key: "commune", label: "Commune", type: "text" as const, required: false, icon: Building2 },
   { key: "chef_village", label: "Chef de village", type: "text" as const, required: false, icon: Shield },
-  { key: "lieu_signature", label: "Lieu de signature", type: "text" as const, required: false, icon: MapPin },
-  { key: "registre_volume", label: "Volume du registre", type: "text" as const, required: false, icon: SettingsIcon },
+  { key: "registre_volume", label: "Volume du registre (auto)", type: "text" as const, required: false, icon: SettingsIcon },
   { key: "registre_next_numero", label: "Prochain n° d'enregistrement", type: "text" as const, required: false, icon: SettingsIcon },
-  { key: "arrete_lotissement", label: "Arrêté de lotissement", type: "text" as const, required: false, icon: SettingsIcon },
-  { key: "arrete_date", label: "Date arrêté (JJ/MM/AAAA)", type: "text" as const, required: false, icon: SettingsIcon },
   { key: "primary_color", label: "Couleur primaire (hex)", type: "color" as const, required: false, icon: Palette },
   { key: "secondary_color", label: "Couleur secondaire (hex)", type: "color" as const, required: false, icon: Palette },
   { key: "logo_url", label: "Logo URL (fallback)", type: "text" as const, required: false, icon: ImageIcon },
@@ -126,6 +123,12 @@ export const ConfigModal: FC<ConfigModalProps> = ({
         .toUpperCase()
         .slice(0, 10);
 
+    // Génère automatiquement le volume du registre s'il est vide.
+    if (!config.registre_volume?.trim()) {
+      const year = new Date().getFullYear();
+      setConfig((prev) => ({ ...prev, registre_volume: `REG-${year}-01` }));
+    }
+
     try {
       const villageResult = await foncierRepository.getVillages() as {
         data?: Array<{ id?: string; nom?: string; code?: string }> | null;
@@ -154,7 +157,7 @@ export const ConfigModal: FC<ConfigModalProps> = ({
         region: config.region || null,
         departement: config.departement || null,
         commune: config.commune || null,
-        chef_village: config.chef_village || null,
+        chef_nom: config.chef_village || null,
         updated_at: new Date().toISOString(),
       } as any);
       if (result.error) throw result.error;
@@ -247,9 +250,21 @@ export const ConfigModal: FC<ConfigModalProps> = ({
                     ) : (
                       <input
                         type="text"
-                        value={config[field.key as FoncierConfigKey] || ""}
-                        onChange={(e) => handleChange(field.key, e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={
+                          field.key === "registre_volume"
+                            ? config.registre_volume || "Généré à l'enregistrement"
+                            : config[field.key as FoncierConfigKey] || ""
+                        }
+                        onChange={(e) => {
+                          if (field.key === "registre_volume") return;
+                          handleChange(field.key, e.target.value);
+                        }}
+                        readOnly={field.key === "registre_volume"}
+                        className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                          field.key === "registre_volume"
+                            ? "border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed"
+                            : "border-gray-300"
+                        }`}
                         placeholder={field.required ? "Requis" : "Optionnel"}
                       />
                     )}

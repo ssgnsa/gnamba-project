@@ -13,12 +13,19 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
+from unittest.mock import patch
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.api import deps
+from app.core.antispam import InMemoryIpRateLimiter
 from app.core.config import settings
-from app.core.security import AuthenticationError, validate_password
+from app.core.security import (
+    anonymize_ip,
+    AuthenticationError,
+    get_client_ip,
+    validate_password,
+)
 from app.infrastructure.auth_state_repository import SqlAlchemyAuthStateRepository
 from app.main import app
 from app.models.user import AuthPasswordResetToken, AuthRateLimitEvent, AuthSession
@@ -39,15 +46,33 @@ class FakeResetMailer:
 
 @pytest.fixture
 def auth_api():
-    repository = InMemoryUserRepository()
-    mailer = FakeResetMailer()
-    app.dependency_overrides[deps.get_user_repository] = lambda: repository
-    app.dependency_overrides[deps.get_auth_service] = lambda: AuthService(repository)
-    app.dependency_overrides[deps.get_password_reset_mailer] = lambda: mailer
-    client = TestClient(app, base_url="https://testserver")
-    yield client, repository, mailer
-    client.close()
-    app.dependency_overrides.clear()
+    # Mocker la vérification Turnstile pour les tests : l'appel Cloudflare
+    # réussit toujours, de sorte que /login accepte un jeton factice.
+    import importlib
+
+    _auth_router_module = importlib.import_module("app.api.v1.auth.router")
+
+    def _fake_post(url, data, timeout):
+        class _FakeResp:
+            def json(self):
+                return {"success": True}
+        return _FakeResp()
+
+    _original_post = _auth_router_module.requests.post
+    _auth_router_module.requests.post = _fake_post
+
+    try:
+        repository = InMemoryUserRepository()
+        mailer = FakeResetMailer()
+        app.dependency_overrides[deps.get_user_repository] = lambda: repository
+        app.dependency_overrides[deps.get_auth_service] = lambda: AuthService(repository)
+        app.dependency_overrides[deps.get_password_reset_mailer] = lambda: mailer
+        client = TestClient(app, base_url="https://testserver")
+        yield client, repository, mailer
+    finally:
+        _auth_router_module.requests.post = _original_post
+        client.close()
+        app.dependency_overrides.clear()
 
 
 def login(client: TestClient, password: str | None = None):
@@ -56,6 +81,7 @@ def login(client: TestClient, password: str | None = None):
         json={
             "email": "admin@egs.local",
             "password": password or os.environ["INITIAL_ADMIN_PASSWORD"],
+            "turnstile_token": "fake-turnstile-token",
         },
     )
     assert response.status_code == 200, response.text
@@ -333,11 +359,11 @@ def test_login_rate_limit_is_enforced_on_server(auth_api, monkeypatch):
     for _ in range(2):
         assert client.post(
             "/api/v1/auth/login",
-            json={"email": "admin@egs.local", "password": "wrong-password"},
+            json={"email": "admin@egs.local", "password": "wrong-password", "turnstile_token": "fake-turnstile-token"},
         ).status_code == 401
     limited = client.post(
         "/api/v1/auth/login",
-        json={"email": "admin@egs.local", "password": "wrong-password"},
+        json={"email": "admin@egs.local", "password": "wrong-password", "turnstile_token": "fake-turnstile-token"},
     )
     assert limited.status_code == 429
     assert limited.headers["retry-after"]
@@ -346,6 +372,7 @@ def test_login_rate_limit_is_enforced_on_server(auth_api, monkeypatch):
 def test_production_auth_transport_rejects_plain_http(monkeypatch):
     monkeypatch.setattr(settings, "AUTH_REQUIRE_HTTPS", True)
     monkeypatch.setattr(settings, "AUTH_ALLOW_PRIVATE_NETWORK_HTTP", True)
+    monkeypatch.setattr(settings, "CLOUDFLARE_TURNSTILE_SECRET_KEY", "")
     client = TestClient(app, base_url="http://public.example")
     response = client.post(
         "/api/v1/auth/login",
@@ -357,6 +384,7 @@ def test_production_auth_transport_rejects_plain_http(monkeypatch):
 def test_private_lan_auth_transport_allows_plain_http(monkeypatch):
     monkeypatch.setattr(settings, "AUTH_REQUIRE_HTTPS", True)
     monkeypatch.setattr(settings, "AUTH_ALLOW_PRIVATE_NETWORK_HTTP", True)
+    monkeypatch.setattr(settings, "CLOUDFLARE_TURNSTILE_SECRET_KEY", "")
     class FakeAuthService:
         def authenticate(self, *args, **kwargs):
             return {
@@ -415,3 +443,188 @@ def test_sql_auth_state_persists_rotation_revocation_reset_and_rate_limits():
         assert not state.consume_rate_limit_event("login", "identifier", now - timedelta(minutes=1), now, 2)
 
     engine.dispose()
+
+
+# ============================================
+# Priorité 3 : Antispam (InMemoryIpRateLimiter)
+# ============================================
+
+
+def test_antispam_sliding_window_allows_then_blocks():
+    """Le limiteur autorise jusqu'à `maximum` requêtes puis bloque."""
+    limiter = InMemoryIpRateLimiter()
+    for _ in range(3):
+        assert limiter.allow("1.2.3.4", maximum=3, window_seconds=60) is True
+    assert limiter.allow("1.2.3.4", maximum=3, window_seconds=60) is False
+
+
+def test_antispam_different_ips_independent():
+    """Des IPs différentes ont des compteurs indépendants."""
+    limiter = InMemoryIpRateLimiter()
+    assert limiter.allow("1.1.1.1", maximum=1, window_seconds=60) is True
+    assert limiter.allow("2.2.2.2", maximum=1, window_seconds=60) is True
+    assert limiter.allow("1.1.1.1", maximum=1, window_seconds=60) is False
+
+
+def test_antispam_max_ips_eviction():
+    """Quand la capacité est atteinte, l'entrée la plus ancienne est évincée."""
+    limiter = InMemoryIpRateLimiter()
+    limiter.MAX_TRACKED_IPS = 2
+    limiter.allow("1.1.1.1", maximum=100, window_seconds=60)
+    limiter.allow("2.2.2.2", maximum=100, window_seconds=60)
+    assert len(limiter._attempts) == 2
+    limiter.allow("3.3.3.3", maximum=100, window_seconds=60)
+    assert "1.1.1.1" not in limiter._attempts
+    assert "3.3.3.3" in limiter._attempts
+
+
+# ============================================
+# Priorité 4 : IP fiable et journalisation
+# ============================================
+
+
+def test_anonymize_ip_ipv4():
+    """L'anonymisation IPv4 zére le dernier octet."""
+    assert anonymize_ip("192.168.1.100") == "192.168.1.0"
+    assert anonymize_ip("10.0.0.50") == "10.0.0.0"
+    assert anonymize_ip(None) is None
+
+
+def test_anonymize_ip_ipv6():
+    """L'anonymisation IPv6 zére les 80 derniers bits."""
+    result = anonymize_ip("2001:db8::1")
+    assert result is not None
+    assert result.endswith(":0:0")
+    assert "2001:db8" in result
+
+
+def test_get_client_ip_no_trusted_proxy(monkeypatch):
+    """Sans proxy de confiance, request.client.host est utilisé tel quel."""
+    monkeypatch.setattr(settings, "TRUSTED_PROXIES", [])
+    scope = {
+        "type": "http",
+        "client": ("10.0.0.1", 12345),
+        "server": ("testserver", 80),
+        "headers": [],
+    }
+    request = Request(scope)
+    assert get_client_ip(request) == "10.0.0.1"
+
+
+def test_get_client_ip_trusted_proxy_uses_xff(monkeypatch):
+    """Derrière un proxy de confiance, l'IP est extraite de X-Forwarded-For."""
+    monkeypatch.setattr(settings, "TRUSTED_PROXIES", ["10.0.0.0/8"])
+    scope = {
+        "type": "http",
+        "client": ("10.0.0.1", 12345),
+        "server": ("testserver", 80),
+        "headers": [(b"x-forwarded-for", b"203.0.113.50, 10.0.0.1")],
+    }
+    request = Request(scope)
+    assert get_client_ip(request) == "203.0.113.50"
+
+
+# ============================================
+# Priorité 2 : Rate limiting forgot/reset (429)
+# ============================================
+
+
+def test_forgot_password_rate_limited(auth_api, monkeypatch):
+    """Trop de requêtes forgot-password renvoient 429 sans énumération de compte."""
+    client, _, mailer = auth_api
+    monkeypatch.setattr(settings, "AUTH_RESET_RATE_LIMIT", 2)
+    for _ in range(2):
+        assert client.post(
+            "/api/v1/auth/password/forgot",
+            json={"email": "unknown@egs.local"},
+        ).status_code == 202
+    limited = client.post(
+        "/api/v1/auth/password/forgot",
+        json={"email": "unknown@egs.local"},
+    )
+    assert limited.status_code == 429
+    assert "Retry-After" in limited.headers
+    # Aucun email envoyé : pas d'énumération de compte
+    assert len(mailer.sent) == 0
+
+
+def test_reset_password_rate_limited(auth_api, monkeypatch):
+    """Trop de requêtes reset-password renvoient 429 côté serveur."""
+    client, _, _ = auth_api
+    monkeypatch.setattr(settings, "AUTH_RESET_RATE_LIMIT", 2)
+    # Deux tentatives avec des tokens invalides : passnt le rate limit, échouent sur le token
+    for token in [
+        "token-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "token-bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    ]:
+        response = client.post(
+            "/api/v1/auth/password/reset",
+            json={"token": token, "new_password": "NouvellePhraseSolide2026!"},
+        )
+        assert response.status_code == 403
+    # Troisième tentative : rate-limit déclenché sur l'IP → 429
+    limited = client.post(
+        "/api/v1/auth/password/reset",
+        json={"token": "token-cccccccccccccccccccccccccccc", "new_password": "NouvellePhraseSolide2026!"},
+    )
+    assert limited.status_code == 429
+
+
+# ============================================
+# Priorité 1 : Turnstile vérification serveur
+# ============================================
+
+
+def test_turnstile_verify_invalid_token(auth_api, monkeypatch):
+    """Un jeton Turnstile invalide renvoie success=False sans lever d'erreur 500."""
+    client, _, _ = auth_api
+
+    def fake_post(url, data, timeout):
+        class FakeResp:
+            def json(self):
+                return {"success": False, "error-codes": ["invalid-input-response"]}
+        return FakeResp()
+
+    with patch("app.api.v1.auth.router.requests.post", fake_post):
+        response = client.post(
+            "/api/v1/auth/verify-turnstile",
+            json={"token": "fake-token"},
+        )
+    assert response.status_code == 200
+    assert response.json()["success"] is False
+
+
+def test_turnstile_verify_valid_token(auth_api, monkeypatch):
+    """Un jeton Turnstile valide renvoie success=True."""
+    client, _, _ = auth_api
+
+    def fake_post(url, data, timeout):
+        class FakeResp:
+            def json(self):
+                return {"success": True}
+        return FakeResp()
+
+    with patch("app.api.v1.auth.router.requests.post", fake_post):
+        response = client.post(
+            "/api/v1/auth/verify-turnstile",
+            json={"token": "valid-token"},
+        )
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+
+
+def test_turnstile_verify_service_unavailable(auth_api, monkeypatch):
+    """En cas d'indisponibilité Cloudflare, l'endpoint échoue fermé (fail-secure)."""
+    client, _, _ = auth_api
+
+    def fake_post(url, data, timeout):
+        raise ConnectionError("network down")
+
+    with patch("app.api.v1.auth.router.requests.post", fake_post):
+        response = client.post(
+            "/api/v1/auth/verify-turnstile",
+            json={"token": "any-token"},
+        )
+    assert response.status_code == 200
+    assert response.json()["success"] is False
+    assert "service_unavailable" in response.json().get("error-codes", [])

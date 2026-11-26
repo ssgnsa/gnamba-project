@@ -62,6 +62,24 @@ class Settings:
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
     SMTP_FROM = os.getenv("SMTP_FROM", "")
 
+    # Cloudflare Turnstile (anti-bot). La clé secrète ne doit jamais être exposée
+    # au frontend : seule le backend l'utilise pour appeler l'API de vérification.
+    CLOUDFLARE_TURNSTILE_SECRET_KEY = os.getenv("CLOUDFLARE_TURNSTILE_SECRET_KEY", "")
+    TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+
+    # Proxies de confiance : seuls ces IPs/CIDR sont autorisés à fournir l'IP
+    # client via X-Forwarded-For. Toute autre origine déclenche l'utilisation de
+    # request.client.host directement (la connexion directe est considérée comme
+    # l'IP client). Par défaut vide = aucun proxy de confiance, on prend
+    # request.client.host tel quel.
+    TRUSTED_PROXIES: list[str] = []
+    _raw_trusted = os.getenv("TRUSTED_PROXIES", "")
+    if _raw_trusted:
+        TRUSTED_PROXIES = [p.strip() for p in _raw_trusted.split(",") if p.strip()]
+
+    # En-tête utilisée pour transmettre l'IP client derrière un proxy de confiance.
+    TRUSTED_PROXY_HEADER = os.getenv("TRUSTED_PROXY_HEADER", "X-Forwarded-For")
+
     DEFAULT_CORS_ORIGINS = [
         "http://localhost:8080",
         "http://127.0.0.1:8080",

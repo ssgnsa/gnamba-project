@@ -14,6 +14,7 @@ from app.core.security import (
     AuthenticationError,
     AuthorizationError,
     RateLimitError,
+    anonymize_ip,
     get_user_payload,
     hash_opaque_token,
     hash_password,
@@ -147,7 +148,7 @@ class UserApplicationService:
             user.id,
             hash_opaque_token(refresh_token),
             refresh_expiry,
-            ip_address,
+            anonymize_ip(ip_address),
             user_agent,
         )
         return {
@@ -270,7 +271,7 @@ class UserApplicationService:
         normalized_email = email.strip().lower()
         identifiers = [f"reset-email:{normalized_email}", f"ip:{ip_address or ''}"]
         if not self._consume_rate_limit("password_reset_request", identifiers, settings.AUTH_RESET_RATE_LIMIT):
-            return None
+            raise RateLimitError("Trop de tentatives. Réessayez plus tard.")
 
         user = self.user_repository.get_by_email(normalized_email)
         if not user or not user.is_active or not mailer.is_configured():

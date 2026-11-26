@@ -29,7 +29,10 @@ export default function ForgotPasswordPage({ onBack }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    if (!email) {
+      setError("Veuillez entrer votre adresse email.");
+      return;
+    }
 
     setLoading(true);
     setError("");

@@ -34,6 +34,19 @@ export const LotFormModal: FC<LotFormModalProps> = ({
 
   type FormState = z.input<typeof foncierLotFormSchema>;
 
+  const toDateString = (dateStr: string | undefined): string | undefined => {
+    if (!dateStr) return undefined;
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return undefined;
+    return date
+      .toLocaleDateString("fr-CA", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+      .replace(/\//g, "/");
+  };
+
   const emptyFormState = useMemo<FormState>(() => ({
     numero_lot: "",
     numero_ilot: "",
@@ -77,17 +90,6 @@ export const LotFormModal: FC<LotFormModalProps> = ({
   }), []);
 
   const convertOutputToInput = useCallback((data: Partial<FoncierLotFormInput>): FormState => {
-    const toDateString = (dateStr: string | undefined): string | undefined => {
-      if (!dateStr) return undefined;
-      const date = new Date(dateStr);
-      if (isNaN(date.getTime())) return undefined;
-      return date.toLocaleDateString("fr-CA", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }).replace(/\//g, "/");
-    };
-
     const numToString = (num: number | undefined): string | undefined => {
       return num !== undefined && !isNaN(num) ? String(num) : undefined;
     };
@@ -301,16 +303,15 @@ export const LotFormModal: FC<LotFormModalProps> = ({
                       handleChange("nom_lotissement", "");
                       handleChange("numero_ilot", "");
                       handleChange("ilot_id", undefined);
-                      // Reset des champs dépendants du village (ne pas toucher numero_lot, superficie, proprietaire_*)
-                      setFormData((prev) => ({
-                        ...prev,
-                        chef_village: "",
-                        arrete_prefectoral: "",
-                        arrete_date: undefined,
-                        region: "",
-                        departement: "",
-                        commune: "",
-                      }));
+                      // Re-remplir les champs dérivés du village depuis le nouveau village sélectionné
+                      if (village) {
+                        handleChange("chef_village", village.chef_nom ?? "");
+                        handleChange("arrete_prefectoral", village.arrete_prefectoral ?? "");
+                        handleChange("arrete_date", toDateString(village.arrete_date) ?? undefined);
+                        handleChange("region", village.region ?? "");
+                        handleChange("departement", village.departement ?? "");
+                        handleChange("commune", village.commune ?? "");
+                      }
                     }}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
@@ -531,15 +532,15 @@ export const LotFormModal: FC<LotFormModalProps> = ({
                     <input
                       type="text"
                       value={formData.chef_village ?? ""}
-                      onChange={(e) => handleChange("chef_village", e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Ex: Nanan Koffi"
+                      readOnly
+                      placeholder="Rempli depuis le village sélectionné"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-500 cursor-not-allowed"
                     />
-                  {selectedVillageId && !formData.chef_village && (
-                    <p className="mt-1 text-xs text-amber-600">
-                      Non renseigné pour ce village
-                    </p>
-                  )}
+                    {selectedVillageId && !formData.chef_village && (
+                      <p className="mt-1 text-xs text-amber-600">
+                        Non renseigné pour ce village
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -549,9 +550,9 @@ export const LotFormModal: FC<LotFormModalProps> = ({
                     <input
                       type="text"
                       value={formData.arrete_prefectoral ?? ""}
-                      onChange={(e) => handleChange("arrete_prefectoral", e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Ex: AP 2024-123"
+                      readOnly
+                      placeholder="Rempli depuis le village sélectionné"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-500 cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -560,9 +561,9 @@ export const LotFormModal: FC<LotFormModalProps> = ({
                   <input
                     type="text"
                     value={formData.arrete_date ?? ""}
-                    onChange={(e) => handleChange("arrete_date", e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Ex: 10/03/2024"
+                    readOnly
+                    placeholder="Rempli depuis le village sélectionné"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-500 cursor-not-allowed"
                   />
                 </div>
               </div>

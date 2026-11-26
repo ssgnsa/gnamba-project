@@ -264,9 +264,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (
       email: string,
       password: string,
+      turnstileToken?: string,
     ): Promise<{ error: string | null; code: string | null }> => {
       if (isSelfHostedMode()) {
-        const result = await apiClient.auth.login(email, password);
+        const result = await apiClient.auth.login(email, password, turnstileToken);
         if (result.error || !result.data?.access_token) {
           return {
             code: result.code ?? result.data?.code ?? null,

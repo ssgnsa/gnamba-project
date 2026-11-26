@@ -245,10 +245,11 @@ class ApiClient {
 
   // Auth module
   auth = {
-    login: async (email: string, password: string) => this.request<AuthResult>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    }),
+    login: async (email: string, password: string, turnstileToken?: string) =>
+      this.request<AuthResult>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, turnstile_token: turnstileToken }),
+      }),
     verifyMfa: async (code: string) => this.request<AuthResult>('/auth/mfa/verify', {
       method: 'POST',
       body: JSON.stringify({ code }),
@@ -649,9 +650,13 @@ class ApiClient {
     }),
   };
 
-  // Verify Turnstile - backend doesn't have this endpoint yet
-  verifyTurnstile = async (_token: string) => {
-    return { data: { success: true }, error: null, count: 1, status: 200 };
+  // Verify Turnstile - appelle le backend qui interroge Cloudflare
+  verifyTurnstile = async (token: string) => {
+    const result = await this.request<{ success: boolean }>('/auth/verify-turnstile', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+    return result.data?.success ?? false;
   };
 
   // Version

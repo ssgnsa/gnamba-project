@@ -1,4 +1,4 @@
-import { FC, useState, useCallback, useContext } from "react";
+import { FC, useState, useCallback, useContext, useEffect } from "react";
 import { foncierApi } from "@/api/foncier";
 import { useFoncier } from "@/contexts/FoncierContext";
 
@@ -12,7 +12,6 @@ interface LotissementFormModalProps {
 const emptyForm = {
   nom: "",
   code: "",
-  description: "",
   superficie_totale: "",
   nombre_lots_prevus: "",
   arrete_lotissement: "",
@@ -38,6 +37,22 @@ export const LotissementFormModal: FC<LotissementFormModalProps> = ({
     },
     [error]
   );
+
+  // Génère automatiquement le code à partir du nom (majuscules, alphanumérique, tronqué à 10)
+  useEffect(() => {
+    const generateCode = (name: string): string =>
+      name
+        .normalize("NFD")
+        .replace(/\p{Mn}/gu, "")
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toUpperCase()
+        .slice(0, 10);
+
+    setForm((prev) => ({
+      ...prev,
+      code: prev.nom.trim() ? generateCode(prev.nom) : "",
+    }));
+  }, [form.nom]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +82,6 @@ export const LotissementFormModal: FC<LotissementFormModalProps> = ({
       const res = await foncierApi.lotissements.create(safeVillageId, {
         nom: form.nom.trim(),
         code: form.code.trim() || undefined,
-        description: form.description.trim() || undefined,
         superficie_totale: form.superficie_totale.trim()
           ? Number(form.superficie_totale)
           : undefined,
@@ -157,23 +171,11 @@ export const LotissementFormModal: FC<LotissementFormModalProps> = ({
                   <input
                     type="text"
                     value={form.code}
-                    onChange={(e) => handleChange("code", e.target.value.toUpperCase())}
-                    placeholder="Ex: VS2024"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    readOnly
+                    placeholder="Généré automatiquement depuis le nom"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-500 cursor-not-allowed"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description
-                </label>
-                <textarea
-                  value={form.description}
-                  onChange={(e) => handleChange("description", e.target.value)}
-                  rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
               </div>
 
               <div className="grid grid-cols-2 gap-4">

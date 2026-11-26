@@ -188,7 +188,7 @@ export default function ResetPasswordPage({ onSuccess }: Props) {
                   {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-              <p className="text-xs text-gray-500 mt-1">Minimum 6 caractères</p>
+              <p className="text-xs text-gray-500 mt-1">Minimum 12 caractères</p>
             </div>
 
             <div>

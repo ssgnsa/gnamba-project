@@ -12,6 +12,7 @@ from app.core.antispam import public_form_limiter
 from app.repositories.generic_table_repository import GenericTableRepository
 from app.api.deps import get_current_user, get_optional_current_user
 from app.api.deps import enforce_permission
+from app.core.security import get_client_ip
 
 router = APIRouter(prefix="/api/v1/tables", tags=["tables"])
 
@@ -748,10 +749,11 @@ async def create_row(
             elapsed = 0
         if elapsed < 2.5 or elapsed > 60 * 60 or payload.get("_consent") is not True:
             raise HTTPException(status_code=422, detail="Formulaire invalide")
-        if not request.client or not request.client.host:
+        client_ip = get_client_ip(request)
+        if not client_ip:
             raise HTTPException(status_code=429, detail="Soumission temporairement indisponible")
         if not public_form_limiter.allow(
-            request.client.host,
+            client_ip,
             maximum=5,
             window_seconds=60 * 60,
         ):

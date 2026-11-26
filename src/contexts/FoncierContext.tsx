@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from "react";
 import { foncierRepository } from "@/data/foncier.repository";
 import { useFoncierState } from "@/hooks/foncier";
 
@@ -6,7 +6,16 @@ import { useFoncierState } from "@/hooks/foncier";
 // Types
 // ─────────────────────────────────────────────────────────────
 
-interface VillageRef { id: string; nom: string }
+interface VillageRef {
+  id: string;
+  nom: string;
+  chef_nom?: string | null;
+  arrete_prefectoral?: string | null;
+  arrete_date?: string | null;
+  region?: string | null;
+  departement?: string | null;
+  commune?: string | null;
+}
 interface LotissementRef { id: string; nom: string; village_id: string }
 interface IlotRef { id: string; nom: string; lotissement_id: string }
 interface VillageWithStats {
@@ -127,7 +136,18 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
         // 1. Villages
         const villagesRes = await foncierRepository.getVillagesList();
         if (!villagesRes.error && villagesRes.data) {
-          setVillages(villagesRes.data.map((v: any) => ({ id: v.id, nom: v.nom })));
+          setVillages(
+          villagesRes.data.map((v: any) => ({
+            id: v.id,
+            nom: v.nom,
+            chef_nom: v.chef_nom ?? null,
+            arrete_prefectoral: v.arrete_prefectoral ?? null,
+            arrete_date: v.arrete_date ?? null,
+            region: v.region ?? null,
+            departement: v.departement ?? null,
+            commune: v.commune ?? null,
+          })),
+        );
         }
 
         // 2. Lotissements (filtrés par village sélectionné au moment du chargement)
@@ -192,6 +212,57 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
   const setIlot = useCallback((id: string | null) => {
     setSelectedIlot(id);
   }, []);
+
+  // ─── Fonctions de rafraîchissement (exposées dans le contexte) ───
+  const refreshVillages = useCallback(async () => {
+    const res = await foncierRepository.getVillagesList();
+    if (!res.error && res.data) {
+      setVillages(
+        res.data.map((v: any) => ({
+          id: v.id,
+          nom: v.nom,
+          chef_nom: v.chef_nom ?? null,
+          arrete_prefectoral: v.arrete_prefectoral ?? null,
+          arrete_date: v.arrete_date ?? null,
+          region: v.region ?? null,
+          departement: v.departement ?? null,
+          commune: v.commune ?? null,
+        }))
+      );
+    }
+  }, []);
+
+  const refreshLotissements = useCallback(async () => {
+    const effectiveVillage = selectedVillage || undefined;
+    const res = await foncierRepository.getLotissements();
+    if (!res.error && res.data && effectiveVillage) {
+      setLotissements(
+        res.data
+          .filter((l: any) => l.village_id === effectiveVillage)
+          .map((l: any) => ({ id: l.id, nom: l.nom, village_id: l.village_id }))
+      );
+    } else {
+      setLotissements(effectiveVillage ? [] : []);
+    }
+  }, [selectedVillage]);
+
+  const refreshIlots = useCallback(async () => {
+    const effectiveLotissement = selectedLotissement || undefined;
+    const res = await foncierRepository.getIlots();
+    if (!res.error && res.data && effectiveLotissement) {
+      setIlots(
+        res.data
+          .filter((i: any) => i.lotissement_id === effectiveLotissement)
+          .map((i: any) => ({
+            id: i.id,
+            nom: i.numero || i.nom,
+            lotissement_id: i.lotissement_id,
+          }))
+      );
+    } else {
+      setIlots(effectiveLotissement ? [] : []);
+    }
+  }, [selectedLotissement]);
 
   // ─── Écouteurs d'événements (persistants) ───
   useEffect(() => {

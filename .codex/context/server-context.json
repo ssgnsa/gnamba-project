@@ -3,23 +3,13 @@
     "host": "",
     "sshPort": 2222,
     "user": "soma",
-    "lastUpdate": "2026-11-09T12:10:46.096Z"
+    "lastUpdate": "2026-11-18T16:43:36.187Z"
   },
   "docker": {
     "containers": [
       {
-        "name": "egs-web",
-        "status": "Up 21 minutes (healthy)",
-        "ports": "0.0.0.0:8080->80/tcp",
-        "image": "egs-web:latest",
-        "running": true,
-        "portsList": [
-          "8080->80/tcp"
-        ]
-      },
-      {
         "name": "egs-api",
-        "status": "Up 45 minutes (healthy)",
+        "status": "Up 6 hours (healthy)",
         "ports": "0.0.0.0:8000->8000/tcp",
         "image": "egs-api:latest",
         "running": true,
@@ -29,17 +19,27 @@
       },
       {
         "name": "egs-postgres",
-        "status": "Up 4 hours (healthy)",
-        "ports": "5432/tcp",
+        "status": "Up 6 hours (healthy)",
+        "ports": "127.0.0.1:5433->5432/tcp",
         "image": "postgres:16-alpine",
         "running": true,
         "portsList": [
-          "5432/tcp"
+          "5433->5432/tcp"
+        ]
+      },
+      {
+        "name": "egs-web",
+        "status": "Up 6 hours (healthy)",
+        "ports": "0.0.0.0:8080->80/tcp",
+        "image": "egs-web:latest",
+        "running": true,
+        "portsList": [
+          "8080->80/tcp"
         ]
       },
       {
         "name": "egs-redis",
-        "status": "Up 4 hours",
+        "status": "Up 6 hours",
         "ports": "6379/tcp",
         "image": "redis:7-alpine",
         "running": true,
@@ -49,7 +49,7 @@
       },
       {
         "name": "filebrowser",
-        "status": "Up 4 hours (healthy)",
+        "status": "Up 6 hours (healthy)",
         "ports": "0.0.0.0:8081->80/tcp",
         "image": "filebrowser/filebrowser:v2.32.0",
         "running": true,
@@ -59,7 +59,7 @@
       },
       {
         "name": "egs-foncier-security05-postgres",
-        "status": "Exited (255) 3 days ago",
+        "status": "Exited (255) 12 days ago",
         "ports": "127.0.0.1:5433->5432/tcp",
         "image": "postgres:16-alpine",
         "running": false,
@@ -82,21 +82,23 @@
         "image": "postgres:16-alpine",
         "running": false,
         "portsList": []
-      },
-      {
-        "name": "egs-redis-dev",
-        "status": "Exited (255) 5 days ago",
-        "ports": "0.0.0.0:6379->6379/tcp",
-        "image": "redis:7-alpine",
-        "running": false,
-        "portsList": [
-          "6379->6379/tcp"
-        ]
       }
     ],
     "images": [
       {
-        "id": "sha256:56c275ee1a5347ac9f50ae65035f4289f78527285c1d490225a1b2c2f59aec8e",
+        "id": "sha256:83534354b1fc483a09bb168a6b70084ebfec1665cb2047934d78a8e37e97c19e",
+        "repository": "egs-api",
+        "tag": "latest",
+        "size": "447MB"
+      },
+      {
+        "id": "sha256:c01fb6634d794ff3ce71e94ea6847e129e6afe8bbc34d06e5db33aa8d8b1d965",
+        "repository": "egs-dev-backend",
+        "tag": "latest",
+        "size": "434MB"
+      },
+      {
+        "id": "sha256:2cedef1bda1db832175766371fc13240ded41b2608e4c57b65e3adb88356dd3f",
         "repository": "egs-web",
         "tag": "latest",
         "size": "92MB"
@@ -138,15 +140,15 @@
         "size": "91MB"
       },
       {
-        "id": "sha256:277b0c472ee03b84900d8280de8f5c781c25242cae1ad7bb63f821495fc3de3f",
-        "repository": "egs-api",
-        "tag": "ci-local",
-        "size": "310MB"
-      },
-      {
         "id": "sha256:65c5d6a61be4a743cf8b426c84d86e63a641346e76151bdefc0b47f38e6a2ff8",
         "repository": "egs-api",
         "tag": "mission-20261005",
+        "size": "310MB"
+      },
+      {
+        "id": "sha256:277b0c472ee03b84900d8280de8f5c781c25242cae1ad7bb63f821495fc3de3f",
+        "repository": "egs-api",
+        "tag": "ci-local",
         "size": "310MB"
       },
       {
@@ -278,19 +280,29 @@
     ],
     "volumes": [
       {
-        "name": "518bac17645b78e99d880108787b6af375da2bf559cfaf0a234b7c2098e1a709",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/518bac17645b78e99d880108787b6af375da2bf559cfaf0a234b7c2098e1a709/_data"
-      },
-      {
         "name": "6d9ab0a383bea925e8932a76dd0be6bb839f127ed4dd74b281e64b528031beea",
         "driver": "local",
         "mountpoint": "/mnt/data/docker-volumes/volumes/6d9ab0a383bea925e8932a76dd0be6bb839f127ed4dd74b281e64b528031beea/_data"
       },
       {
-        "name": "aeb0e3273e4144e9218e46d0796f6f96dd2f5eecc55432bca6210445a1634441",
+        "name": "gnamba-project_filebrowser_db",
         "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/aeb0e3273e4144e9218e46d0796f6f96dd2f5eecc55432bca6210445a1634441/_data"
+        "mountpoint": "/mnt/data/docker-volumes/volumes/gnamba-project_filebrowser_db/_data"
+      },
+      {
+        "name": "12ebb2505eca8c4ad4de2c273fa46273870abfd46b58fe85fd3b97bbd267010f",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/12ebb2505eca8c4ad4de2c273fa46273870abfd46b58fe85fd3b97bbd267010f/_data"
+      },
+      {
+        "name": "3cb65ac488e6ff40c699f5d1b2465e7e8566244493be8a8b6b97b815a3ec01ca",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/3cb65ac488e6ff40c699f5d1b2465e7e8566244493be8a8b6b97b815a3ec01ca/_data"
+      },
+      {
+        "name": "422b6c9dad2450e59b98cbcb0a52dba59130227de27ff2d2031c1bf78bdd60e7",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/422b6c9dad2450e59b98cbcb0a52dba59130227de27ff2d2031c1bf78bdd60e7/_data"
       },
       {
         "name": "backend_postgres_data",
@@ -298,9 +310,19 @@
         "mountpoint": "/mnt/data/docker-volumes/volumes/backend_postgres_data/_data"
       },
       {
-        "name": "c7dc8d9702db56506c230ddf72b690fa6c82317b19f363009993f20512f4e126",
+        "name": "be08c0a7c0d0396081d6e6454031fe7f073fc918eee81e7480ff7a6c2f7e01c6",
         "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/c7dc8d9702db56506c230ddf72b690fa6c82317b19f363009993f20512f4e126/_data"
+        "mountpoint": "/mnt/data/docker-volumes/volumes/be08c0a7c0d0396081d6e6454031fe7f073fc918eee81e7480ff7a6c2f7e01c6/_data"
+      },
+      {
+        "name": "71d9e83695a054af5d10334f269faa93b5563d9f67ddbdcf777655b8d2f4944e",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/71d9e83695a054af5d10334f269faa93b5563d9f67ddbdcf777655b8d2f4944e/_data"
+      },
+      {
+        "name": "c1929d5c6cbe2d486f596f19bea80687177a1fd538b2b8c977a3fbb75f199ab5",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/c1929d5c6cbe2d486f596f19bea80687177a1fd538b2b8c977a3fbb75f199ab5/_data"
       },
       {
         "name": "d9eca4c304bacf176e0bf0afef9caeebca9c762a4b3fa63b64562edd7313e92e",
@@ -313,59 +335,14 @@
         "mountpoint": "/mnt/data/docker-volumes/volumes/e17a59506bfaf267b031f850b23a72faddf9ee65d1cc04f9adebbe3e2321e81c/_data"
       },
       {
-        "name": "2b90172ed1f341994e49b716c50b09954e533cfd353893052cca5fd87b55c5e4",
+        "name": "3c96d9e8fd609e2f9dfc70322275ec19256e29535ae387368d496715e2519909",
         "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/2b90172ed1f341994e49b716c50b09954e533cfd353893052cca5fd87b55c5e4/_data"
+        "mountpoint": "/mnt/data/docker-volumes/volumes/3c96d9e8fd609e2f9dfc70322275ec19256e29535ae387368d496715e2519909/_data"
       },
       {
-        "name": "3cb65ac488e6ff40c699f5d1b2465e7e8566244493be8a8b6b97b815a3ec01ca",
+        "name": "726761565a2c1728d530e434224d00f8542b020dbc0eff5de81ff2540eaed5c6",
         "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/3cb65ac488e6ff40c699f5d1b2465e7e8566244493be8a8b6b97b815a3ec01ca/_data"
-      },
-      {
-        "name": "71d9e83695a054af5d10334f269faa93b5563d9f67ddbdcf777655b8d2f4944e",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/71d9e83695a054af5d10334f269faa93b5563d9f67ddbdcf777655b8d2f4944e/_data"
-      },
-      {
-        "name": "b67549d48ea0cb411774f537fd000e2a0a8aa824f86f6acf8eb91f9f85bdbb3c",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/b67549d48ea0cb411774f537fd000e2a0a8aa824f86f6acf8eb91f9f85bdbb3c/_data"
-      },
-      {
-        "name": "be08c0a7c0d0396081d6e6454031fe7f073fc918eee81e7480ff7a6c2f7e01c6",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/be08c0a7c0d0396081d6e6454031fe7f073fc918eee81e7480ff7a6c2f7e01c6/_data"
-      },
-      {
-        "name": "c1929d5c6cbe2d486f596f19bea80687177a1fd538b2b8c977a3fbb75f199ab5",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/c1929d5c6cbe2d486f596f19bea80687177a1fd538b2b8c977a3fbb75f199ab5/_data"
-      },
-      {
-        "name": "f58104a9c40e1026dc5871428f2a5906675d8b454a3514bd10bba61049fe8691",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/f58104a9c40e1026dc5871428f2a5906675d8b454a3514bd10bba61049fe8691/_data"
-      },
-      {
-        "name": "17621458066e244d3c1244758d4da1b71dd32dcee1b55d418d6e695c0a38bf3d",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/17621458066e244d3c1244758d4da1b71dd32dcee1b55d418d6e695c0a38bf3d/_data"
-      },
-      {
-        "name": "5da33eb12ed76f406a4f711c4f8846a81b232797b1b600a40c034ddf20185f5f",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/5da33eb12ed76f406a4f711c4f8846a81b232797b1b600a40c034ddf20185f5f/_data"
-      },
-      {
-        "name": "egs_foncier_security05_pgdata",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/egs_foncier_security05_pgdata/_data"
-      },
-      {
-        "name": "gnamba-project_filebrowser_db",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/gnamba-project_filebrowser_db/_data"
+        "mountpoint": "/mnt/data/docker-volumes/volumes/726761565a2c1728d530e434224d00f8542b020dbc0eff5de81ff2540eaed5c6/_data"
       },
       {
         "name": "gnamba-project_postgres_data",
@@ -373,9 +350,9 @@
         "mountpoint": "/mnt/data/docker-volumes/volumes/gnamba-project_postgres_data/_data"
       },
       {
-        "name": "726761565a2c1728d530e434224d00f8542b020dbc0eff5de81ff2540eaed5c6",
+        "name": "5da33eb12ed76f406a4f711c4f8846a81b232797b1b600a40c034ddf20185f5f",
         "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/726761565a2c1728d530e434224d00f8542b020dbc0eff5de81ff2540eaed5c6/_data"
+        "mountpoint": "/mnt/data/docker-volumes/volumes/5da33eb12ed76f406a4f711c4f8846a81b232797b1b600a40c034ddf20185f5f/_data"
       },
       {
         "name": "2c1dfe71eecf2be3be2bdd9c6e8ebe475ec8e76031bbea49c34a138e5f48d25c",
@@ -388,21 +365,6 @@
         "mountpoint": "/mnt/data/docker-volumes/volumes/2efd9dc6e739193e292392bc5e464387f81fda699f36e9c1cd9d65c70f2c1a1c/_data"
       },
       {
-        "name": "3c96d9e8fd609e2f9dfc70322275ec19256e29535ae387368d496715e2519909",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/3c96d9e8fd609e2f9dfc70322275ec19256e29535ae387368d496715e2519909/_data"
-      },
-      {
-        "name": "422b6c9dad2450e59b98cbcb0a52dba59130227de27ff2d2031c1bf78bdd60e7",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/422b6c9dad2450e59b98cbcb0a52dba59130227de27ff2d2031c1bf78bdd60e7/_data"
-      },
-      {
-        "name": "4f94d17de5646b17ef13efab3ec060501df225f0dcc17026be19d95a1b530eeb",
-        "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/4f94d17de5646b17ef13efab3ec060501df225f0dcc17026be19d95a1b530eeb/_data"
-      },
-      {
         "name": "80858f58bf880789187ae8b5c2ff05a01cc41f3966a72c50cb36431c808f0fda",
         "driver": "local",
         "mountpoint": "/mnt/data/docker-volumes/volumes/80858f58bf880789187ae8b5c2ff05a01cc41f3966a72c50cb36431c808f0fda/_data"
@@ -413,19 +375,79 @@
         "mountpoint": "/mnt/data/docker-volumes/volumes/a9e7439f435fabaf6f47507b4a535b7a9cb91ac25f45df28ac1c031bffe635ee/_data"
       },
       {
-        "name": "12ebb2505eca8c4ad4de2c273fa46273870abfd46b58fe85fd3b97bbd267010f",
+        "name": "b67549d48ea0cb411774f537fd000e2a0a8aa824f86f6acf8eb91f9f85bdbb3c",
         "driver": "local",
-        "mountpoint": "/mnt/data/docker-volumes/volumes/12ebb2505eca8c4ad4de2c273fa46273870abfd46b58fe85fd3b97bbd267010f/_data"
+        "mountpoint": "/mnt/data/docker-volumes/volumes/b67549d48ea0cb411774f537fd000e2a0a8aa824f86f6acf8eb91f9f85bdbb3c/_data"
+      },
+      {
+        "name": "egs-dev-postgres-data",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/egs-dev-postgres-data/_data"
+      },
+      {
+        "name": "egs_foncier_security05_pgdata",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/egs_foncier_security05_pgdata/_data"
+      },
+      {
+        "name": "2b90172ed1f341994e49b716c50b09954e533cfd353893052cca5fd87b55c5e4",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/2b90172ed1f341994e49b716c50b09954e533cfd353893052cca5fd87b55c5e4/_data"
+      },
+      {
+        "name": "4f94d17de5646b17ef13efab3ec060501df225f0dcc17026be19d95a1b530eeb",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/4f94d17de5646b17ef13efab3ec060501df225f0dcc17026be19d95a1b530eeb/_data"
+      },
+      {
+        "name": "aeb0e3273e4144e9218e46d0796f6f96dd2f5eecc55432bca6210445a1634441",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/aeb0e3273e4144e9218e46d0796f6f96dd2f5eecc55432bca6210445a1634441/_data"
+      },
+      {
+        "name": "c7dc8d9702db56506c230ddf72b690fa6c82317b19f363009993f20512f4e126",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/c7dc8d9702db56506c230ddf72b690fa6c82317b19f363009993f20512f4e126/_data"
+      },
+      {
+        "name": "f58104a9c40e1026dc5871428f2a5906675d8b454a3514bd10bba61049fe8691",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/f58104a9c40e1026dc5871428f2a5906675d8b454a3514bd10bba61049fe8691/_data"
+      },
+      {
+        "name": "17621458066e244d3c1244758d4da1b71dd32dcee1b55d418d6e695c0a38bf3d",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/17621458066e244d3c1244758d4da1b71dd32dcee1b55d418d6e695c0a38bf3d/_data"
+      },
+      {
+        "name": "518bac17645b78e99d880108787b6af375da2bf559cfaf0a234b7c2098e1a709",
+        "driver": "local",
+        "mountpoint": "/mnt/data/docker-volumes/volumes/518bac17645b78e99d880108787b6af375da2bf559cfaf0a234b7c2098e1a709/_data"
       }
     ],
     "networks": [
+      {
+        "name": "egs-dev_default",
+        "driver": "bridge",
+        "scope": "local"
+      },
+      {
+        "name": "bridge",
+        "driver": "bridge",
+        "scope": "local"
+      },
+      {
+        "name": "none",
+        "driver": "null",
+        "scope": "local"
+      },
       {
         "name": "backend_default",
         "driver": "bridge",
         "scope": "local"
       },
       {
-        "name": "gnamba-network",
+        "name": "filebrowser",
         "driver": "bridge",
         "scope": "local"
       },
@@ -445,17 +467,7 @@
         "scope": "local"
       },
       {
-        "name": "filebrowser",
-        "driver": "bridge",
-        "scope": "local"
-      },
-      {
-        "name": "none",
-        "driver": "null",
-        "scope": "local"
-      },
-      {
-        "name": "bridge",
+        "name": "gnamba-network",
         "driver": "bridge",
         "scope": "local"
       }
@@ -464,12 +476,12 @@
   "resources": {
     "ram": {
       "total": 7846,
-      "used": 3563,
-      "available": 4283
+      "used": 2576,
+      "available": 5271
     },
     "cpu": {
       "cores": 4,
-      "usage": 78
+      "usage": 56
     },
     "disk": {
       "total": "916G",
@@ -479,12 +491,12 @@
     },
     "ramMb": {
       "total": 7846,
-      "used": 3563,
-      "available": 4283
+      "used": 2576,
+      "available": 5271
     },
     "cpuLegacy": {
       "cores": 4,
-      "usagePercent": 78
+      "usagePercent": 56
     },
     "diskGb": {
       "total": 916,
@@ -499,35 +511,35 @@
         "port": 54322,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "postgrest": {
         "container": "egs-postgrest",
         "port": 3001,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "keycloak": {
         "container": "egs-keycloak",
         "port": 8080,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "studio": {
         "container": "egs-dbClient-studio",
         "port": 3000,
         "status": "unhealthy",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "adminer": {
         "container": "egs-adminer",
         "port": 8081,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       }
     },
     "coreStack": {
@@ -536,49 +548,49 @@
         "port": 5432,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "kong": {
         "container": "dbClient-core-kong",
         "port": 8000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "auth": {
         "container": "dbClient-core-auth",
         "port": 9999,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "storage": {
         "container": "dbClient-core-storage",
         "port": 5000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       },
       "realtime": {
         "container": "dbClient-core-realtime",
         "port": 4000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       },
       "studio": {
         "container": "dbClient-core-studio",
         "port": 3000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       },
       "meta": {
         "container": "dbClient-core-meta",
         "port": 8080,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       }
     }
   },
@@ -595,35 +607,35 @@
         "port": 54322,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "postgrest": {
         "container": "egs-postgrest",
         "port": 3001,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "keycloak": {
         "container": "egs-keycloak",
         "port": 8080,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "studio": {
         "container": "egs-dbClient-studio",
         "port": 3000,
         "status": "unhealthy",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "adminer": {
         "container": "egs-adminer",
         "port": 8081,
         "status": "running",
         "healthy": true,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       }
     },
     "coreStack": {
@@ -632,49 +644,49 @@
         "port": 5432,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "kong": {
         "container": "dbClient-core-kong",
         "port": 8000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "auth": {
         "container": "dbClient-core-auth",
         "port": 9999,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.186Z"
       },
       "storage": {
         "container": "dbClient-core-storage",
         "port": 5000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       },
       "realtime": {
         "container": "dbClient-core-realtime",
         "port": 4000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       },
       "studio": {
         "container": "dbClient-core-studio",
         "port": 3000,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       },
       "meta": {
         "container": "dbClient-core-meta",
         "port": 8080,
         "status": "stopped",
         "healthy": false,
-        "lastCheck": "2026-11-09T12:10:46.096Z"
+        "lastCheck": "2026-11-18T16:43:36.187Z"
       }
     }
   }

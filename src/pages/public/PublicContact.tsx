@@ -184,7 +184,10 @@ export default function PublicContact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message || !consent) return;
+    if (!form.name || !form.email || !form.message || !consent) {
+      setError("Veuillez remplir tous les champs obligatoires.");
+      return;
+    }
 
     const rateLimit = checkRateLimit();
     if (!rateLimit.allowed) {

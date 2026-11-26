@@ -2,9 +2,9 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import FoncierVillages from "./FoncierVillages";
 
-const mockGetAllVillagesWithStats = vi.fn();
-const mockUpdateVillage = vi.fn();
-const mockCreateVillage = vi.fn();
+const mockGetAllVillagesWithStats = vi.hoisted(() => vi.fn());
+const mockUpdateVillage = vi.hoisted(() => vi.fn());
+const mockCreateVillage = vi.hoisted(() => vi.fn());
 
 vi.mock("@/data/foncier.repository", () => ({
   foncierRepository: {
@@ -16,7 +16,7 @@ vi.mock("@/data/foncier.repository", () => ({
 
 const mockVillages = [
   { id: "1", nom: "Abidjan Cocody", code: "ABJCOCODY", region: "Lagunes", commune: "Cocody", actif: true, stats: { total_lots: 1 } },
-  { id: "2", nom: "KATADJI", code: "KATADJI", region: "Agneby-Tiassa", commune: "Sikensi", actif: true, stats: { total_lots: 0 } },
+  { id: "2", nom: "Katadji", code: "KATADJI", region: "Agneby-Tiassa", commune: "Sikensi", actif: true, stats: { total_lots: 0 } },
   { id: "3", nom: "Ancien", code: "ANCIEN", actif: false, stats: { total_lots: 0 } },
 ];
 

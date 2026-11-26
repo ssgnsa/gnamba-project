@@ -163,6 +163,7 @@ export default function LoginPage({ onSuccess, onForgotPassword }: Props) {
     const { error: err, code } = await signIn(
       normalizedEmail,
       normalizedPassword,
+      turnstileToken,
     );
     setLoading(false);
     if (err) {

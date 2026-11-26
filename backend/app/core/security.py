@@ -2,6 +2,7 @@ import base64
 import binascii
 import hashlib
 import hmac
+import ipaddress
 import logging
 import secrets
 import struct
@@ -9,7 +10,7 @@ import time
 from typing import Any
 
 import jwt
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from passlib.hash import bcrypt
 
 from app.core.config import settings
@@ -93,6 +94,69 @@ def verify_totp(secret: str, code: str, *, now: int | None = None) -> bool:
 
 def hash_opaque_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _is_trusted_proxy(host: str | None) -> bool:
+    """Vérifie si l'hôte connecté est un proxy de confiance configuré."""
+    if not host or not settings.TRUSTED_PROXIES:
+        return False
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    for proxy in settings.TRUSTED_PROXIES:
+        try:
+            if addr in ipaddress.ip_network(proxy, strict=False):
+                return True
+        except ValueError:
+            # Entrée malformée ignorée
+            continue
+    return False
+
+
+def get_client_ip(request: Request) -> str | None:
+    """Retourne l'IP client réelle, en respectant les proxies de confiance.
+
+    Si la connexion provient d'un proxy de confiance, l'IP est extraite de
+    l'en-tête X-Forwarded-For (dernière IP non proxy, c'est-à-dire le client
+    originel). Sinon, request.client.host est utilisé tel quel.
+    Retourne None si aucune IP n'est déterminable.
+    """
+    client_host = request.client.host if request.client else None
+    if not client_host:
+        return None
+
+    if _is_trusted_proxy(client_host):
+        forwarded = request.headers.get(settings.TRUSTED_PROXY_HEADER, "")
+        if forwarded:
+            # X-Forwarded-For: client, proxy1, proxy2 — le client est le plus à gauche.
+            # Quand on vient d'un proxy de confiance, on prend l'IP la plus à gauche
+            # qui n'est pas un proxy de confiance (sinon un proxy malveillant
+            # pourrait usurper l'IP client).
+            hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+            # Parcourir de droite vers la gauche : le premier non-proxy est le client.
+            for hop in reversed(hops):
+                if not _is_trusted_proxy(hop):
+                    return hop
+            # Tous les sauts sont des proxies de confiance : prendre le plus à gauche.
+            return hops[0]
+    return client_host
+
+
+def anonymize_ip(ip: str | None) -> str | None:
+    """Anonymise une adresse IP pour les journaux (dernier octet IPv4 / 80 derniers bits IPv6)."""
+    if not ip:
+        return None
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return "0.0.0.0"
+    if addr.version == 4:
+        parts = str(addr).split(".")
+        parts[-1] = "0"
+        return ".".join(parts)
+    # IPv6 : zéroter les 80 derniers bits (dernier hextet de 16 bits + padding)
+    return str(addr).rsplit(":", 1)[0] + ":0:0"
 
 
 def validate_password(password: str) -> None:

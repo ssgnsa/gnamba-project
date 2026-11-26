@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FoncierVillages from "./FoncierVillages";
 import { FoncierProvider, useFoncier } from "@/contexts/FoncierContext";
 import {
@@ -8,16 +8,12 @@ import {
   RefreshCw,
   CheckCircle,
   Files,
-  Printer,
   Plus,
-  MapPin,
 } from "lucide-react";
-import { apiClient } from "../api/client";
 import { useSettings } from "../context/SettingsContext";
 import { useAuth, resolveAccessLevel } from "../context/AuthContext";
 import { useFoncierState } from "../hooks/foncier";
 import { foncierRepository } from "@/data/foncier.repository";
-import type { FoncierLot } from "@/types";
 import {
   LotTable,
   LotFormModal,
@@ -71,7 +67,7 @@ function FoncierInner() {
     fetchData,
     loadCachedLots,
     refreshQueueCount,
-    // selectedVillage et setSelectedVillage retirés : gérés par useFoncier() (ligne ~135)
+    // selectedVillage géré par useFoncier() (voir destructuring ci-dessous)
     villageOptionsLoading,
     config,
     configLoading,
@@ -124,68 +120,18 @@ function FoncierInner() {
     handlePrintAttestationAnnex,
   } = state;
 
-  // Villages (objets) pour le select de création de lotissement (value = id, label = nom)
-  const [villagesSelect, setVillagesSelect] = useState<{ id: string; nom: string; code?: string }[]>([]);
   const [lotissementModalOpen, setLotissementModalOpen] = useState(false);
   const [loadingLotissements, setLoadingLotissements] = useState(false);
 
-  // Hiérarchie Village → Lotissement → Îlot → Lot
+  // Hiérarchie Village → Lotissement → Îlot → Lot (chargée par le contexte)
   const {
     selectedVillage,
-    setSelectedVillage,
+    setVillage,
     selectedLotissement,
-    setSelectedLotissement,
+    setLotissement,
     selectedIlot,
-    setSelectedIlot,
+    setIlot,
   } = useFoncier();
-
-  // Données pour les selects en cascade du formulaire de création de lot
-  const [lotVillages, setLotVillages] = useState<{ id: string; nom: string }[]>([]);
-  const [lotLotissements, setLotLotissements] = useState<{
-    id: string;
-    nom: string;
-    village_id: string;
-  }[]>([]);
-  const [lotIlots, setLotIlots] = useState<{ id: string; nom: string; lotissement_id: string }[]>([]);
-  const [lotHierarchyLoading, setLotHierarchyLoading] = useState(false);
-
-  const loadLotHierarchy = useCallback(async () => {
-    setLotHierarchyLoading(true);
-    try {
-      const villagesResult = await foncierRepository.getVillagesList();
-      if (villagesResult.error) throw villagesResult.error;
-      const villages = (villagesResult.data ?? []).map((v) => ({
-        id: v.id,
-        nom: v.nom,
-      }));
-      setLotVillages(villages);
-
-      const [lotissementsResult, ilotsResult] = await Promise.all([
-        foncierRepository.getLotissements(),
-        foncierRepository.getIlots(),
-      ]);
-      if (lotissementsResult.error) throw lotissementsResult.error;
-      if (ilotsResult.error) throw ilotsResult.error;
-      setLotLotissements(
-        (lotissementsResult.data ?? []).map((l) => ({
-          id: l.id,
-          nom: l.nom,
-          village_id: l.village_id,
-        })),
-      );
-      setLotIlots(
-        (ilotsResult.data ?? []).map((i) => ({
-          id: i.id,
-          nom: i.numero,
-          lotissement_id: i.lotissement_id,
-        })),
-      );
-    } catch (err) {
-      console.error("Error loading lot hierarchy:", err);
-    } finally {
-      setLotHierarchyLoading(false);
-    }
-  }, []);
 
   // Options de lotissements et îlots dérivées des lots chargés (filtrage côté client,
   // searchLots ne supportant pas le filtrage par lotissement_id / ilot_id côté serveur).
@@ -226,7 +172,6 @@ function FoncierInner() {
           nom: String(v.nom),
           code: v.code ? String(v.code) : undefined,
         }));
-      setVillagesSelect(validatedVillages);
     } catch (err) {
       console.error("Error loading villages for lotissement modal:", err);
     } finally {
@@ -253,40 +198,10 @@ function FoncierInner() {
     return filtered;
   }, [lots, selectedVillage, selectedLotissement, selectedIlot]);
 
-  const handlePrintAttestationPdf = async (lot: FoncierLot) => {
-    const token = apiClient.getStoredLocalAuthToken();
-    if (!token) {
-      alert("Vous devez être connecté pour imprimer le PDF.");
-      return;
-    }
-    try {
-      const res = await fetch(
-        `/api/v1/foncier/attestations/${lot.id}/pdf`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      if (!res.ok) {
-        throw new Error(`Échec de l'impression (${res.status})`);
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `attestation-${lot.reference || lot.id}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("Print PDF error:", err);
-      alert("Impossible d'imprimer le PDF de l'attestation.");
-    }
-  };
-
   useEffect(() => {
     void loadCachedLots();
     void refreshQueueCount();
     void fetchData();
-    void loadLotHierarchy();
   }, [fetchData, loadCachedLots, refreshQueueCount]);
 
   // Online/offline handlers (sync hook handles its own, but we need to trigger data refresh)
@@ -453,11 +368,11 @@ function FoncierInner() {
             onHandleArchive={handleArchive}
             onHandleRestore={handleRestore}
             searchInputRef={searchInputRef}
-            selectedVillage={selectedVillage}
+            selectedVillage={selectedVillage ?? ""}
             selectedLotissement={selectedLotissement}
-            setSelectedLotissement={setSelectedLotissement}
+            setSelectedLotissement={setLotissement}
             selectedIlot={selectedIlot}
-            setSelectedIlot={setSelectedIlot}
+            setSelectedIlot={setIlot}
             lotissementOptions={lotissementOptions}
             ilotOptions={ilotOptions}
           />
@@ -513,13 +428,6 @@ function FoncierInner() {
                           className="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-700 hover:bg-white"
                         >
                           Imprimer
-                        </button>
-                        <button
-                          onClick={() => handlePrintAttestationPdf(lot)}
-                          className="px-3 py-2 text-sm rounded-lg border border-gray-200 text-gray-700 hover:bg-white"
-                          aria-label="Imprimer le PDF"
-                        >
-                          <Printer size={14} /> PDF
                         </button>
                       </div>
                     </div>
@@ -582,8 +490,8 @@ function FoncierInner() {
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Village</label>
                   <select
-                    value={selectedVillage}
-                    onChange={(e) => setSelectedVillage(e.target.value)}
+                    value={selectedVillage ?? ""}
+                    onChange={(e) => setVillage(e.target.value)}
                     disabled={villageOptionsLoading}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
@@ -649,7 +557,6 @@ function FoncierInner() {
           onSuccess={fetchData}
           initialData={editingId ? form : undefined}
           isLoading={saving}
-          onIlotCreated={async () => { await loadLotHierarchy(); }}
         />
 
         {/* Attestation Modal */}
@@ -694,7 +601,7 @@ function FoncierInner() {
           isOpen={configModalOpen}
           onClose={() => setConfigModalOpen(false)}
           onSuccess={fetchData}
-          selectedVillage={selectedVillage}
+          selectedVillage={selectedVillage ?? ""}
           initialConfig={config}
           isLoading={configLoading}
           accessLevel={accessLevel}

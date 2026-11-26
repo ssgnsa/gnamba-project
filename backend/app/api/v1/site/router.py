@@ -14,7 +14,11 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_permission
 from app.core.antispam import public_form_limiter
 from app.core.database import SessionLocal, get_db
-from app.core.security import AuthorizationError, get_http_exception_for_error
+from app.core.security import (
+    AuthorizationError,
+    get_client_ip,
+    get_http_exception_for_error,
+)
 from app.content import bumpContentVersion
 from app.models.entity import Entity
 from app.schemas.entity import EntityCreate
@@ -443,8 +447,7 @@ def list_vitrine_lots() -> list[VitrineLotRow]:
                     SELECT id, lot_id, property_id, titre, description, prix, surface, localisation,
                            photos, publier, ordre, tags, reference, village, quartier, commune,
                            departement, region, superficie, prix_vente, statut, documents,
-                           caracteristiques, image_url, image_alt,
-                           NULL::VARCHAR(50) AS contact_phone, NULL::VARCHAR(255) AS contact_email,
+                           caracteristiques, image_url, image_alt, contact_phone, contact_email,
                            publier_sur_vitrine, ordre_affichage,
                            created_at, updated_at
                     FROM vitrine_lots
@@ -499,8 +502,8 @@ def create_vitrine_lot_inquiry(
     elapsed = datetime.now(timezone.utc).timestamp() - payload.form_started_at
     if elapsed < 2.5 or elapsed > 60 * 60 or not payload.consent:
         raise HTTPException(status_code=422, detail="Formulaire invalide")
-    if not request.client or not request.client.host or not public_form_limiter.allow(
-        request.client.host,
+    if not request.client or not get_client_ip(request) or not public_form_limiter.allow(
+        get_client_ip(request),
         maximum=5,
         window_seconds=60 * 60,
     ):
@@ -521,7 +524,7 @@ def create_vitrine_lot_inquiry(
             {"lot_id": str(payload.lot_id)},
         ).mappings().first()
         if not row:
-            return {"success": True}
+            raise HTTPException(status_code=404, detail="Lot introuvable")
         lot = dict(row)
 
     service = get_entity_service(db)
@@ -560,8 +563,8 @@ def create_public_lead_capture(
         raise HTTPException(status_code=422, detail="Téléphone requis")
     if not payload.consent_text.strip():
         raise HTTPException(status_code=422, detail="Consentement requis")
-    if not request.client or not request.client.host or not public_form_limiter.allow(
-        request.client.host,
+    if not request.client or not get_client_ip(request) or not public_form_limiter.allow(
+        get_client_ip(request),
         maximum=5,
         window_seconds=60 * 60,
     ):
