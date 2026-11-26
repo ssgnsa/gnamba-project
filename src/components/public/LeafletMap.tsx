@@ -133,7 +133,7 @@ export function LeafletMap({
         <div className="absolute inset-0 flex items-center justify-center bg-white p-6">
           <div className="text-center">
             <h4 className="mb-2 font-bold text-neutral-900">
-              Localisation de GNAMBA SERVICES
+              Localisation de {name}
             </h4>
             <p className="mb-4 text-sm leading-relaxed text-neutral-600">
               {address}

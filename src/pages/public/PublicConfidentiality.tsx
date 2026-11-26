@@ -1,11 +1,15 @@
 import { ShieldCheck, Mail } from "lucide-react";
 import { OFFICIAL_CONTACT } from "../../lib/officialContact";
+import { useSettings } from "../../context/SettingsContext"; // AJOUT DE L'IMPORT
 
 /**
  * Politique de confidentialité — stub.
  * TODO: remplacer par le texte définitif validé par le DPO / juridique.
  */
 export default function PublicConfidentiality() {
+  const { settings } = useSettings(); // RÉCUPÉRATION DES PARAMÈTRES
+  const appCompany = settings.app_company || "EGS"; // NOM DYNAMIQUE
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-16">
       <header className="mb-10 flex items-center gap-3">
@@ -17,7 +21,7 @@ export default function PublicConfidentiality() {
 
       <section className="space-y-6 text-neutral-700">
         <p>
-          GNAMBA SERVICES s'engage à protéger la confidentialité des données
+          {appCompany} s'engage à protéger la confidentialité des données
           personnelles de ses utilisateurs, conformément à la loi ivoirienne
           n° 2013-450 relative à la protection des données à caractère
           personnel.

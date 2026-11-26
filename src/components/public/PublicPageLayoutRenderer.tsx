@@ -134,7 +134,6 @@ function HeroSection({
 }) {
   const { settings } = useSettings();
   const primaryColor = settings.primary_color || "#1e40af";
-  const companyName = OFFICIAL_CONTACT.companyName;
 
   return (
     <section
@@ -166,9 +165,6 @@ function HeroSection({
       />
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-white">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-200">
-            {companyName}
-          </p>
           <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
             {props.title}
           </h1>
