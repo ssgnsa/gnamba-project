@@ -225,7 +225,7 @@ def list_realisations() -> list[SiteRealisationRow]:
         return [convert_realisation_row(row) for row in rows]
     except Exception as e:
         logging.error(f"Error fetching realisations: {e}")
-        return []
+        raise HTTPException(status_code=500, detail="Impossible de charger les réalisations")
 
 
 @router.get("/properties", response_model=list[PublicPropertyRow])
@@ -256,7 +256,7 @@ def list_public_properties() -> list[PublicPropertyRow]:
         return result
     except Exception:
         logging.exception("site.list_public_properties failed")
-        return []
+        raise HTTPException(status_code=500, detail="Impossible de charger les propriétés")
 
 
 @router.get("/realisations/{item_id}", response_model=SiteRealisationRow)
@@ -459,7 +459,7 @@ def list_vitrine_lots() -> list[VitrineLotRow]:
         return [convert_vitrine_lot_row(row) for row in rows]
     except Exception as e:
         logging.error(f"Error fetching vitrine lots: {e}")
-        return []
+        raise HTTPException(status_code=500, detail="Impossible de charger les lots")
 
 
 @router.get("/vitrine-lots/{item_id}", response_model=VitrineLotRow)
