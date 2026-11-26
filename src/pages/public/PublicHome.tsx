@@ -33,7 +33,6 @@ import TrustBadges from "../../components/public/TrustBadges";
 import ProjectSelector from "../../components/public/ProjectSelector";
 import ProcessSteps from "../../components/public/ProcessSteps";
 import Testimonials from "../../components/public/Testimonials";
-import { OFFICIAL_CONTACT, buildWhatsAppUrl } from "../../lib/officialContact";
 
 // Premium UI Components
 import {
@@ -139,7 +138,7 @@ export default function PublicHome({ onNavigate }: Props) {
   const { settings } = useSettings();
   const contentVersion = useContentVersion();
   const primaryColor = settings.primary_color || "#1e40af";
-  const appCompany = OFFICIAL_CONTACT.companyName;
+  const appCompany = settings.app_company;
 
   const [realisations, setRealisations] = useState<Realisation[]>([]);
   const [loadingRealisations, setLoadingRealisations] = useState(true);
@@ -318,7 +317,6 @@ export default function PublicHome({ onNavigate }: Props) {
     "Votre terrain, votre construction, votre projet immobilier — accompagnés avec rigueur en Côte d'Ivoire.",
   );
   const heroHeadline = normalizeHeroTitle(heroTitle, appCompany);
-  const heroSubtitle = ""; // Remplacer toute la ligne par ceci
   const ctaPrimary = get("hero", "cta_primary", "Échanger sur WhatsApp");
   const ctaSecondary = get("hero", "cta_secondary", "Voir les terrains disponibles");
   const primaryTarget: PublicPage = /whatsapp|échang/i.test(ctaPrimary)
@@ -340,9 +338,11 @@ export default function PublicHome({ onNavigate }: Props) {
   const statsYears = get("about", "stats_years", "5+");
   const statsEmployees = get("about", "stats_employees", "3 régions");
 
-  const contactPhone = OFFICIAL_CONTACT.phone;
-  const contactEmail = OFFICIAL_CONTACT.email;
-  const whatsappLink = buildWhatsAppUrl(OFFICIAL_CONTACT.phone);
+  const contactPhone = settings.contact_phone;
+  const contactEmail = settings.contact_email;
+  const whatsappLink = settings.contact_phone
+    ? `https://wa.me/${settings.contact_phone.replace(/\D/g, "")}`
+    : "";
 
   const services = [
     {
@@ -536,9 +536,6 @@ export default function PublicHome({ onNavigate }: Props) {
               </span>
             </h1>
 
-            <p className="text-lg sm:text-xl text-white/80 max-w-3xl mx-auto leading-relaxed mb-10">
-              {heroSubtitle}
-            </p>
 
             {/* CTA Group */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
@@ -926,7 +923,7 @@ export default function PublicHome({ onNavigate }: Props) {
         <div className="absolute inset-0 opacity-5" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E")` }} />
         <Container size="lg" className="relative z-10 text-center">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4">Vous avez un terrain, un chantier ou un bien à valoriser ?</h2>
-          <p className="text-primary-100 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">Expliquez-nous votre projet. Un conseiller GNAMBA SERVICES vous répond avec les prochaines étapes adaptées à votre besoin.</p>
+          <p className="text-primary-100 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">Expliquez-nous votre projet. Un conseiller {appCompany} vous répond avec les prochaines étapes adaptées à votre besoin.</p>
           <Flex justify="center" gap="4" wrap>
             {whatsappLink && (
               <a
