@@ -51,7 +51,7 @@ services:
       # Credentials backend pour le proxy FileBrowser (jamais exposés au frontend)
       FILEBROWSER_API_URL: ${FILEBROWSER_API_URL:-http://filebrowser:80/api}
       FILEBROWSER_ADMIN_USER: ${FILEBROWSER_ADMIN_USER:-admin}
-      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD:-}
+      FILEBROWSER_ADMIN_PASSWORD: ${FB_ADMIN_PASSWORD:?FB_ADMIN_PASSWORD is required}
       INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
       AUTO_RESET_DEFAULT_ADMIN_PASSWORD: "true"
       EGS_BACKUP_VERIFIED: "1"
