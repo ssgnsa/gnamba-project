@@ -1,6 +1,6 @@
 import { useAuth } from '@/context/AuthContext';
 import { useEffect, useState } from 'react';
-import { FileBrowserService } from '@/lib/filebrowser';
+import { apiClient } from '@/api/client';
 
 export default function Documents() {
   const { user, loading: authLoading } = useAuth();
@@ -18,8 +18,9 @@ export default function Documents() {
       setLoading(true);
       setError(null);
       try {
-        const data = await FileBrowserService.getFiles("/");
-        setFiles(data);
+        const result = await apiClient.request(`/documents?path=${encodeURIComponent('/')}`);
+        if (result.error) throw new Error(result.error);
+        setFiles(result.data ?? []);
       } catch (err) {
         console.error('Error fetching files:', err);
         setError(err instanceof Error ? err.message : 'Unknown error');

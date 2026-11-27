@@ -94,6 +94,12 @@ log*.md
 *.rar
 *log*.md
 
+# SSL/TLS certificates and private keys — ne jamais committer
+nginx/ssl/
+
+# N8N — base SQLite contenant des clés, ne jamais committer
+n8n/
+
 # Local deployment credentials and machine-generated audit snapshots
 /egs_publish
 /egs_publish.pub

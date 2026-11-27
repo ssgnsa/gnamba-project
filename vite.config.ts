@@ -40,8 +40,6 @@ const envVars: Record<string, string> = {
   'import.meta.env.VITE_API_MODE': JSON.stringify(process.env.VITE_API_MODE || 'local'),
   'import.meta.env.VITE_LOCAL_API_URL': JSON.stringify(process.env.VITE_LOCAL_API_URL || ''),
   'import.meta.env.VITE_SELFHOSTED_MODE': JSON.stringify(process.env.VITE_SELFHOSTED_MODE || 'true'),
-  'import.meta.env.VITE_FILEBROWSER_URL': JSON.stringify(process.env.VITE_FILEBROWSER_URL || '/filebrowser'),
-  'import.meta.env.VITE_FILEBROWSER_API_URL': JSON.stringify(process.env.VITE_FILEBROWSER_API_URL || '/filebrowser/api'),
   'import.meta.env.VITE_IDLE_TIMEOUT_MINUTES': JSON.stringify(process.env.VITE_IDLE_TIMEOUT_MINUTES || '30'),
   'import.meta.env.VITE_OLLAMA_MODEL': JSON.stringify(process.env.VITE_OLLAMA_MODEL || 'llama3.1:8b'),
   'import.meta.env.VITE_OLLAMA_URL': JSON.stringify(process.env.VITE_OLLAMA_URL || 'http://ollama.local:11434'),

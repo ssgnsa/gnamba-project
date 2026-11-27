@@ -6,107 +6,62 @@ import {
   Download,
   Trash2,
   RefreshCw,
-  LogOut,
   ChevronRight,
   Home,
 } from "lucide-react";
-import { FileBrowserService, FileBrowserFile } from "../../lib/filebrowser";
 import { useAuth } from "../../context/AuthContext";
+import { apiClient } from "../../api/client";
 
 interface FileBrowserIntegrationProps {
-  onFileSelect?: (file: FileBrowserFile) => void;
+  onFileSelect?: (file: { path: string; name: string; size: number; isDir: boolean; modified: string; type: string }) => void;
   initialPath?: string;
 }
+
+const DOCUMENTS_API = "/api/v1/documents";
 
 export default function FileBrowserIntegration({
   onFileSelect,
   initialPath = "/",
 }: FileBrowserIntegrationProps) {
   const { user } = useAuth();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [currentPath, setCurrentPath] = useState(initialPath);
-  const [files, setFiles] = useState<FileBrowserFile[]>([]);
+  const [files, setFiles] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
 
-  const checkAuth = useCallback(async () => {
-    const token = await FileBrowserService.getToken();
-    setIsAuthenticated(!!token);
-  }, []);
-
-  const autoLoginWithEGS = useCallback(async () => {
-    if (!user || !user.email) return;
-
-    try {
-      // Utiliser l'email EGS comme username et un token généré comme password
-      await FileBrowserService.login(user.email, generateToken(user.id));
-      setIsAuthenticated(true);
-    } catch {
-      // Fallback vers authentification manuelle si auto-login échoue
-      checkAuth();
-    }
-  }, [user, checkAuth]);
-
-  useEffect(() => {
-    // Auto-login avec EGS Auth si utilisateur connecté
-    if (user) {
-      autoLoginWithEGS();
-    } else {
-      checkAuth();
-    }
-  }, [user, autoLoginWithEGS, checkAuth]);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      loadFiles(currentPath);
-    }
-  }, [currentPath, isAuthenticated]);
-
-  const generateToken = (userId: string): string => {
-    // Générer un token basé sur l'ID utilisateur pour l'auth FileBrowser
-    return btoa(`${userId}-${Date.now()}`);
+  const authHeaders = (): HeadersInit => {
+    const token = apiClient.getStoredLocalAuthToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      await FileBrowserService.login(username, password);
-      setIsAuthenticated(true);
-    } catch {
-      setError("Échec de la connexion. Vérifiez vos identifiants.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleLogout = () => {
-    FileBrowserService.logout();
-    setIsAuthenticated(false);
-  };
-
-  const loadFiles = async (path: string) => {
+  const loadFiles = useCallback(async (path: string) => {
     setLoading(true);
     try {
-      const fileList = await FileBrowserService.getFiles(path);
+      const resp = await fetch(`${DOCUMENTS_API}?path=${encodeURIComponent(path)}`, {
+        headers: authHeaders(),
+      });
+      if (!resp.ok) throw new Error("Impossible de charger les fichiers");
+      const fileList = await resp.json();
       setFiles(fileList);
     } catch {
       setError("Impossible de charger les fichiers.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      loadFiles(currentPath);
+    }
+  }, [user, currentPath, loadFiles]);
 
   const handleNavigate = (path: string) => {
     setCurrentPath(path);
   };
 
-  const handleFileClick = (file: FileBrowserFile) => {
+  const handleFileClick = (file: any) => {
     if (file.isDir) {
       handleNavigate(file.path);
     } else {
@@ -114,9 +69,13 @@ export default function FileBrowserIntegration({
     }
   };
 
-  const handleDownload = async (file: FileBrowserFile) => {
+  const handleDownload = async (file: any) => {
     try {
-      const blob = await FileBrowserService.downloadFile(file.path);
+      const resp = await fetch(`${DOCUMENTS_API}/download/${encodeURIComponent(file.path)}`, {
+        headers: authHeaders(),
+      });
+      if (!resp.ok) throw new Error("Download failed");
+      const blob = await resp.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -130,11 +89,14 @@ export default function FileBrowserIntegration({
     }
   };
 
-  const handleDelete = async (file: FileBrowserFile) => {
+  const handleDelete = async (file: any) => {
     if (!confirm(`Supprimer ${file.name} ?`)) return;
-
     try {
-      await FileBrowserService.deleteFile(file.path);
+      const resp = await fetch(`${DOCUMENTS_API}/${encodeURIComponent(file.path)}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      if (!resp.ok) throw new Error("Delete failed");
       loadFiles(currentPath);
     } catch {
       alert("Erreur lors de la suppression");
@@ -147,7 +109,15 @@ export default function FileBrowserIntegration({
 
     setUploading(true);
     try {
-      await FileBrowserService.uploadFile(currentPath, file);
+      const formData = new FormData();
+      formData.append("path", currentPath);
+      formData.append("file", file);
+      const resp = await fetch(`${DOCUMENTS_API}/upload`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: formData,
+      });
+      if (!resp.ok) throw new Error("Upload failed");
       loadFiles(currentPath);
     } catch {
       alert("Erreur lors de l'upload");
@@ -174,70 +144,17 @@ export default function FileBrowserIntegration({
     });
   };
 
-  // Formulaire de connexion
-  if (!isAuthenticated) {
+  // Accès restreint si utilisateur EGS non authentifié
+  if (!user) {
     return (
-      <div className="max-w-md mx-auto mt-8 p-6 bg-white rounded-xl shadow-lg border border-gray-200">
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
-            <Folder size={32} className="text-blue-600" />
-          </div>
-          <h2 className="text-xl font-bold text-gray-900">
-            Partage de Fichiers
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Connectez-vous pour accéder aux fichiers
-          </p>
-        </div>
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Identifiant
-            </label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100"
-              placeholder="admin"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Mot de passe
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-100"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg font-medium transition-colors"
-          >
-            {loading ? "Connexion..." : "Se connecter"}
-          </button>
-        </form>
-
-        <div className="mt-4 text-center text-xs text-gray-500">
-          <p>FileBrowser est hébergé localement</p>
-          <p className="mt-1">
-            Vos identifiants sont stockés de manière sécurisée
+      <div className="flex items-center justify-center h-96 bg-amber-50 rounded-xl border border-amber-200">
+        <div className="text-center p-6">
+          <h3 className="text-lg font-semibold text-amber-900 mb-2">
+            Accès Restreint
+          </h3>
+          <p className="text-amber-700">
+            Vous devez être connecté avec un compte EGS pour accéder aux
+            documents.
           </p>
         </div>
       </div>
@@ -283,13 +200,6 @@ export default function FileBrowserIntegration({
               disabled={uploading}
             />
           </label>
-          <button
-            onClick={handleLogout}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-            title="Se déconnecter"
-          >
-            <LogOut size={18} className="text-red-600" />
-          </button>
         </div>
       </div>
 
