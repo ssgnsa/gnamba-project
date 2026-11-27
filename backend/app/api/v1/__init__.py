@@ -118,7 +118,7 @@ async def proxy_filebrowser_ui(
             url=target_url,
             headers=headers,
             params=request.query_params,
-            content=body,
+            data=body,
             timeout=30,
         )
 
