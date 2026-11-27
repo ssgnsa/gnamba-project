@@ -40,3 +40,7 @@ export const FILEBROWSER_API_URL = (() => {
 
   return trimTrailingSlash(configured);
 })();
+
+// URL du proxy EGS pour l'interface FileBrowser. Toutes les requêtes UI passent
+// par /api/v1/filebrowser-ui/* et sont gardées par require_permission côté EGS.
+export const FILEBROWSER_UI_URL = "/api/v1/filebrowser-ui";

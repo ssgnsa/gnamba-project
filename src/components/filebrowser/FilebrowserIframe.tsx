@@ -10,7 +10,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Lock, Loader2, ExternalLink, AlertCircle } from "lucide-react";
-import { FILEBROWSER_BASE_URL } from "../../lib/filebrowserConfig";
+import { FILEBROWSER_UI_URL } from "../../lib/filebrowserConfig";
 
 interface FilebrowserIframeProps {
   initialPath?: string;
@@ -27,13 +27,13 @@ export default function FilebrowserIframe({
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Générer l'URL Filebrowser avec le chemin initial
-  const filebrowserUrl = `${FILEBROWSER_BASE_URL}/files${initialPath}`;
+  const filebrowserUrl = `${FILEBROWSER_UI_URL}/files${initialPath}`;
 
   useEffect(() => {
     // Vérifier que Filebrowser est accessible
     const checkFilebrowserHealth = async () => {
       try {
-        void await fetch(`${FILEBROWSER_BASE_URL}/health`, {
+        void await fetch(`${FILEBROWSER_UI_URL}/health`, {
           method: "HEAD",
           mode: "no-cors", // Permet la vérification sans CORS
         });
@@ -160,7 +160,7 @@ export default function FilebrowserIframe({
           onLoad={handleIframeLoad}
           onError={handleIframeError}
           title="Gestionnaire de Fichiers"
-          sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-downloads"
+          sandbox="allow-scripts allow-popups allow-forms allow-downloads"
           allow="fullscreen"
         />
       </div>
