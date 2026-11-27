@@ -431,6 +431,7 @@ export const LotFormModal: FC<LotFormModalProps> = ({
                       type="text"
                       value={formData.proprietaire_nom ?? ""}
                       onChange={(e) => handleChange("proprietaire_nom", e.target.value)}
+                      maxLength={100}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="Ex: KOUASSI"
                     />
@@ -672,6 +673,7 @@ export const LotFormModal: FC<LotFormModalProps> = ({
                   <textarea
                     value={formData.notes ?? ""}
                     onChange={(e) => handleChange("notes", e.target.value)}
+                    maxLength={1000}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 h-20"
                     placeholder="Observations complémentaires..."
                   />

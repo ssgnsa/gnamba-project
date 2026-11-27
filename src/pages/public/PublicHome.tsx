@@ -1,5 +1,6 @@
 import { useContentVersion } from "../../hooks/useContentVersion";
 import { useEffect, useState } from "react";
+import { apiClient } from "../../api/client";
 import {
   HardHat,
   Building2,
@@ -34,7 +35,6 @@ import ProjectSelector from "../../components/public/ProjectSelector";
 import ProcessSteps from "../../components/public/ProcessSteps";
 import Testimonials from "../../components/public/Testimonials";
 
-// Premium UI Components
 import {
   Button,
   Card,
@@ -65,17 +65,70 @@ interface ContactForm {
   phone: string;
   email: string;
   message: string;
+  consent: boolean;
 }
 
 interface FormErrors {
   name?: string;
+  phone?: string;
   email?: string;
   message?: string;
+  consent?: string;
 }
 
 interface Props {
   onNavigate: (page: PublicPage) => void;
 }
+
+// Source unique de vérité pour les 4 métiers (évite la duplication services/projectOptions)
+interface ServiceDef {
+  id: "foncier" | "btp" | "immobilier" | "lotissement";
+  icon: any;
+  color: "foncier" | "btp" | "immobilier" | "lotissement";
+  titleKey: string;
+  cta: string;
+  page: PublicPage;
+  target: PublicPage;
+}
+
+const SERVICE_DEFS: ServiceDef[] = [
+  {
+    id: "foncier",
+    icon: Map,
+    color: "foncier",
+    titleKey: "foncier_title",
+    cta: "Parler de mon terrain",
+    page: "foncier",
+    target: "foncier",
+  },
+  {
+    id: "btp",
+    icon: HardHat,
+    color: "btp",
+    titleKey: "btp_title",
+    cta: "Demander un devis BTP",
+    page: "services",
+    target: "services",
+  },
+  {
+    id: "immobilier",
+    icon: Building2,
+    color: "immobilier",
+    titleKey: "immobilier_title",
+    cta: "Faire estimer mon bien",
+    page: "immobilier",
+    target: "immobilier",
+  },
+  {
+    id: "lotissement",
+    icon: Grid3X3,
+    color: "lotissement",
+    titleKey: "lotissement_title",
+    cta: "Étudier mon projet",
+    page: "services",
+    target: "services",
+  },
+];
 
 const categoryLabels: Record<string, string> = {
   btp: "BTP",
@@ -84,12 +137,7 @@ const categoryLabels: Record<string, string> = {
   fournitures: "Fournitures",
 };
 
-const VALID_CATEGORIES = [
-  "btp",
-  "immobilier",
-  "foncier",
-  "fournitures",
-] as const;
+const VALID_CATEGORIES = ["btp", "immobilier", "foncier", "fournitures"] as const;
 type ValidCategory = (typeof VALID_CATEGORIES)[number];
 
 const getCategoryLabel = (category: string): string => {
@@ -99,37 +147,18 @@ const getCategoryLabel = (category: string): string => {
   return category;
 };
 
-function normalizeHeroTitle(rawTitle: string, companyName: string): string {
-  const fallback = "BTP, immobilier et foncier sécurisés";
-  const title = rawTitle.trim().replace(/\s+/g, " ");
-  if (!title) return fallback;
-
-  const lowerTitle = title.toLowerCase();
-  const lowerCompany = companyName.toLowerCase();
-
-  if (
-    lowerTitle.includes(lowerCompany) ||
-    /^bienvenue\b/i.test(title) ||
-    /^accueil\b/i.test(title)
-  ) {
-    return fallback;
-  }
-
-  return title;
-}
-
-// Service icons and colors
+// Service icons and colors (alignés sur SERVICE_DEFS)
 const serviceColors = {
+  foncier: { primary: 'emerald', light: 'bg-emerald-50', icon: 'text-emerald-600', border: 'border-emerald-100', gradient: 'from-emerald-500/10 to-emerald-600/5', accent: 'bg-emerald-600', accentHover: 'hover:bg-emerald-700' },
   btp: { primary: 'primary', light: 'bg-primary-50', icon: 'text-primary-600', border: 'border-primary-100', gradient: 'from-primary-500/10 to-primary-600/5', accent: 'bg-primary-600', accentHover: 'hover:bg-primary-700' },
   immobilier: { primary: 'sky', light: 'bg-sky-50', icon: 'text-sky-600', border: 'border-sky-100', gradient: 'from-sky-500/10 to-sky-600/5', accent: 'bg-sky-600', accentHover: 'hover:bg-sky-700' },
-  foncier: { primary: 'emerald', light: 'bg-emerald-50', icon: 'text-emerald-600', border: 'border-emerald-100', gradient: 'from-emerald-500/10 to-emerald-600/5', accent: 'bg-emerald-600', accentHover: 'hover:bg-emerald-700' },
   fournitures: { primary: 'amber', light: 'bg-amber-50', icon: 'text-amber-600', border: 'border-amber-100', gradient: 'from-amber-500/10 to-amber-600/5', accent: 'bg-amber-600', accentHover: 'hover:bg-amber-700' },
 };
 
 const serviceIcons = {
+  foncier: Map,
   btp: HardHat,
   immobilier: Building2,
-  foncier: Map,
   fournitures: Package,
 };
 
@@ -138,7 +167,7 @@ export default function PublicHome({ onNavigate }: Props) {
   const { settings } = useSettings();
   const contentVersion = useContentVersion();
   const primaryColor = settings.primary_color || "#1e40af";
-  const appCompany = settings.app_company;
+  const appCompany = settings.app_company || "GNAMBA SERVICES";
 
   const [realisations, setRealisations] = useState<Realisation[]>([]);
   const [loadingRealisations, setLoadingRealisations] = useState(true);
@@ -148,11 +177,129 @@ export default function PublicHome({ onNavigate }: Props) {
     phone: "",
     email: "",
     message: "",
+    consent: false,
   });
   const [formErrors, setFormErrors] = useState<FormErrors>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Services partagés (une seule déclaration, réutilisée par les deux sections)
+  const services = SERVICE_DEFS.map((s) => {
+    const c = serviceColors[s.color as keyof typeof serviceColors];
+    const Icon = s.icon;
+    return {
+      id: s.id,
+      icon: Icon,
+      title: get("services", s.titleKey, ""),
+      subtitle: get(
+        "services",
+        `${s.id}_subtitle`,
+        s.id === "foncier"
+          ? "Accompagnement clair pour vos démarches, vérifications et projets de terrain"
+          : s.id === "btp"
+            ? "De l'étude à la livraison, nous organisons votre projet de construction avec méthode"
+            : s.id === "immobilier"
+              ? "Vente, mise en location ou accompagnement : présentez votre bien de manière professionnelle"
+              : "Préparez et coordonnez votre projet de lotissement avec un interlocuteur local",
+      ),
+      color: s.color,
+      items:
+        s.id === "foncier"
+          ? [
+              "Diagnostic complet avant achat : ACD, compulsoire, cadastre",
+              "Vérification juridique et bornage des parcelles",
+              "Sécurisation des droits de propriété",
+              "Suivi administratif jusqu'à la finalisation",
+            ]
+          : s.id === "btp"
+            ? [
+                "Étude technique et conception adaptée à votre budget",
+                "Suivi rigoureux du chantier et contrôle qualité",
+                "Livraison clé en main et assistance post-travaux",
+                "Devis transparent sous 48h, sans surprise",
+              ]
+            : s.id === "immobilier"
+              ? [
+                  "Estimation juste et stratégie de commercialisation",
+                  "Gestion de la location : dossiers, contrats, suivi locataire",
+                  "Accompagnement complet des négociations",
+                  "Conseil patrimonial et optimisation fiscale",
+                ]
+              : [
+                  "Conception et viabilisation des lots avec respect des normes",
+                  "Dossiers administratifs et autorisations",
+                  "Commercialisation et gestion des ventes",
+                  "Suivi du projet jusqu'à la réception",
+                ],
+      cta: s.cta,
+      page: s.page,
+      target: s.target,
+      colorConfig: c,
+    };
+  });
+
+  // Project Selector options (dérivés de la même source de vérité)
+  const projectOptions = services.map((s) => ({
+    id: s.id,
+    icon: s.icon,
+    title: s.title || getCategoryLabel(s.id),
+    problem:
+      s.id === "foncier"
+        ? "Vous cherchez à acquérir ou à sécuriser une parcelle en Côte d'Ivoire"
+        : s.id === "btp"
+          ? "Vous avez un projet de construction, extension ou rénovation"
+          : s.id === "immobilier"
+            ? "Vous souhaitez vendre, louer ou faire estimer un bien"
+            : "Vous préparez une opération de lotissement ou d'aménagement",
+    action:
+      s.id === "foncier"
+        ? "Vérification documentaire • ACD & Cadastre • Bornage"
+        : s.id === "btp"
+          ? "Étude • Suivi de chantier • Livraison clé en main"
+          : s.id === "immobilier"
+            ? "Estimation • Commercialisation • Gestion locative"
+            : "Conception • Dossiers administratifs • Suivi de travaux",
+    color: s.color,
+    ctaText: s.cta,
+    onClick: () => nav(s.target),
+  }));
+
+  const advantages = [
+    {
+      icon: Award,
+      title: "Expertise terrain",
+      desc: `Plus de ${get("about", "stats_years", "5+")} d'expérience dans le BTP, l'immobilier et le foncier en Côte d'Ivoire.`,
+    },
+    {
+      icon: Users,
+      title: "Réactivité locale",
+      desc: "Des professionnels disponibles et joignables rapidement pour faire avancer vos dossiers.",
+    },
+    {
+      icon: CheckCircle2,
+      title: "Un seul interlocuteur",
+      desc: "Un guichet unique pour la construction, l'immobilier, le foncier et les fournitures.",
+    },
+    {
+      icon: Star,
+      title: "Suivi jusqu'au résultat",
+      desc: "Un accompagnement sur mesure à chaque étape, de la première prise de contact à la livraison.",
+    },
+  ];
+
+  const trustSignals = [
+    { icon: Shield, label: "Transactions sécurisées", desc: "Vérification juridique complète" },
+    { icon: Zap, label: "Réponse sous 24h", desc: "Devis et suivi ultra-rapides" },
+    { icon: Globe, label: "Couverture nationale", desc: "Présence sur 3 régions ivoiriennes" },
+    { icon: Target, label: "Résultats garantis", desc: "Engagement satisfaction client" },
+  ];
+
+  const contactPhone = settings.contact_phone;
+  const contactEmail = settings.contact_email;
+  const whatsappLink = settings.contact_phone
+    ? `https://wa.me/${settings.contact_phone.replace(/\D/g, "")}`
+    : "";
 
   // Anti-abus - Rate limiting (max 5 messages par heure)
   const RATE_LIMIT_MAX = 5;
@@ -211,41 +358,70 @@ export default function PublicHome({ onNavigate }: Props) {
   };
 
   useEffect(() => {
-    void (async () => {
+    const load = async () => {
       try {
+        setLoadingRealisations(true);
         const { data, error } = await dbClient
           .from("site_realisations")
-          .select("id, title, description, category, year, location, image_url")
-          .eq("featured", true)
-          .order("sort_order")
+          .select(
+            "id, titre, description, type_realisation, localisation, ville, photos, ordre_affichage, created_at",
+          )
+          .order("ordre_affichage")
           .limit(3);
 
-        if (data) setRealisations(data);
-        if (error) setRealisations([]);
+        if (error) {
+          console.error("PublicHome: erreur chargement réalisations", error);
+          setRealisations([]);
+          return;
+        }
+
+        const rows = (data as any[]) || [];
+        setRealisations(
+          rows.map((r) => ({
+            id: String(r.id ?? ""),
+            title: r.titre || "",
+            description: r.description || "",
+            category: r.type_realisation || "btp",
+            year: r.created_at ? new Date(String(r.created_at)).getFullYear() : new Date().getFullYear(),
+            location: r.localisation || r.ville || "",
+            image_url: Array.isArray(r.photos) && r.photos[0] ? String(r.photos[0]) : undefined,
+          })),
+        );
+      } catch (err) {
+        console.error("PublicHome: exception chargement réalisations", err);
+        setRealisations([]);
       } finally {
         setLoadingRealisations(false);
       }
-    })();
+    };
+    load();
   }, []);
 
   useEffect(() => {
-    void (async () => {
-      const { data, error } = await dbClient
-        .from("vitrine_lots")
-        .select("*")
-        .eq("publier_sur_vitrine", true)
-        .order("ordre_affichage", { ascending: true })
-        .order("created_at", { ascending: false })
-        .limit(3);
+    const load = async () => {
+      try {
+        const { data, error } = await dbClient
+          .from("vitrine_lots")
+          .select("*")
+          .eq("publier_sur_vitrine", true)
+          .order("ordre_affichage", { ascending: true })
+          .order("created_at", { ascending: false })
+          .limit(3);
 
-      if (error) {
+        if (error) {
+          console.error("PublicHome: erreur chargement lots", error);
+          setFeaturedLots([]);
+          return;
+        }
+
+        setFeaturedLots(((data as VitrineLot[]) || []).slice(0, 3));
+      } catch (err) {
+        console.error("PublicHome: exception chargement lots", err);
         setFeaturedLots([]);
-        return;
       }
-
-      setFeaturedLots((data as VitrineLot[]) || []);
-    })();
-  }, [contentVersion]); // <-- MODIFIÉ : était [] auparavant
+    };
+    load();
+  }, [contentVersion]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -254,11 +430,17 @@ export default function PublicHome({ onNavigate }: Props) {
     if (!form.name || form.name.trim() === "") {
       errors.name = "Le nom est requis";
     }
+    if (!form.phone || !/^\+?[\d\s]{8,}$/.test(form.phone.trim())) {
+      errors.phone = "Téléphone invalide";
+    }
     if (!form.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       errors.email = "Email invalide";
     }
     if (!form.message || form.message.trim() === "") {
       errors.message = "Le message est requis";
+    }
+    if (!form.consent) {
+      errors.consent = "Le consentement est requis";
     }
 
     if (Object.keys(errors).length > 0) {
@@ -270,7 +452,6 @@ export default function PublicHome({ onNavigate }: Props) {
     setFormErrors({});
     setSubmitError(null);
 
-    // Vérifier le rate limit avant envoi
     const rateLimit = checkRateLimit();
     if (!rateLimit.allowed) {
       setSubmitError(
@@ -282,21 +463,30 @@ export default function PublicHome({ onNavigate }: Props) {
     setSending(true);
 
     try {
-      const { error } = await dbClient.from("contact_messages").insert({
-        nom: form.name.trim(),
-        telephone: form.phone.trim(),
-        email: form.email.trim(),
-        sujet: "Contact via page d'accueil",
-        message: form.message.trim(),
+      const [firstName, ...rest] = form.name.trim().split(/\s+/);
+      const lastName = rest.join(" ") || "";
+
+      const { error } = await apiClient.request("/lead-capture", {
+        method: "POST",
+        body: JSON.stringify({
+          phone: form.phone.trim(),
+          first_name: firstName,
+          last_name: lastName,
+          email: form.email.trim() || null,
+          message: form.message.trim(),
+          consent_text: `Consentement formulaire contact page d'accueil - ${appCompany}`,
+          source: "web_form",
+          source_page: "/",
+          source_form: "contact_homepage",
+          website: "", // honeypot
+        }),
       });
 
       if (error) throw error;
 
-      // Incrémenter le compteur de rate limit après envoi réussi
       incrementRateLimit();
-
       setSent(true);
-      setForm({ name: "", phone: "", email: "", message: "" });
+      setForm({ name: "", phone: "", email: "", message: "", consent: false });
     } catch (error: any) {
       setSubmitError(
         error.message || "L'envoi du message a échoué. Réessayez.",
@@ -311,12 +501,12 @@ export default function PublicHome({ onNavigate }: Props) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Titre hero dynamique tel qu'enregistré par l'admin (sans destruction silencieuse)
   const heroTitle = get(
     "hero",
     "title",
     "Votre terrain, votre construction, votre projet immobilier — accompagnés avec rigueur en Côte d'Ivoire.",
   );
-  const heroHeadline = normalizeHeroTitle(heroTitle, appCompany);
   const ctaPrimary = get("hero", "cta_primary", "Échanger sur WhatsApp");
   const ctaSecondary = get("hero", "cta_secondary", "Voir les terrains disponibles");
   const primaryTarget: PublicPage = /whatsapp|échang/i.test(ctaPrimary)
@@ -338,149 +528,6 @@ export default function PublicHome({ onNavigate }: Props) {
   const statsYears = get("about", "stats_years", "5+");
   const statsEmployees = get("about", "stats_employees", "3 régions");
 
-  const contactPhone = settings.contact_phone;
-  const contactEmail = settings.contact_email;
-  const whatsappLink = settings.contact_phone
-    ? `https://wa.me/${settings.contact_phone.replace(/\D/g, "")}`
-    : "";
-
-  const services = [
-    {
-      id: "foncier",
-      icon: Map,
-      title: get("services", "foncier_title", "Sécurisez votre projet foncier"),
-      subtitle: "Accompagnement clair pour vos démarches, vérifications et projets de terrain",
-      color: "foncier",
-      items: [
-        "Diagnostic complet avant achat : ACD, compulsoire, cadastre",
-        "Vérification juridique et bornage des parcelles",
-        "Sécurisation des droits de propriété",
-        "Suivi administratif jusqu'à la finalisation",
-      ],
-      cta: "Parler de mon terrain",
-      page: "foncier" as PublicPage,
-    },
-    {
-      id: "btp",
-      icon: HardHat,
-      title: get("services", "btp_title", "Construisez avec un suivi fiable"),
-      subtitle: "De l'étude à la livraison, nous organisons votre projet de construction avec méthode",
-      color: "btp",
-      items: [
-        "Étude technique et conception adaptée à votre budget",
-        "Suivi rigoureux du chantier et contrôle qualité",
-        "Livraison clé en main et assistance post-travaux",
-        "Devis transparent sous 48h, sans surprise",
-      ],
-      cta: "Demander un devis BTP",
-      page: "services" as PublicPage,
-    },
-    {
-      id: "immobilier",
-      icon: Building2,
-      title: get("services", "immobilier_title", "Valorisez votre bien immobilier"),
-      subtitle: "Vente, mise en location ou accompagnement : présentez votre bien de manière professionnelle",
-      color: "immobilier",
-      items: [
-        "Estimation juste et stratégie de commercialisation",
-        "Gestion de la location : dossiers, contrats, suivi locataire",
-        "Accompagnement complet des négociations",
-        "Conseil patrimonial et optimisation fiscale",
-      ],
-      cta: "Faire estimer mon bien",
-      page: "immobilier" as PublicPage,
-    },
-    {
-      id: "lotissement",
-      icon: Grid3X3,
-      title: get("services", "lotissement_title", "Donnez forme à votre opération"),
-      subtitle: "Préparez et coordonnez votre projet de lotissement avec un interlocuteur local",
-      color: "fournitures",
-      items: [
-        "Conception et viabilisation des lots avec respect des normes",
-        "Dossiers administratifs et autorisations",
-        "Commercialisation et gestion des ventes",
-        "Suivi du projet jusqu'à la réception",
-      ],
-      cta: "Étudier mon projet",
-      page: "services" as PublicPage,
-    },
-  ];
-
-  const advantages = [
-    {
-      icon: Award,
-      title: "Expertise terrain",
-      desc: `Plus de ${statsYears} d'expérience dans le BTP, l'immobilier et le foncier en Côte d'Ivoire.`,
-    },
-    {
-      icon: Users,
-      title: "Réactivité locale",
-      desc: "Des professionnels disponibles et joignables rapidement pour faire avancer vos dossiers.",
-    },
-    {
-      icon: CheckCircle2,
-      title: "Un seul interlocuteur",
-      desc: "Un guichet unique pour la construction, l'immobilier, le foncier et les fournitures.",
-    },
-    {
-      icon: Star,
-      title: "Suivi jusqu'au résultat",
-      desc: "Un accompagnement sur mesure à chaque étape, de la première prise de contact à la livraison.",
-    },
-  ];
-
-  const trustSignals = [
-    { icon: Shield, label: "Transactions sécurisées", desc: "Vérification juridique complète" },
-    { icon: Zap, label: "Réponse sous 24h", desc: "Devis et suivi ultra-rapides" },
-    { icon: Globe, label: "Couverture nationale", desc: "Présence sur 3 régions ivoiriennes" },
-    { icon: Target, label: "Résultats garantis", desc: "Engagement satisfaction client" },
-  ];
-
-  // Project Selector options
-  const projectOptions = [
-    {
-      id: "foncier",
-      icon: Map,
-      title: "Sécuriser un terrain",
-      problem: "Vous cherchez à acquérir ou à sécuriser une parcelle en Côte d'Ivoire",
-      action: "Vérification documentaire • ACD & Cadastre • Bornage",
-      color: "foncier" as const,
-      ctaText: "Parler de mon terrain",
-      onClick: () => nav("foncier"),
-    },
-    {
-      id: "btp",
-      icon: HardHat,
-      title: "Construire votre projet",
-      problem: "Vous avez un projet de construction, extension ou rénovation",
-      action: "Étude • Suivi de chantier • Livraison clé en main",
-      color: "btp" as const,
-      ctaText: "Demander un devis BTP",
-      onClick: () => nav("services"),
-    },
-    {
-      id: "immobilier",
-      icon: Building2,
-      title: "Valoriser un bien",
-      problem: "Vous souhaitez vendre, louer ou faire estimer un bien",
-      action: "Estimation • Commercialisation • Gestion locative",
-      color: "immobilier" as const,
-      ctaText: "Faire estimer mon bien",
-      onClick: () => nav("immobilier"),
-    },
-    {
-      id: "lotissement",
-      icon: Grid3X3,
-      title: "Lotir & Aménager",
-      problem: "Vous préparez une opération de lotissement ou d'aménagement",
-      action: "Conception • Dossiers administratifs • Suivi de travaux",
-      color: "lotissement" as const,
-      ctaText: "Étudier mon projet",
-      onClick: () => nav("services"),
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
@@ -491,9 +538,9 @@ export default function PublicHome({ onNavigate }: Props) {
             alt={`Vue d'ensemble des réalisations ${appCompany}`}
             crossOrigin="anonymous"
             className="absolute inset-0 h-full w-full object-cover"
-            loading="eager"
-            fetchPriority="high"
+            loading="lazy"
             decoding="async"
+            aria-hidden="true"
           />
         ) : (
           <div
@@ -532,7 +579,7 @@ export default function PublicHome({ onNavigate }: Props) {
           <div className="text-center max-w-5xl mx-auto">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white leading-tight mb-6 max-w-4xl mx-auto tracking-tight">
               <span className="bg-gradient-to-r from-white via-white to-white/80 bg-clip-text text-transparent">
-                {heroHeadline}
+                {heroTitle}
               </span>
             </h1>
 
@@ -579,8 +626,8 @@ export default function PublicHome({ onNavigate }: Props) {
                 { n: statsClients, l: "Clients accompagnés", icon: Users },
                 { n: statsYears, l: "Années d'expertise", icon: Award },
                 { n: statsEmployees, l: "Régions couvertes", icon: Globe },
-              ].map((s) => (
-                <div key={s.l} className="text-center">
+              ].map((s, idx) => (
+                <div key={idx} className="text-center">
                   <IconWrapper size="md" variant="ghost" className="text-white mx-auto mb-3" shape="circle">
                     <s.icon size={24} className="text-white/90" />
                   </IconWrapper>
@@ -604,8 +651,8 @@ export default function PublicHome({ onNavigate }: Props) {
       <section className="py-12 bg-white border-y border-neutral-100">
         <Container size="xl">
           <Grid cols={{ base: 2, md: 4 }} gap="md" className="text-center">
-            {trustSignals.map((signal, _i) => (
-              <Flex key={signal.label} direction="col" align="center" gap="2" className="group">
+            {trustSignals.map((signal, idx) => (
+              <Flex key={idx} direction="col" align="center" gap="2" className="group">
                 <IconWrapper size="lg" variant="primary" shape="circle" className="mb-3 group-hover:scale-110 transition-transform duration-300">
                   <signal.icon size={28} className="text-primary-600" />
                 </IconWrapper>
@@ -638,15 +685,15 @@ export default function PublicHome({ onNavigate }: Props) {
 
           <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="lg">
             {services.map((s) => {
+              const c = s.colorConfig;
               const Icon = s.icon;
-              const c = serviceColors[s.color as keyof typeof serviceColors];
               return (
                 <Card
                   key={s.id}
                   variant="default"
                   interactive
                   padding="lg"
-                  onClick={() => nav(s.page)}
+                  onClick={() => nav(s.target)}
                   className="group h-full flex flex-col"
                 >
                   <CardHeader className="mb-5">
@@ -657,14 +704,14 @@ export default function PublicHome({ onNavigate }: Props) {
                       <span className="text-xs font-semibold uppercase tracking-widest text-primary-600">Service</span>
                       <Badge variant="outline" size="sm">{getCategoryLabel(s.id)}</Badge>
                     </Flex>
-                    <CardTitle className="text-xl font-bold text-neutral-900">{s.title}</CardTitle>
+                    <CardTitle className="text-xl font-bold text-neutral-900">{s.title || getCategoryLabel(s.id)}</CardTitle>
                     <CardDescription className="text-sm text-neutral-600">{s.subtitle}</CardDescription>
                   </CardHeader>
 
                   <CardContent className="flex-1 mb-6">
                     <ul className="space-y-3">
-                      {s.items.map((item) => (
-                        <li key={item} className="flex items-start gap-3">
+                      {s.items.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-3">
                           <span className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ backgroundColor: primaryColor }} />
                           <span className="text-sm text-neutral-700 leading-relaxed">{item}</span>
                         </li>
@@ -701,100 +748,108 @@ export default function PublicHome({ onNavigate }: Props) {
             </Flex>
 
             <Grid cols={{ base: 1, md: 2, lg: 3 }} gap="lg">
-              {featuredLots.map((lot) => (
-                <Card key={lot.id} variant="elevated" padding="none" className="overflow-hidden h-full flex flex-col">
-                  <div className="relative h-56 bg-gradient-to-br from-primary-100 to-emerald-100 flex items-center justify-center overflow-hidden">
-                    {lot.image_url ? (
-                      <img
-                        src={lot.image_url}
-                        alt={lot.image_alt || lot.titre}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <div className="text-center px-6">
-                        <MapPin className="w-14 h-14 text-primary-300 mx-auto mb-3" />
-                        <p className="text-sm font-medium text-neutral-500">{lot.image_alt || lot.titre}</p>
+              {featuredLots.map((lot) => {
+                const prix = Number(lot.prix_vente ?? 0);
+                const superficie = Number(lot.superficie ?? 0);
+                return (
+                  <Card key={lot.id} variant="elevated" padding="none" className="overflow-hidden h-full flex flex-col">
+                    <div className="relative h-56 bg-gradient-to-br from-primary-100 to-emerald-100 flex items-center justify-center overflow-hidden">
+                      {lot.image_url ? (
+                        <img
+                          src={lot.image_url}
+                          alt={lot.image_alt || lot.titre || "Lot"}
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="text-center px-6">
+                          <MapPin className="w-14 h-14 text-primary-300 mx-auto mb-3" />
+                          <p className="text-sm font-medium text-neutral-500">{lot.image_alt || lot.titre || "Lot"}</p>
+                        </div>
+                      )}
+                      <div className="absolute top-3 left-3 z-10">
+                        <Badge variant="primary" size="sm">{getCategoryLabel(lot.type_bien || 'btp')}</Badge>
                       </div>
-                    )}
-                    <div className="absolute top-3 left-3 z-10">
-                      <Badge variant="primary" size="sm">{getCategoryLabel(lot.type_bien || 'btp')}</Badge>
-                    </div>
-                    <div className="absolute top-3 right-3 z-10">
-                      <Badge
-                        size="sm"
-                        variant={
-                          lot.statut === "disponible" ? "success" :
-                          lot.statut === "reserve" ? "warning" : "default"
-                        }
-                      >
-                        {lot.statut === "disponible" ? "Disponible" : lot.statut === "reserve" ? "Réservé" : "Vendu"}
-                      </Badge>
-                    </div>
-                  </div>
-
-                  <CardContent padding="lg" className="flex-1 flex flex-col">
-                    <Flex justify="between" align="start" gap="3" className="mb-4">
-                      <div>
-                        <CardTitle className="text-lg font-bold text-neutral-900">{lot.titre}</CardTitle>
-                        <p className="text-sm text-neutral-500 mt-0.5">{lot.reference}</p>
+                      <div className="absolute top-3 right-3 z-10">
+                        <Badge
+                          size="sm"
+                          variant={
+                            lot.statut === "disponible" ? "success" :
+                            lot.statut === "reserve" ? "warning" : "default"
+                          }
+                        >
+                          {lot.statut === "disponible" ? "Disponible" : lot.statut === "reserve" ? "Réservé" : "Vendu"}
+                        </Badge>
                       </div>
-                    </Flex>
-
-                    <p className="text-sm text-neutral-600 leading-relaxed mb-5 line-clamp-3 flex-1">{lot.description}</p>
-
-                    <div className="space-y-3 mb-5">
-                      <Flex justify="between" className="text-sm text-neutral-700">
-                        <Flex align="center" gap="2">
-                          <Ruler size={15} className="text-neutral-400" />
-                          <span>{Number(lot.superficie)} m²</span>
-                        </Flex>
-                      </Flex>
-                      <Flex justify="between" className="text-sm text-neutral-700">
-                        <Flex align="center" gap="2">
-                          <Tag size={15} className="text-neutral-400" />
-                          <span className="font-semibold text-neutral-900">{formatMontant(Number(lot.prix_vente))} FCFA</span>
-                        </Flex>
-                      </Flex>
-                      <Flex justify="between" className="text-sm text-neutral-700">
-                        <Flex align="center" gap="2">
-                          <MapPin size={15} className="text-neutral-400" />
-                          <span className="font-medium text-neutral-900 text-right">{lot.village}</span>
-                        </Flex>
-                      </Flex>
                     </div>
 
-                    {lot.caracteristiques && lot.caracteristiques.length > 0 && (
-                      <Flex wrap gap="2" className="mb-5">
-                        {lot.caracteristiques.slice(0, 3).map((feature, index) => (
-                          <Badge key={`${feature}-${index}`} variant="outline" size="sm">{feature}</Badge>
-                        ))}
+                    <CardContent padding="lg" className="flex-1 flex flex-col">
+                      <Flex justify="between" align="start" gap="3" className="mb-4">
+                        <div>
+                          <CardTitle className="text-lg font-bold text-neutral-900">{lot.titre}</CardTitle>
+                          <p className="text-sm text-neutral-500 mt-0.5">{lot.reference}</p>
+                        </div>
                       </Flex>
-                    )}
 
-                    <Flex gap="2" className="pt-4 border-t border-neutral-100">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => nav("contact")}
-                        className="flex-1"
-                      >
-                        Contacter
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => window.open(`tel:${(lot.contact_phone || contactPhone).replace(/\s+/g, "")}`, '_self')}
-                        className="flex-1"
-                      >
-                        <Phone size={15} />
-                        Appeler
-                      </Button>
-                    </Flex>
-                  </CardContent>
-                </Card>
-              ))}
+                      <p className="text-sm text-neutral-600 leading-relaxed mb-5 line-clamp-3 flex-1">{lot.description}</p>
+
+                      <div className="space-y-3 mb-5">
+                        <Flex justify="between" className="text-sm text-neutral-700">
+                          <Flex align="center" gap="2">
+                            <Ruler size={15} className="text-neutral-400" />
+                            <span>{superficie || 0} m²</span>
+                          </Flex>
+                        </Flex>
+                        <Flex justify="between" className="text-sm text-neutral-700">
+                          <Flex align="center" gap="2">
+                            <Tag size={15} className="text-neutral-400" />
+                            <span className="font-semibold text-neutral-900">{formatMontant(prix)} FCFA</span>
+                          </Flex>
+                        </Flex>
+                        <Flex justify="between" className="text-sm text-neutral-700">
+                          <Flex align="center" gap="2">
+                            <MapPin size={15} className="text-neutral-400" />
+                            <span className="font-medium text-neutral-900 text-right">{lot.village}</span>
+                          </Flex>
+                        </Flex>
+                      </div>
+
+                      {lot.caracteristiques && lot.caracteristiques.length > 0 && (
+                        <Flex wrap gap="2" className="mb-5">
+                          {lot.caracteristiques.slice(0, 3).map((feature, index) => (
+                            <Badge key={`${feature}-${index}`} variant="outline" size="sm">{feature}</Badge>
+                          ))}
+                        </Flex>
+                      )}
+
+                      <Flex gap="2" className="pt-4 border-t border-neutral-100">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => nav("contact")}
+                          className="flex-1"
+                        >
+                          Contacter
+                        </Button>
+                        {lot.contact_phone || contactPhone ? (
+                          <a
+                            href={`tel:${(lot.contact_phone || contactPhone).replace(/\s+/g, "")}`}
+                            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-primary-600 border border-primary-200 rounded-xl hover:bg-primary-50 transition-colors"
+                          >
+                            <Phone size={15} />
+                            Appeler
+                          </a>
+                        ) : (
+                          <Button variant="outline" size="sm" className="flex-1" disabled>
+                            Appeler
+                          </Button>
+                        )}
+                      </Flex>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </Grid>
 
             <Flex justify="center" className="mt-10">
@@ -883,9 +938,6 @@ export default function PublicHome({ onNavigate }: Props) {
         </section>
       )}
 
-      {/* Social Wall - Commenté jusqu'à contenu réel */}
-      {/* <PublicSocialWall /> */}
-
       {/* Why Choose Us */}
       <section className="py-20 sm:py-24 lg:py-28 bg-neutral-50">
         <Container size="xl">
@@ -896,10 +948,10 @@ export default function PublicHome({ onNavigate }: Props) {
           </Flex>
 
           <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="lg">
-            {advantages.map((a) => {
+            {advantages.map((a, idx) => {
               const Icon = a.icon;
               return (
-                <Card key={a.title} variant="default" padding="xl" className="text-center group h-full">
+                <Card key={idx} variant="default" padding="xl" className="text-center group h-full">
                   <IconWrapper size="xl" variant="primary" shape="circle" className="mx-auto mb-5 group-hover:scale-110 group-hover:bg-primary-600 transition-all duration-300">
                     <Icon size={28} className="text-primary-600 group-hover:text-white transition-colors duration-300" />
                   </IconWrapper>
@@ -1004,17 +1056,23 @@ export default function PublicHome({ onNavigate }: Props) {
                         className={`w-full border rounded-xl px-4 py-3 text-base focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition ${formErrors.name ? "border-red-400 bg-red-50" : "border-neutral-200"}`}
                         required
                         aria-invalid={!!formErrors.name}
+                        autoComplete="name"
                       />
                       {formErrors.name && <p className="mt-1 text-xs text-red-600 font-medium">{formErrors.name}</p>}
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-neutral-600 mb-1.5">Téléphone</label>
+                      <label className="block text-xs font-medium text-neutral-600 mb-1.5">Téléphone *</label>
                       <input
+                        type="tel"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
                         placeholder="+225 XX XX XX XX XX"
-                        className="w-full border border-neutral-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition"
+                        className={`w-full border rounded-xl px-4 py-3 text-base focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition ${formErrors.phone ? "border-red-400 bg-red-50" : "border-neutral-200"}`}
+                        required
+                        aria-invalid={!!formErrors.phone}
+                        autoComplete="tel"
                       />
+                      {formErrors.phone && <p className="mt-1 text-xs text-red-600 font-medium">{formErrors.phone}</p>}
                     </div>
                   </Grid>
 
@@ -1028,6 +1086,7 @@ export default function PublicHome({ onNavigate }: Props) {
                       className={`w-full border rounded-xl px-4 py-3 text-base focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition ${formErrors.email ? "border-red-400 bg-red-50" : "border-neutral-200"}`}
                       required
                       aria-invalid={!!formErrors.email}
+                      autoComplete="email"
                     />
                     {formErrors.email && <p className="mt-1 text-xs text-red-600 font-medium">{formErrors.email}</p>}
                   </div>
@@ -1045,8 +1104,24 @@ export default function PublicHome({ onNavigate }: Props) {
                       aria-describedby={
                         formErrors.message ? "message-error" : undefined
                       }
+                      autoComplete="off"
                     />
                     {formErrors.message && <p className="mt-1 text-xs text-red-600 font-medium">{formErrors.message}</p>}
+                  </div>
+
+                  <div className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={form.consent}
+                      onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+                      required
+                      className="mt-0.5 rounded border-neutral-300 text-primary-600 focus:ring-primary-0"
+                      aria-required="true"
+                    />
+                    <label className="text-xs text-neutral-600 leading-relaxed">
+                      J'accepte que {appCompany} me recontacte au sujet de ce projet.
+                    </label>
+                    {formErrors.consent && <p className="mt-1 text-xs text-red-600 font-medium">{formErrors.consent}</p>}
                   </div>
 
                   <Button type="submit" disabled={sending} size="lg" iconLeft={<Send size={16} />} className="w-full min-h-[48px]">

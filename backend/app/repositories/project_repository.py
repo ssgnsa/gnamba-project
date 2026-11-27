@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from uuid import uuid4
 
 from sqlalchemy.orm import Session
@@ -11,7 +12,8 @@ from app.models.project import ProjectModel
 class SqlAlchemyProjectRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
-        ProjectModel.__table__.create(bind=self.db.get_bind(), checkfirst=True)
+        if os.getenv("ALLOW_RUNTIME_SCHEMA_DDL", "false").lower() == "true":
+            ProjectModel.__table__.create(bind=self.db.get_bind(), checkfirst=True)
 
     def create(self, payload: dict[str, object]) -> Project:
         project = ProjectModel(

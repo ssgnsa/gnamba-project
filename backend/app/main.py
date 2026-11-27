@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -238,7 +240,7 @@ def verify_attestation(
         row = db.execute(
             text(
                 """
-                SELECT reference, statut, control_number, hash_sha256
+                SELECT reference, statut, date_expiration
                 FROM foncier_attestations
                 WHERE deleted_at IS NULL
                   AND (
@@ -256,12 +258,23 @@ def verify_attestation(
             status_code=404,
             content={"reference": lookup, "statut": "introuvable", "document_authentic": False},
         )
+
+    statut = row["statut"]
+    expiration = row["date_expiration"]
+    if expiration and expiration.tzinfo is None:
+        expiration = expiration.replace(tzinfo=timezone.utc)
+    maintenant = datetime.now(timezone.utc)
+    document_authentic = (
+        statut == "delivre"
+        and expiration is not None
+        and expiration > maintenant
+    )
+
     return {
         "reference": row["reference"],
-        "statut": row["statut"],
-        "control_number": row["control_number"],
-        "hash_sha256": row["hash_sha256"],
-        "document_authentic": row["statut"] in {"valide", "archive"},
+        "statut": statut,
+        "date_expiration": expiration.isoformat() if expiration else None,
+        "document_authentic": document_authentic,
         "attestation_type": "local",
         "source": "self-hosted",
     }
