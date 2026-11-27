@@ -130,3 +130,4 @@ VERSION.json
 *.bak
 *.bak.*
 .agents/
+.claude/
