@@ -15,7 +15,7 @@ set -euo pipefail
 PATTERN='(api[_-]?key\s*=\s*["'\''][A-Za-z0-9_\-]{16,}|secret\s*=\s*["'\''][A-Za-z0-9_\-]{16,}|password\s*=\s*["'\''][^"'\'']{8,}|BEGIN[ ]?(RSA|EC|OPENSSH|PGP)?[ ]PRIVATE KEY)'
 
 MATCHES=$(git diff --cached -U0 -- . ':(exclude)scripts/pre-commit-secret-guard.sh' \
-  | grep -Ei "$PATTERN" || true)
+  | grep '^+' | grep -Ei "$PATTERN" || true)
 
 if [[ -n "$MATCHES" ]]; then
   echo "==============================================================" >&2
