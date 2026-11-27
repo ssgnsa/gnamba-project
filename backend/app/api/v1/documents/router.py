@@ -12,6 +12,7 @@ import logging
 import os
 import time
 from typing import Any
+from urllib.parse import quote
 
 import requests
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -48,7 +49,7 @@ def _get_fb_token() -> str | None:
         if resp.ok:
             token = resp.text.strip()
             _fb_token_cache["token"] = token
-            _fb_token_cache["expires"] = now + 24 * 3600
+            _fb_token_cache["expires"] = now + 3600
             return token
         logger.warning("Échec authentification FileBrowser: %s", resp.status_code)
     except Exception:
@@ -64,10 +65,11 @@ def _fb_headers(token: str) -> dict[str, str]:
 def _fb_path(path: str) -> str:
     """Normalise un chemin pour l'API FileBrowser (commence par /, sans traversée).
 
-    Rejette les octets nuls et les segments ``..`` qui permettraient de sortir
-    de la racine du GED (CWE-22 : path traversal).
+    Rejette les octets nuls, les caractères de contrôle (``\r``, ``\n``)
+    et les segments ``..`` qui permettraient de sortir de la racine du GED
+    (CWE-22 : path traversal, injection d'en-tête HTTP).
     """
-    if "\x00" in path:
+    if any(c in path for c in ("\x00", "\r", "\n")):
         raise HTTPException(status_code=400, detail="Chemin invalide")
     if any(seg == ".." for seg in path.split("/")):
         raise HTTPException(status_code=400, detail="Chemin invalide")
@@ -119,10 +121,11 @@ def download_document(
         if not resp.ok:
             raise HTTPException(status_code=resp.status_code, detail="Erreur FileBrowser")
 
+        safe_name = quote(path.split("/")[-1], safe="")
         return StreamingResponse(
             iter([resp.content]),
             media_type=resp.headers.get("content-type", "application/octet-stream"),
-            headers={"Content-Disposition": f'attachment; filename="{path.split("/")[-1]}"'},
+            headers={"Content-Disposition": f"attachment; filename*=UTF-8''{safe_name}"},
         )
     except HTTPException:
         raise

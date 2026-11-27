@@ -32,6 +32,7 @@ from app.api.v1.rpc.router import router as rpc_router
 from app.api.v1.settings.router import router as v1_settings_router
 from app.api.v1.site.router import router as v1_site_router
 from app.api.v1.site_content.router import router as v1_site_content_router
+from app.api.v1.social.router import router as social_router
 from app.api.v1.suppliers.router import router as suppliers_router
 from app.api.v1.tables.router import router as tables_router
 from app.api.v1.tasks.router import router as tasks_router
@@ -67,6 +68,7 @@ router.include_router(tenants_router)
 router.include_router(entities_router)
 router.include_router(notifications_router)
 router.include_router(v1_documents_router)
+router.include_router(social_router)
 
 
 # --- Proxy FileBrowser UI (protégé par require_permission) ---

@@ -160,7 +160,7 @@ export default function FilebrowserIframe({
           onLoad={handleIframeLoad}
           onError={handleIframeError}
           title="Gestionnaire de Fichiers"
-          sandbox="allow-scripts allow-popups allow-forms allow-downloads"
+          sandbox="allow-scripts allow-popups allow-forms allow-downloads allow-same-origin"
           allow="fullscreen"
         />
       </div>

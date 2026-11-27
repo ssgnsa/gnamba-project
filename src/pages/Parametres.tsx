@@ -404,8 +404,7 @@ export default function Parametres() {
         
         const data = await res.json();
         if (data.token || data.access_token) {
-          localStorage.setItem('token', data.token || data.access_token);
-          apiClient.persistLocalAuthToken(data.access_token);
+          apiClient.setAccessTokenInMemory(data.access_token);
         }
         setIsVerifyingStepUp(false);
       }
