@@ -4,7 +4,7 @@
 import csv
 import io
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Any, List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Request, Response, Depends, File, Form, HTTPException, Query, UploadFile, status
@@ -23,6 +23,7 @@ from app.services.foncier import (
 from app.models.foncier import (
     FoncierAttestation, FoncierLot, FoncierIlot,
     FoncierLotissement, FoncierVillage, FoncierAttestationTemoin,
+    SyncQueueItem,
 )
 from app.schemas.foncier import (
     VillageCreate, VillageUpdate, VillageResponse, VillageWithStats, VillageStats,
@@ -35,7 +36,7 @@ from app.schemas.foncier import (
     TemoinCreate, TemoinResponse, DuplicateCheckParams,
     AttestationVerificationResponse, PaginatedResponse, PaginatedAttestationResponse,
     ActivityLogResponse, AuditSearchParams, TimelineResponse,
-    SyncStatusResponse, SyncQueueItem, ConflictResolutionRequest
+    SyncStatusResponse, SyncQueueItem as SyncQueueItemSchema, ConflictResolutionRequest
 )
 
 router = APIRouter(
@@ -988,6 +989,89 @@ def get_village_users(
 # SYNC OFFLINE
 # ============================================
 
+# Champs d'un lot pouvant être mis à jour lors d'une résolution de conflit.
+# Liste blanche explicite pour éviter toute écriture non intentionnelle
+# (id, row_version, created_at, updated_at, deleted_at...).
+_ALLOWED_LOT_FIELDS = {
+    "numero_lot", "reference", "superficie", "prix", "statut",
+    "proprietaire_client_id", "proprietaire_nom", "proprietaire_prenom",
+    "gps_lat", "gps_lng", "gps_precision", "gps_bornage",
+    "chef_village", "arrete_prefectoral", "arrete_date",
+    "publier_sur_vitrine", "date_cession", "prix_cession", "notes",
+    "client_updated_at", "last_modified_device_id",
+}
+
+
+def _validate_lot_field(field: str, value: Any) -> None:
+    """Valide la valeur d'un champ autorisé sur un lot.
+
+    Lève HTTPException(422) si la valeur est invalide pour le champ.
+    """
+    if value is None:
+        return
+
+    # Champs numériques : doivent être convertibles en float
+    numeric_fields = {"superficie", "prix", "gps_lat", "gps_lng", "gps_precision"}
+    if field in numeric_fields:
+        try:
+            float(value)
+        except (TypeError, ValueError):
+            raise HTTPException(
+                status_code=422,
+                detail=f"Champ invalide: {field} doit être numérique",
+            )
+
+    # Statut : doit figurer dans l'énumération autorisée
+    if field == "statut":
+        allowed_statuts = {"actif", "vendu", "litige", "reserve", "annule", "archive"}
+        if value not in allowed_statuts:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Champ invalide: {field} doit être l'un de {sorted(allowed_statuts)}",
+            )
+
+    # Booléen : doit être un véritable booléen
+    if field == "publier_sur_vitrine" and not isinstance(value, bool):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Champ invalide: {field} doit être un booléen",
+        )
+
+    # Champs texte obligatoires non vides
+    text_non_vide = {"numero_lot", "reference"}
+    if field in text_non_vide:
+        if not isinstance(value, str) or not value.strip():
+            raise HTTPException(
+                status_code=422,
+                detail=f"Champ invalide: {field} doit être une chaîne non vide",
+            )
+
+
+def _apply_payload(db: Session, item: SyncQueueItem, override=None):
+    """Applique le payload de l'item sur l'entité métier cible.
+
+    Seuls les lots (foncier_lots) sont supportés pour l'instant. Les champs
+    hors liste blanche sont ignorés. Chaque champ présent est validé avant
+    écriture (HTTP 422 en cas de valeur invalide).
+    """
+    data = override or item.payload
+    if item.entity_type != "lot":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Type d'entité non supporté pour la résolution: {item.entity_type}",
+        )
+    lot = db.query(FoncierLot).filter(FoncierLot.id == item.entity_id).first()
+    if not lot:
+        raise HTTPException(status_code=404, detail="Lot cible introuvable")
+    for field in _ALLOWED_LOT_FIELDS:
+        if field in data:
+            _validate_lot_field(field, data[field])
+            setattr(lot, field, data[field])
+    lot.row_version = (lot.row_version or 1) + 1
+    lot.updated_at = datetime.utcnow()
+    db.add(lot)
+
+
 @router.get("/sync/status", response_model=SyncStatusResponse)
 def get_sync_status(db: Session = Depends(get_db), user_id: UUID = Depends(get_user_id)):
     return SyncStatusResponse(pending=0, last_sync=None, last_error=None, queue_size=0)
@@ -996,18 +1080,102 @@ def get_sync_status(db: Session = Depends(get_db), user_id: UUID = Depends(get_u
 def trigger_sync(db: Session = Depends(get_db), user_id: UUID = Depends(get_user_id)):
     return {"synced": 0, "failed": 0, "errors": []}
 
-@router.get("/sync/queue", response_model=List[SyncQueueItem])
+@router.get("/sync/queue", response_model=List[SyncQueueItemSchema])
 def get_sync_queue(db: Session = Depends(get_db), user_id: UUID = Depends(get_user_id)):
-    return []
+    items = (
+        db.query(SyncQueueItem)
+        .filter(SyncQueueItem.status != "resolved")
+        .order_by(SyncQueueItem.created_at.asc())
+        .all()
+    )
+    return items
 
 @router.post("/sync/queue/{queue_item_id}/resolve")
 def resolve_sync_conflict(
     queue_item_id: UUID,
     data: ConflictResolutionRequest,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user)
 ):
-    raise HTTPException(status_code=501, detail="Résolution conflit non implémentée")
+    item = (
+        db.query(SyncQueueItem)
+        .filter(SyncQueueItem.id == str(queue_item_id))
+        .first()
+    )
+    if not item:
+        raise HTTPException(status_code=404, detail="Item de sync introuvable")
+    if item.status == "resolved":
+        raise HTTPException(status_code=409, detail="Item déjà résolu")
+
+    if data.resolution == "server":
+        # Abandonne les modifications locales, garde l'état serveur inchangé
+        item.status = "resolved"
+        item.resolution = "server"
+        item.resolved_at = datetime.utcnow()
+        item.resolved_by = str(user_id)
+        db.commit()
+        return {"status": "resolved", "resolution": "server"}
+
+    # Résolutions qui modifient le lot : local et merge.
+    if item.entity_type != "lot":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Type d'entité non supporté pour la résolution: {item.entity_type}",
+        )
+    lot = db.query(FoncierLot).filter(FoncierLot.id == item.entity_id).first()
+    if not lot:
+        raise HTTPException(status_code=404, detail="Lot cible introuvable")
+
+    # Contrôle territorial : l'utilisateur doit avoir accès au village du lot.
+    ilot = db.query(FoncierIlot).filter(FoncierIlot.id == lot.ilot_id).first()
+    if ilot:
+        lotissement = (
+            db.query(FoncierLotissement)
+            .filter(FoncierLotissement.id == ilot.lotissement_id)
+            .first()
+        )
+        if lotissement:
+            access_service = get_user_access_service(db)
+            if not access_service.check_access(
+                user_id, lotissement.village_id, "agent", user_role=current_user.get("role")
+            ):
+                raise HTTPException(
+                    status_code=403,
+                    detail="Accès refusé : hors de votre zone territoriale",
+                )
+
+    # Contrôle de version optimiste : rejeter si la version serveur a changé.
+    if data.expected_row_version is not None and lot.row_version != data.expected_row_version:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Conflit de version: attendu {data.expected_row_version}, "
+                f"actuel {lot.row_version}"
+            ),
+        )
+
+    if data.resolution == "local":
+        _apply_payload(db, item)
+        item.status = "resolved"
+        item.resolution = "local"
+        item.resolved_at = datetime.utcnow()
+        item.resolved_by = str(user_id)
+        db.commit()
+        return {"status": "resolved", "resolution": "local"}
+
+    if data.resolution == "merge":
+        if not data.merged_data:
+            raise HTTPException(
+                status_code=400, detail="merged_data requis pour une résolution merge"
+            )
+        _apply_payload(db, item, override=data.merged_data)
+        item.status = "resolved"
+        item.resolution = "merge"
+        item.resolved_at = datetime.utcnow()
+        item.resolved_by = str(user_id)
+        db.commit()
+        return {"status": "resolved", "resolution": "merge"}
 
 @router.post("/sync/cleanup")
 def cleanup_sync(db: Session = Depends(get_db), user_id: UUID = Depends(get_user_id)):

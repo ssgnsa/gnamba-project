@@ -565,3 +565,7 @@ class SyncQueueItem(BaseModel):
 class ConflictResolutionRequest(BaseModel):
     resolution: str = Field(..., pattern=r"^(local|server|merge)$")
     merged_data: Optional[Dict[str, Any]] = None
+    expected_row_version: Optional[int] = Field(
+        None,
+        description="Version attendue du lot pour le contrôle optimiste (concurrence).",
+    )

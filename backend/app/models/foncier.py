@@ -422,3 +422,45 @@ class ActivityLog(Base):
         Index("idx_activity_created", "created_at"),
         Index("idx_activity_request", "request_id"),
     )
+
+
+# ============================================
+# SYNC OFFLINE - file d'attente de modifications hors-ligne
+# ============================================
+class SyncQueueItem(Base):
+    """Item de la file d'attente de synchronisation offline.
+
+    Un item représente une opération (create/update/delete) effectuée
+    côté client alors qu'il était déconnecté, en attente d'application
+    côté serveur. En cas de conflit (version serveur plus récente), une
+    résolution explicite est requise (local / server / merge).
+    """
+
+    __tablename__ = "foncier_sync_queue"
+
+    id = Column(UUIDAsText(), primary_key=True, default=gen_uuid)
+    entity_type = Column(String(50), nullable=False)  # lot, village, attestation...
+    entity_id = Column(UUIDAsText(), nullable=False)  # ID de l'entité cible
+    op = Column(String(20), nullable=False)  # create / update / delete
+    payload = Column(JSON, nullable=False)  # données à appliquer (JSON)
+    client_updated_at = Column(DateTime(timezone=True))  # horodatage côté client
+    status = Column(String(20), nullable=False, default="pending")  # pending / conflicted / resolved
+    attempts = Column(Integer, default=0, nullable=False)
+    last_error = Column(Text)
+    resolution = Column(String(20))  # local / server / merge (une fois résolu)
+    resolved_at = Column(DateTime(timezone=True))
+    resolved_by = Column(UUIDAsText())  # ID utilisateur ayant résolu
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "op IN ('create', 'update', 'delete')", name="ck_sync_queue_op"
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'conflicted', 'resolved')",
+            name="ck_sync_queue_status",
+        ),
+        Index("idx_sync_queue_status", "status"),
+        Index("idx_sync_queue_entity", "entity_type", "entity_id"),
+    )
