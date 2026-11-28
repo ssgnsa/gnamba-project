@@ -4,6 +4,7 @@ from typing import Any
 import requests
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import require_permission
 from app.api.v1.auth.router import router as v1_auth_router
@@ -115,20 +116,24 @@ async def proxy_filebrowser_ui(
     try:
         body = await request.body() if request.method in ("POST", "PUT", "PATCH") else None
 
-        resp = requests.request(
-            method=request.method,
-            url=target_url,
-            headers=headers,
-            params=request.query_params,
-            data=body,
-            timeout=30,
-        )
+        def _fb_request():
+            return requests.request(
+                method=request.method,
+                url=target_url,
+                headers=headers,
+                params=request.query_params,
+                data=body,
+                timeout=30,
+                stream=True,
+            )
+
+        resp = await run_in_threadpool(_fb_request)
 
         response_headers = dict(resp.headers)
         response_headers.pop("content-length", None)
 
         return StreamingResponse(
-            iter([resp.content]),
+            resp.iter_content(chunk_size=8192),
             status_code=resp.status_code,
             headers=response_headers,
             media_type=resp.headers.get("content-type"),

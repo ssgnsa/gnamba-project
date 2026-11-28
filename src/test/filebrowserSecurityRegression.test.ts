@@ -13,7 +13,9 @@ import path from "node:path";
  */
 const SRC_ROOT = path.resolve(__dirname, "..");
 const FORBIDDEN_LOCALSTORAGE_WRITE = /localStorage\.setItem\(["']filebrowser_/;
+const FORBIDDEN_LOCALSTORAGE_READ = /localStorage\.getItem\(['\"](token|access_token)['\"]/;
 const FORBIDDEN_CREDENTIAL = /gnambaAdmin2025/;
+const FORBIDDEN_CONFIG_TOKEN = /CONFIG\.\w+\.accessToken/;
 const FORBIDDEN_FB_LOGIN = /FileBrowser.*\/login|\/api\/login|filebrowser.*login/i;
 
 async function collectSourceFiles(): Promise<string[]> {
@@ -93,5 +95,35 @@ describe("FileBrowser security regression", () => {
     }
     expect(found).toBe(false);
     if (found) console.error("Auth directe FileBrowser trouvée dans:", where);
+  });
+
+  it("ne contient aucune lecture localStorage d'un jeton token/access_token", async () => {
+    const sources = await readSources();
+    let found = false;
+    let where = "";
+    for (const [file, content] of Object.entries(sources)) {
+      if (FORBIDDEN_LOCALSTORAGE_READ.test(content)) {
+        found = true;
+        where = file;
+        break;
+      }
+    }
+    expect(found).toBe(false);
+    if (found) console.error("Lecture localStorage token/access_token trouvée dans:", where);
+  });
+
+  it("ne contient aucun token d'API côté client via CONFIG.*.accessToken", async () => {
+    const sources = await readSources();
+    let found = false;
+    let where = "";
+    for (const [file, content] of Object.entries(sources)) {
+      if (FORBIDDEN_CONFIG_TOKEN.test(content)) {
+        found = true;
+        where = file;
+        break;
+      }
+    }
+    expect(found).toBe(false);
+    if (found) console.error("CONFIG.*.accessToken côté client trouvé dans:", where);
   });
 });

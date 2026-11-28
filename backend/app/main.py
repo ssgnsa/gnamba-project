@@ -125,7 +125,7 @@ async def authentication_error_handler(request: Request, exc: AuthenticationErro
 @app.exception_handler(AuthorizationError)
 async def authorization_error_handler(request: Request, exc: AuthorizationError):
     return JSONResponse(
-        status_code=401,
+        status_code=403,
         content={"detail": str(exc), "code": "invalid_or_missing_token"},
     )
 

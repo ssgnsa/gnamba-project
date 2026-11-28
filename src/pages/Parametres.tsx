@@ -391,19 +391,15 @@ export default function Parametres() {
         setIsVerifyingStepUp(true);
         setStepUpError(null);
         
-        const res = await fetch('/api/v1/auth/step-up', {
+        const res = await apiClient.request('/auth/step-up', {
           method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('access_token')}` 
-          },
-          body: JSON.stringify({ password: passwordForStepUp })
+          body: JSON.stringify({ password: passwordForStepUp }),
         });
-        
-        if (!res.ok) throw new Error("Mot de passe incorrect.");
-        
-        const data = await res.json();
-        if (data.token || data.access_token) {
+
+        if (res.error) throw new Error("Mot de passe incorrect.");
+
+        const data = res.data as { access_token?: string } | null;
+        if (data?.access_token) {
           apiClient.setAccessTokenInMemory(data.access_token);
         }
         setIsVerifyingStepUp(false);

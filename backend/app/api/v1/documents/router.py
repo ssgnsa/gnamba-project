@@ -117,13 +117,15 @@ def download_document(
             f"{FILEBROWSER_API_URL}/raw{_fb_path(path)}",
             headers=_fb_headers(token),
             timeout=30,
+            stream=True,
         )
         if not resp.ok:
+            resp.close()
             raise HTTPException(status_code=resp.status_code, detail="Erreur FileBrowser")
 
         safe_name = quote(path.split("/")[-1], safe="")
         return StreamingResponse(
-            iter([resp.content]),
+            resp.iter_content(chunk_size=8192),
             media_type=resp.headers.get("content-type", "application/octet-stream"),
             headers={"Content-Disposition": f"attachment; filename*=UTF-8''{safe_name}"},
         )
