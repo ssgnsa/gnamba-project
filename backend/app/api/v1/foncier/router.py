@@ -423,7 +423,13 @@ async def import_lots(
     current_user: dict = Depends(get_current_user),
     device_id: str = Depends(get_device_id)
 ):
-    """Import lots from CSV with territorial security check."""
+    """Import lots from CSV with territorial security check.
+
+    Seules les colonnes canoniques sont acceptées (numero_lot, reference,
+    superficie, prix, statut, ilot_id). Toute colonne inconnue est rejetée
+    (400). Les doublons de numero_lot (intra-fichier ou en base) sont refusés
+    (400). Les cellules sont neutralisées contre l'injection de formules.
+    """
     ilot_service = get_ilot_service(db)
     ilot = ilot_service.repo.get(ilot_id)
     if not ilot:
@@ -440,28 +446,104 @@ async def import_lots(
     try:
         content = await file.read()
         decoded = content.decode('utf-8-sig')
-        reader = csv.DictReader(io.StringIO(decoded), delimiter=delimiter)
     except Exception as e:
         raise HTTPException(400, f"Erreur de lecture du fichier : {str(e)}")
+
+    delim = delimiter or _detect_delimiter(decoded)
+
+    try:
+        reader = csv.reader(io.StringIO(decoded), delimiter=delim)
+        rows = list(reader)
+    except Exception as e:
+        raise HTTPException(400, f"Erreur de lecture du CSV : {str(e)}")
+
+    if not rows:
+        return {"status": "success", "imported": 0, "errors": []}
+
+    header = [h.strip() for h in rows[0]]
+    unknown = [c for c in header if c and c not in _CSV_CANONICAL_COLUMNS]
+    if unknown:
+        raise HTTPException(400, f"Colonnes CSV inconnues : {', '.join(unknown)}")
+
+    missing = _CSV_REQUIRED_COLUMNS - set(header)
+    if missing:
+        raise HTTPException(400, f"Colonnes requises manquantes : {', '.join(sorted(missing))}")
+
+    col_index = {name: i for i, name in enumerate(header) if name}
 
     lot_service = get_lot_service(db)
     success_count = 0
     errors = []
+    seen_numero = set()
 
-    for i, row in enumerate(reader):
+    # Numéros déjà présents en base pour cet îlot (hors archivés).
+    existing = db.query(FoncierLot.numero_lot).filter(
+        FoncierLot.ilot_id == ilot_id,
+        FoncierLot.deleted_at.is_(None),
+    ).all()
+    existing_numero = {row[0] for row in existing}
+
+    for i, row in enumerate(rows[1:], start=2):
+        if not row or all(not cell.strip() for cell in row):
+            continue  # ligne vide ignorée
+
+        def get(col: str) -> Optional[str]:
+            idx = col_index.get(col)
+            if idx is None or idx >= len(row):
+                return None
+            return row[idx].strip() or None
+
         try:
-            if not row.get("numero_lot"):
+            numero_lot = get("numero_lot")
+            if not numero_lot:
                 raise ValueError("Le numéro de lot est manquant")
 
+            # Doublon intra-fichier
+            if numero_lot in seen_numero:
+                raise ValueError(f"Doublon de numero_lot '{numero_lot}' dans le fichier")
+            seen_numero.add(numero_lot)
+
+            # Doublon en base sur cet îlot
+            if numero_lot in existing_numero:
+                raise ValueError(f"Le lot numéro '{numero_lot}' existe déjà dans cet îlot")
+
+            superficie_s = get("superficie")
+            if not superficie_s:
+                raise ValueError("La superficie est requise")
+            try:
+                superficie = float(superficie_s.replace(",", "."))
+            except ValueError:
+                raise ValueError(f"Superficie invalide : {superficie_s}")
+            if superficie <= 0:
+                raise ValueError("La superficie doit être positive")
+
+            prix_s = get("prix")
+            prix = None
+            if prix_s is not None:
+                try:
+                    prix = float(prix_s.replace(",", "."))
+                except ValueError:
+                    raise ValueError(f"Prix invalide : {prix_s}")
+                if prix < 0:
+                    raise ValueError("Le prix ne peut être négatif")
+
+            statut = get("statut") or "actif"
+            if statut not in ("actif", "vendu", "litige", "reserve", "annule", "archive"):
+                raise ValueError(f"Statut invalide : {statut}")
+
+            reference = get("reference")
+
             lot_data = LotCreate(
-                numero_lot=row.get("numero_lot"),
-                reference=row.get("reference"),
-                superficie=float(row.get("superficie", 0)),
+                numero_lot=numero_lot,
+                reference=reference,
+                superficie=superficie,
+                prix=prix,
+                statut=statut,
             )
             lot_service.create(ilot_id, lot_data, user_id, device_id)
             success_count += 1
         except Exception as e:
-            errors.append(f"Ligne {i+1} ({row.get('numero_lot', 'inconnu')}) : {str(e)}")
+            errors.append(f"Ligne {i} ({row[0] if row else 'inconnu'}) : {str(e)}")
 
     return {
         "status": "success" if not errors else "partial_success",
@@ -477,14 +559,19 @@ def export_lots(
     user_id: UUID = Depends(get_user_id),
     current_user: dict = Depends(get_current_user)
 ):
-    """Export lots to CSV with territorial scoping."""
+    """Export lots to CSV with territorial scoping.
+
+    Colonnes canoniques (Arbitrage 1 — Option A) :
+    numero_lot, reference, superficie, prix, statut, ilot_id.
+    Toutes les cellules sont neutralisées contre l'injection de formules.
+    """
     access_service = get_user_access_service(db)
     user_role = current_user.get("role")
 
     if village_id:
         if not access_service.check_access(user_id, village_id, "lecteur", user_role=user_role):
             raise HTTPException(403, "Accès refusé à ce village")
-        village_ids = [village_id]
+        village_ids = [str(village_id)]
     else:
         if user_role == "admin":
             village_ids = None
@@ -495,20 +582,36 @@ def export_lots(
                 raise HTTPException(403, "Aucun village accessible")
 
     lot_service = get_lot_service(db)
-    params = LotSearchParams(village_id=village_id, statut=statut, limit=10000, offset=0)
-    lots, _ = lot_service.search(params)
+    all_lots = []
+    offset = 0
+    while True:
+        params = LotSearchParams(village_id=village_id, statut=statut, limit=200, offset=offset)
+        batch, total = lot_service.search(params)
+        all_lots.extend(batch)
+        offset += len(batch)
+        if offset >= total:
+            break
+    lots = all_lots
 
     if village_ids is not None:
-        lots = [l for l in lots if getattr(l, 'village_id', None) in village_ids]
+        lots = [
+            l for l in lots
+            if getattr(getattr(l, 'ilot', None), 'lotissement', None)
+            and getattr(l.ilot.lotissement, 'village_id', None) in village_ids
+        ]
 
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=';')
-    writer.writerow(["Référence", "Numéro Lot", "Superficie", "Statut", "Village", "Lotissement", "Îlot"])
+    writer = csv.writer(output, delimiter=',')
+    writer.writerow([_neutralize_csv_cell(c) for c in _CSV_CANONICAL_COLUMNS])
 
     for lot in lots:
         writer.writerow([
-            lot.reference, lot.numero_lot, lot.superficie,
-            lot.statut, lot.village_nom, lot.lotissement_nom, lot.ilot_numero
+            _neutralize_csv_cell(lot.numero_lot),
+            _neutralize_csv_cell(lot.reference),
+            _neutralize_csv_cell(lot.superficie),
+            _neutralize_csv_cell(lot.prix),
+            _neutralize_csv_cell(lot.statut),
+            _neutralize_csv_cell(str(lot.ilot_id)),
         ])
 
     output.seek(0)
@@ -719,11 +822,15 @@ def generate_attestation_pdf(
     user_id: UUID = Depends(get_user_id),
     current_user: dict = Depends(get_current_user)
 ):
-    from app.services.attestation_pdf import render_attestation_pdf
+    from app.services.attestation_pdf import PDFDependencyError, render_attestation_pdf
     service = get_attestation_service(db)
     attestation = service.repo.get(attestation_id)
     if not attestation:
         raise HTTPException(404, "Attestation introuvable")
+
+    # Révocation : refus de générer un PDF pour une attestation révoquée (409).
+    if attestation.statut == "revoque":
+        raise HTTPException(409, "Impossible de générer un PDF pour une attestation révoquée")
 
     lot = db.query(FoncierLot).filter_by(id=attestation.lot_id).first()
     ilot = db.query(FoncierIlot).filter_by(id=lot.ilot_id).first() if lot.ilot_id else None
@@ -740,7 +847,12 @@ def generate_attestation_pdf(
     temoins = db.query(FoncierAttestationTemoin).filter_by(attestation_id=attestation.id).all()
     verify_url = f"https://api.gnambaservices.ci/api/v1/foncier/attestations/verify/{attestation.reference}"
 
-    pdf_bytes = render_attestation_pdf(attestation, lot, ilot, lotissement, village, temoins, verify_url)
+    try:
+        pdf_bytes = render_attestation_pdf(attestation, lot, ilot, lotissement, village, temoins, verify_url)
+    except PDFDependencyError as e:
+        raise HTTPException(503, f"Génération PDF indisponible : {e}")
+
+    service.audit_pdf_generation(attestation, user_id)
 
     return Response(
         content=pdf_bytes,
@@ -756,10 +868,15 @@ def download_attestation_pdf(
     current_user: dict = Depends(get_current_user),
     user_id: UUID = Depends(get_user_id),
 ):
-    from app.services.attestation_pdf import render_attestation_pdf
+    from app.services.attestation_pdf import PDFDependencyError, render_attestation_pdf
+    service = get_attestation_service(db)
     attestation = db.query(FoncierAttestation).filter_by(id=attestation_id).first()
     if not attestation:
         raise HTTPException(404, "Attestation introuvable")
+
+    # Révocation : refus de générer un PDF pour une attestation révoquée (409).
+    if attestation.statut == "revoque":
+        raise HTTPException(409, "Impossible de générer un PDF pour une attestation révoquée")
 
     lot = db.query(FoncierLot).filter_by(id=attestation.lot_id).first()
     if not lot:
@@ -786,7 +903,12 @@ def download_attestation_pdf(
 
     temoins = db.query(FoncierAttestationTemoin).filter_by(attestation_id=attestation.id).all()
     verify_url = str(request.base_url).rstrip("/") + f"/api/v1/foncier/attestations/verify/{attestation.reference}"
-    pdf_bytes = render_attestation_pdf(attestation, lot, ilot, lotissement, village, temoins, verify_url)
+    try:
+        pdf_bytes = render_attestation_pdf(attestation, lot, ilot, lotissement, village, temoins, verify_url)
+    except PDFDependencyError as e:
+        raise HTTPException(503, f"Génération PDF indisponible : {e}")
+
+    service.audit_pdf_generation(attestation, user_id)
 
     return Response(
         content=pdf_bytes,
@@ -875,7 +997,7 @@ def export_audit_csv(
     items, _ = service.search(params)
 
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=';')
+    writer = csv.writer(output, delimiter=',')
     writer.writerow(["Date", "Utilisateur", "Rôle", "Action", "Entité", "ID Entité", "Détails"])
     for item in items:
         writer.writerow([
@@ -1000,6 +1122,37 @@ _ALLOWED_LOT_FIELDS = {
     "publier_sur_vitrine", "date_cession", "prix_cession", "notes",
     "client_updated_at", "last_modified_device_id",
 }
+
+# Colonnes canoniques CSV pour import/export lots (Arbitrage 1 — Option A).
+# L'ordre définit l'ordre des colonnes à l'export.
+_CSV_CANONICAL_COLUMNS = [
+    "numero_lot", "reference", "superficie", "prix", "statut", "ilot_id",
+]
+
+_CSV_REQUIRED_COLUMNS = {"numero_lot", "superficie"}
+
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+
+
+def _detect_delimiter(sample: str) -> str:
+    """Détermine le délimiteur CSV (',' ou ';') à partir de la première ligne."""
+    first_line = sample.split("\n", 1)[0] if sample else ""
+    if ";" in first_line and "," not in first_line:
+        return ";"
+    return ","
+
+
+def _neutralize_csv_cell(value: Any) -> str:
+    """Protège contre l'injection de formules CSV.
+
+    Toute cellule commençant par =, +, -, @, tab ou retour chariot est
+    préfixée d'une apostrophe pour qu'elle soit traitée comme du texte
+    par les tableurs (Excel, LibreOffice, etc.).
+    """
+    text = "" if value is None else str(value)
+    if text and text[0] in _CSV_FORMULA_PREFIXES:
+        return "'" + text
+    return text
 
 
 def _validate_lot_field(field: str, value: Any) -> None:

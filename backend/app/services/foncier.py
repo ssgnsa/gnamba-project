@@ -51,7 +51,14 @@ def generate_attestation_reference(village_code: str, lotissement_code: str,
     return f"ATT-{today}-{base}".upper()
 
 def calculate_hash(data: dict) -> str:
-    """Calcule le hash SHA256 d'un objet"""
+    """Calcule le hash SHA256 d'un objet (intégrité de contenu).
+
+    Attention : ce hash est une empreinte d'intégrité du contenu, PAS une
+    signature numérique. La signature électronique de l'attestation est
+    distincte (``signature_numerique``) et produite par la méthode
+    ``sign()`` du service. Le hash ne sert qu'à détecter une altération
+    du contenu sérialisé.
+    """
     # Normaliser les données
     clean_data = {k: v for k, v in data.items() if k not in ['deleted_at', 'id', 'created_at', 'updated_at']}
     json_str = json.dumps(clean_data, sort_keys=True, default=str, ensure_ascii=False)
@@ -612,6 +619,21 @@ class AttestationService:
                             ["print_count", "printed_by", "printed_at"], user_id, commit=False)
             self.db.commit()
             return attestation
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def audit_pdf_generation(self, attestation: FoncierAttestation, user_id: UUID) -> None:
+        """Journalise la génération du PDF d'une attestation.
+
+        Écrit une entrée d'activité "pdf_generate" de façon autonome (commit
+        propre) pour tracer qui a généré le PDF et quand.
+        """
+        try:
+            self._log_audit(
+                "foncier_attestation", attestation.id, attestation.reference,
+                "pdf_generate", None, None, [], user_id, commit=True,
+            )
         except Exception:
             self.db.rollback()
             raise

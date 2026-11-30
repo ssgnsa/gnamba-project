@@ -253,7 +253,7 @@ export const lotsApi = {
     }),
 
   // Import CSV/Excel lotissement
-  import: (ilotId: string, file: File, options?: { skipHeader?: boolean; delimiter?: string }): Promise<ApiResult<{ created: number; errors: string[] }>> => {
+  import: (ilotId: string, file: File, options?: { skipHeader?: boolean; delimiter?: string }): Promise<ApiResult<{ imported: number; errors: string[] }>> => {
     const formData = new FormData();
     formData.append("file", file);
     if (options?.skipHeader) formData.append("skipHeader", "true");
