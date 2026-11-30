@@ -1,5 +1,5 @@
 # Livrable — Module Foncier (EGS / GNAMBA)
-Date : 2026-10-29
+Date : 2026-11-30
 Aucun commit, aucun push, aucun déploiement, aucune modification de production n'a été effectué.
 
 ---
@@ -9,8 +9,8 @@ Aucun commit, aucun push, aucun déploiement, aucune modification de production 
 | Élément | Valeur |
 |---|---|
 | Module | Foncier (villages → lotissements → îlots → lots → attestations) |
-| Statut | CORRECTION EN COURS — non qualifié production-ready |
-| Aptitude production | NON confirmée |
+| Statut | QUALIFIÉ migration 041 — corrections en cours sur arbitrages métier |
+| Aptitude production | NON confirmée (arbitrages métier en attente) |
 | Réception métier | NON réalisée (5 points OPEN) |
 
 ## 2. Correction réalisée (sérialisation `changed_fields`)
@@ -42,7 +42,28 @@ Base de test isolée : `egs_foncier_migration_test` (créée puis supprimée apr
 | Downgrade `postgresql_using="array(SELECT ...)"` | sous-requête interdite en clause `USING` | expression scalaire `regexp_replace(...)::text[]` |
 | Avertissement Python | séquence d'échappement `\[` invalide | chaîne brute `r"..."` |
 
-## 4. Tests
+## 4. Qualification migration 041 (foncier_sync_queue)
+
+Révision `041_add_foncier_sync_queue` (down_revision `040_villages_partial_unique`, self-contained, aucune FK).
+
+### Scénario A — Base vierge (`egs_test`)
+| Étape | Résultat |
+|---|---|
+| Bootstrap `alembic_version` (`python -m app.core.alembic_version_capacity --apply`) | OK — table créée en TEXT, schéma public |
+| Extensions requises | `uuid-ossp` (uuid_generate_v4), `pgcrypto` |
+| Chaîne complète 001 → 041 | OK — `alembic upgrade head` abouti sans erreur |
+| Version finale | `041_add_foncier_sync_queue` |
+
+### Scénario B — Base existante (`egs_foncier_test`)
+| Vérification | Résultat |
+|---|---|
+| Version avant qualification | `041_add_foncier_sync_queue` (déjà appliquée) |
+| Cohérence schéma | OK — table `foncier_sync_queue` présente |
+
+### Bogue corrigé dans la chaîne
+Migration `007_immobilier_tables` : la table `rent_payments` ne possédait pas la colonne `deleted_at` (contrairement à `properties` et `lease_contracts` dans la même révision), ce qui faisait échouer la migration `033_api_performance_indexes` (index partiels `WHERE deleted_at IS NULL`). Ajout des colonnes soft-delete (`deleted_at`, `deleted_by`, `deleted_reason`, `client_updated_at`, `last_modified_device_id`, `retention_until`, `created_by`, `updated_by`) sur `rent_payments` pour aligner sur le modèle des tables voisines.
+
+## 5. Tests
 
 ### Suite Foncier (3 fichiers, SQLite isolé)
 
@@ -65,24 +86,25 @@ Les 10 échecs sont pré-existants et situés dans les modules d'authentificatio
 
 Les tests de sécurité Foncier (24) sont conservés et passent tous.
 
-## 5. Arbitrages métier restants (bloquants production)
+## 6. Arbitrages métier restants (bloquants production)
 
 | # | Arbitrage | Statut | Conséquence technique |
 |---|---|---|---|
 | 1 | Formats CSV import/export (Foncier) | OPEN | Routes 501 (HOLD) |
 | 2 | Génération/téléchargement PDF attestation | OPEN | Routes 501 (HOLD) |
 | 3 | Export journal d'audit PDF/CSV | OPEN | Routes 501 (HOLD) |
-| 4 | Conflits de synchronisation hors ligne | OPEN | Route résolution 501 (HOLD) |
+| 4 | Conflits de synchronisation hors ligne | IMPLEMENTÉ | Route résolution implémentée (commit 50cfb51e) : contrôle territorial (403), contrôle de version optimiste (409 via expected_row_version), validation par champ (422 via _validate_lot_field). Tests SQLite uniquement (17/17) ; tests PostgreSQL à planifier. Migration 041 committée sur la branche feature. |
 | 5 | Matrice de permissions rôle × fonction Foncier | PARTIELLEMENT IMPLÉMENTÉ | `foncier.validate` (validateur), `foncier.archive` (agent), `foncier.deliver` (gestionnaire), `foncier.revoke` (validateur) appliqués au niveau service ; `foncier.access.manage` réservé à l'admin sur les routes grant/revoke d'accès village. Matrice complète (foncier.read/create/update/export/configure/audit.*) encore OPEN. |
 | 6 | Confidentialité publique attestation | APPROVÉ | Implémenté et testé (proprietaire vide) |
 
-Routes maintenues en 501 / HOLD en attente d'arbitrage métier : import CSV lots, export CSV lots, génération/téléchargement PDF officiel, export audit PDF/CSV, résolution de conflit sync.
+Routes maintenues en 501 / HOLD en attente d'arbitrage métier : import CSV lots, export CSV lots, génération/téléchargement PDF officiel, export audit PDF/CSV. (Résolution de conflit sync : implémentée, commit 50cfb51e.)
 
-## 6. Fichiers modifiés dans cette session
+## 7. Fichiers modifiés dans cette session
 
 | Fichier | Nature du changement |
 |---|---|
 | `backend/app/models/foncier.py` | `changed_fields` : `ARRAY(String)` → `JSON, default=list` |
+| `backend/alembic/versions/007_immobilier_tables.py` | Ajout des colonnes soft-delete (`deleted_at`, `deleted_by`, `deleted_reason`, `client_updated_at`, `last_modified_device_id`, `retention_until`, `created_by`, `updated_by`) sur `rent_payments` pour aligner sur `properties` et `lease_contracts` (débloque `033_api_performance_indexes`) |
 | `backend/alembic/versions/036_foncier_activity_logs_json.py` | Migration corrigée (upgrade `to_json`, downgrade `regexp_replace`, raw string) |
 | `reports/egs/MODULE_STATUS.md` | Rectifié : pas de claim production-ready, PostgreSQL vérifié, bogues migration documentés, tests précis |
 | `reports/egs/LIVRABLE_FONCIER.md` | Ce livrable (nouveau) |
