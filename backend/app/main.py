@@ -10,6 +10,7 @@ import json
 import logging
 import ipaddress
 from starlette.middleware.base import BaseHTTPMiddleware
+from app.middleware.security_headers import SecurityHeadersMiddleware
 
 from app.api import v1_router
 from app.api.storage_files import router as storage_files_router
@@ -113,6 +114,7 @@ class LegacyAPIPrefixMiddleware(BaseHTTPMiddleware):
 
 app.add_middleware(LegacyAPIPrefixMiddleware)
 app.add_middleware(AuthTransportSecurityMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Custom exception handlers for authentication/authorization errors to return structured format
 @app.exception_handler(AuthenticationError)
