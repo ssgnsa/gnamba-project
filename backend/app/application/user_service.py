@@ -123,6 +123,11 @@ class UserApplicationService:
     ) -> dict[str, Any]:
         normalized_email = email.strip().lower()
         identifiers = [f"email:{normalized_email}", f"ip:{ip_address or ''}"]
+
+        # Vérifier si le compte est verrouillé avant d'essayer de se connecter
+        if self.auth_state.is_account_locked(normalized_email, ip_address or ""):
+            raise AuthenticationError("Compte verrouillé suite à trop d'échecs de connexion. Réessayez dans 30 minutes.")
+
         if not self._consume_rate_limit("login_attempt", identifiers, settings.AUTH_LOGIN_RATE_LIMIT):
             raise RateLimitError("Trop de tentatives. Réessayez plus tard.")
 
@@ -133,7 +138,12 @@ class UserApplicationService:
             or not user.is_active
             or not verify_password(password, user.password_hash)
         ):
+            # Enregistrer l'échec de connexion
+            self.auth_state.increment_login_failure(normalized_email, ip_address or "")
             raise AuthenticationError("Identifiants invalides")
+
+        # Connexion réussie : réinitialiser les échecs de connexion
+        self.auth_state.clear_login_failures(normalized_email, ip_address or "")
 
         for value in identifiers:
             if value:

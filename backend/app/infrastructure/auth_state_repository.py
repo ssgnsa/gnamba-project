@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from threading import RLock
 from typing import Protocol
 
@@ -9,6 +10,18 @@ from sqlalchemy import func, text, update
 from sqlalchemy.orm import Session
 
 from app.models.user import AuthPasswordResetToken, AuthRateLimitEvent, AuthSession
+
+
+# ---- Account lockout tracking (EGS-FONCIER-SECURITY-01) ----
+
+LOCKOUT_THRESHOLD = 5  # Nombre d'échecs avant verrouillage
+LOCKOUT_DURATION_SECONDS = 1800  # 30 minutes
+
+
+def _lockout_identifier(user_id: str | None, ip_address: str | None) -> str:
+    """Génère un identifiant unique pour le lockout user+IP."""
+    parts = [p for p in [user_id, ip_address] if p]
+    return hashlib.sha256(":".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
 class AuthStateRepository(Protocol):
@@ -173,6 +186,77 @@ class SqlAlchemyAuthStateRepository:
         ).delete(synchronize_session=False)
         self.db.commit()
 
+    def is_account_locked(self, user_id: str, ip_address: str | None = None) -> bool:
+        """Vérifie si un compte est verrouillé pour l'utilisateur+IP donné."""
+        identifier = _lockout_identifier(user_id, ip_address)
+        now = datetime.now(timezone.utc)
+        since = now - timedelta(seconds=LOCKOUT_DURATION_SECONDS)
+        count = int(
+            self.db.query(func.count(AuthRateLimitEvent.id)).filter(
+                AuthRateLimitEvent.event_type == "login_attempt_lockout",
+                AuthRateLimitEvent.identifier == identifier,
+                AuthRateLimitEvent.created_at >= since,
+            ).scalar() or 0
+        )
+        return count >= LOCKOUT_THRESHOLD
+
+    def increment_login_failure(self, user_id: str, ip_address: str | None = None) -> int:
+        """Incrémente l'échec de connexion et retourne le nouveau compteur."""
+        identifier = _lockout_identifier(user_id, ip_address)
+        now = datetime.now(timezone.utc)
+        since = now - timedelta(seconds=LOCKOUT_DURATION_SECONDS)
+
+        lock_id = int(
+            hashlib.sha256(f"lockout:{identifier}".encode("utf-8")).digest()[:8],
+            byteorder="big",
+            signed=True,
+        )
+        if self.db.bind and self.db.bind.dialect.name == "postgresql":
+            self.db.execute(text("SELECT pg_advisory_xact_lock(:lock_id)"), {"lock_id": lock_id})
+
+        count = int(
+            self.db.query(func.count(AuthRateLimitEvent.id)).filter(
+                AuthRateLimitEvent.event_type == "login_attempt_lockout",
+                AuthRateLimitEvent.identifier == identifier,
+                AuthRateLimitEvent.created_at >= since,
+            ).scalar()
+        )
+        count += 1
+
+        if count > LOCKOUT_THRESHOLD:
+            self.db.add(AuthRateLimitEvent(
+                id=str(uuid.uuid4()),
+                event_type="login_attempt_lockout",
+                identifier=identifier,
+                created_at=now,
+            ))
+            self.db.commit()
+            return count
+
+        self.db.query(AuthRateLimitEvent).filter(
+            AuthRateLimitEvent.event_type == "login_attempt_lockout",
+            AuthRateLimitEvent.identifier == identifier,
+            AuthRateLimitEvent.created_at < since,
+        ).delete(synchronize_session=False)
+
+        self.db.add(AuthRateLimitEvent(
+            id=str(uuid.uuid4()),
+            event_type="login_attempt_lockout",
+            identifier=identifier,
+            created_at=now,
+        ))
+        self.db.commit()
+        return count
+
+    def clear_login_failures(self, user_id: str, ip_address: str | None = None) -> None:
+        """Efface tous les échecs de connexion pour cet utilisateur+IP."""
+        identifier = _lockout_identifier(user_id, ip_address)
+        self.db.query(AuthRateLimitEvent).filter(
+            AuthRateLimitEvent.event_type == "login_attempt_lockout",
+            AuthRateLimitEvent.identifier == identifier,
+        ).delete(synchronize_session=False)
+        self.db.commit()
+
 
 @dataclass
 class _MemorySession:
@@ -281,3 +365,52 @@ class InMemoryAuthStateRepository:
     def clear_rate_limit_events(self, event_type: str, identifier: str) -> None:
         with self._lock:
             self.rate_events = [e for e in self.rate_events if (e[0], e[1]) != (event_type, identifier)]
+
+    @staticmethod
+    def _lockout_identifier(user_id: str | None, ip_address: str | None) -> str:
+        """Identifiant de verrouillage spécifique au couple (user_id, IP)."""
+        return _lockout_identifier(user_id, ip_address)
+
+    # ---- Account lockout tracking (EGS-FONCIER-SECURITY-01) ----
+
+    def is_account_locked(self, user_id: str, ip_address: str | None = None) -> bool:
+        """Vérifie si un compte est verrouillé pour l'utilisateur+IP donné."""
+        identifier = _lockout_identifier(user_id, ip_address)
+        now = datetime.now(timezone.utc)
+        since = now - timedelta(seconds=LOCKOUT_DURATION_SECONDS)
+        count = sum(
+            1 for kind, key, _ in self.rate_events
+            if kind == "login_attempt_lockout" and key == identifier and _ >= since
+        )
+        return count >= LOCKOUT_THRESHOLD
+
+    def increment_login_failure(self, user_id: str, ip_address: str | None = None) -> int:
+        """Incrémente l'échec de connexion et retourne le nouveau compteur."""
+        identifier = _lockout_identifier(user_id, ip_address)
+        now = datetime.now(timezone.utc)
+        since = now - timedelta(seconds=LOCKOUT_DURATION_SECONDS)
+
+        with self._lock:
+            count = sum(
+                1 for kind, key, _ in self.rate_events
+                if kind == "login_attempt_lockout" and key == identifier
+            )
+            count += 1
+
+            if count > LOCKOUT_THRESHOLD:
+                # Verrouillage immédiat - ajouter un événement pour verrouiller
+                self.rate_events.append(("login_attempt_lockout", identifier, now))
+                return count
+
+            # Sinon, ajouter l'événement de tentative
+            self.rate_events.append(("login_attempt_lockout", identifier, now))
+            return count
+
+    def clear_login_failures(self, user_id: str, ip_address: str | None = None) -> None:
+        """Efface tous les échecs de connexion pour cet utilisateur+IP."""
+        identifier = _lockout_identifier(user_id, ip_address)
+        with self._lock:
+            self.rate_events = [
+                e for e in self.rate_events
+                if not (e[0] == "login_attempt_lockout" and e[1] == identifier)
+            ]
