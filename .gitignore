@@ -131,3 +131,5 @@ VERSION.json
 *.bak.*
 .agents/
 .claude/
+VERSION.json
+scripts/monitor-config.env
