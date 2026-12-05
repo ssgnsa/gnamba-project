@@ -39,11 +39,11 @@ cmd_install() {
         hourly)
             cron_line="0 * * * * ${BACKUP_MANAGER} backup ${target} --full >> /var/log/egs-backup.log 2>&1"
             ;;
-        daily|*)
-            cron_line="0 2 * * * ${BACKUP_MANAGER} backup ${target} --full >> /var/log/egs-backup.log 2>&1"
-            ;;
         weekly)
             cron_line="0 2 * * 0 ${BACKUP_MANAGER} backup ${target} --full >> /var/log/egs-backup.log 2>&1"
+            ;;
+        daily|*)
+            cron_line="0 2 * * * ${BACKUP_MANAGER} backup ${target} --full >> /var/log/egs-backup.log 2>&1"
             ;;
     esac
     

@@ -71,7 +71,9 @@ load_env() {
     fi
     
     # shellcheck disable=SC1090
+    set -a
     source <(grep -E '^(VITE_SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_DB_PASSWORD|VITE_SUPABASE_LOCAL_URL|POSTGRES_PASSWORD|JWT_SECRET)=' "$env_file" 2>/dev/null || true)
+    set +a
 }
 
 # ============================================
@@ -111,7 +113,7 @@ resolve_local_connection() {
     DB_PORT="54322"
     DB_NAME="postgres"
     DB_USER="postgres"
-    DB_PASSWORD="${POSTGRES_PASSWORD:-postgres}"
+    DB_PASSWORD="${POSTGRES_PASSWORD:?POSTGRES_PASSWORD environment variable is required}"
     
     log "Local DB: ${DB_HOST}:${DB_PORT}/${DB_NAME}"
 }
@@ -217,12 +219,14 @@ cmd_restore() {
     
     log "Starting restore from: $file"
     
-    # Decompress if needed
+    # Decompress if needed into a dedicated temporary directory
     local restore_file="$file"
+    local tmp_dir=""
     if [[ "$file" == *.gz ]]; then
         log "Decompressing..."
-        gunzip -c "$file" > "${file%.gz}"
-        restore_file="${file%.gz}"
+        tmp_dir=$(mktemp -d)
+        restore_file="${tmp_dir}/$(basename "${file%.gz}")"
+        gunzip -c "$file" > "$restore_file"
     fi
     
     PGPASSWORD="$DB_PASSWORD" psql \

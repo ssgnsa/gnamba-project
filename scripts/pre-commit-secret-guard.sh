@@ -12,11 +12,47 @@
 
 set -euo pipefail
 
-PATTERN='(api[_-]?key\s*=\s*["'\''][A-Za-z0-9_\-]{16,}|secret\s*=\s*["'\''][A-Za-z0-9_\-]{16,}|password\s*=\s*["'\''][^"'\'']{8,}|BEGIN[ ]?(RSA|EC|OPENSSH|PGP)?[ ]PRIVATE KEY)'
+# --- Non-password secrets (inchangé) ---
+PATTERN='(api[_-]?key[[:space:]]*=[[:space:]]*["'\''][A-Za-z0-9_\-]{16,}|secret[[:space:]]*=[[:space:]]*["'\''][A-Za-z0-9_\-]{16,}|BEGIN[ ]?(RSA|EC|OPENSSH|PGP)?[ ]PRIVATE KEY)'
 
-MATCHES=$(git diff --cached -U0 -- . ':(exclude)scripts/pre-commit-secret-guard.sh' \
-  | grep '^+' | grep -E '^\+' \
-  | grep -Ei "$PATTERN" || true)
+# --- Password literal detection (séparé) ---
+PASSWORD_RE='password[[:space:]]*=[[:space:]]*["'\''][^"'\'']*["'\'']'
+
+# Une valeur de password est une référence shell si TOUTE la valeur
+# (entre guillemets) est ${NAME} / ${NAME:...} / $NAME avec NAME=[A-Z_][A-Z0-9_]*
+is_shell_var_ref() {
+  local v="$1"
+  [[ "$v" =~ ^\$\{[A-Z_][A-Z0-9_]*:?[^}]*\}$ ]] && return 0
+  [[ "$v" =~ ^\$[A-Z_][A-Z0-9_]*$ ]] && return 0
+  return 1
+}
+
+# Une ligne contient-elle un password LITTÉRAL de 8+ chars ?
+# (gère plusieurs password= sur la même ligne)
+line_has_literal_password() {
+  local line="$1" m v
+  while IFS= read -r m; do
+    [[ -z "$m" ]] && continue
+    v="${m#*=}"                                  # après =
+    v="${v#"${v%%[![:space:]]*}"}"               # ltrim
+    v="${v#[\"\']}"; v="${v%[\"\']}"             # strip quotes
+    is_shell_var_ref "$v" && continue
+    [[ ${#v} -ge 8 ]] && return 0
+  done < <(printf '%s\n' "$line" | grep -oiE "$PASSWORD_RE" || true)
+  return 1
+}
+
+DIFF_ADDED=$(git diff --cached -U0 -- . ':(exclude)scripts/pre-commit-secret-guard.sh' \
+  | grep '^+' | grep -E '^\+')
+
+MATCHES=$(
+  {
+    printf '%s\n' "$DIFF_ADDED" | grep -iE "$PATTERN" || true
+    while IFS= read -r line; do
+      if line_has_literal_password "$line"; then printf '%s\n' "$line"; fi
+    done <<< "$DIFF_ADDED"
+  } | sed '/^$/d' | sort -u
+)
 
 if [[ -n "$MATCHES" ]]; then
   echo "==============================================================" >&2

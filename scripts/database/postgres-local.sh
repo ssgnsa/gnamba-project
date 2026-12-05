@@ -11,8 +11,10 @@ set -euo pipefail
 CONTAINER_NAME="egs-postgres-local"
 VOLUME_NAME="egs_postgres_data"
 PORT="54322"
-PASSWORD="postgres"
 DB_NAME="postgres"
+
+# Project directory (used to load .env / .env.server)
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Colors
 GREEN='\033[0;32m'
@@ -25,6 +27,31 @@ log() { echo -e "${GREEN}[INFO]${NC} $1"; }
 warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 error() { echo -e "${RED}[ERROR]${NC} $1"; }
 info() { echo -e "${BLUE}[INFO]${NC} $1"; }
+
+# Load PostgreSQL password from .env.server (priority) then .env.
+# Variables are exported so docker run / pg_dump can see them.
+load_env() {
+    local env_file=""
+    if [ -f "${PROJECT_DIR}/.env.server" ]; then
+        env_file="${PROJECT_DIR}/.env.server"
+    elif [ -f "${PROJECT_DIR}/.env" ]; then
+        env_file="${PROJECT_DIR}/.env"
+    else
+        error "No .env file found"
+        return 1
+    fi
+    # shellcheck disable=SC1090
+    set -a
+    source <(grep -E '^(POSTGRES_PASSWORD)=' "$env_file" 2>/dev/null || true)
+    set +a
+}
+
+# Charge l'environnement avant de résoudre le mot de passe.
+load_env || exit 1
+
+# Password is loaded from the environment (set via load_env above).
+# No random generation: a stable, persistent password is required.
+PASSWORD="${POSTGRES_PASSWORD:?POSTGRES_PASSWORD environment variable is required}"
 
 # ============================================
 # Start PostgreSQL
@@ -64,7 +91,8 @@ cmd_start() {
     while [ $count -lt $retries ]; do
         if docker exec "$CONTAINER_NAME" pg_isready -U postgres -d "$DB_NAME" >/dev/null 2>&1; then
             log "✅ PostgreSQL local démarré et prêt!"
-            info "URL: postgresql://postgres:${PASSWORD}@localhost:${PORT}/${DB_NAME}"
+            info "URL: postgresql://postgres:<password>@localhost:${PORT}/${DB_NAME}"
+            info "Mot de passe: voir ${PROJECT_DIR}/.env.server (ou ${PROJECT_DIR}/.env)"
             return 0
         fi
         sleep 1
@@ -104,8 +132,9 @@ cmd_status() {
         docker ps --filter "name=$CONTAINER_NAME" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
         echo ""
         info "Connexion:"
-        echo "  URL: postgresql://postgres:${PASSWORD}@localhost:${PORT}/${DB_NAME}"
+        echo "  URL: postgresql://postgres:<password>@localhost:${PORT}/${DB_NAME}"
         echo "  CLI: docker exec -it $CONTAINER_NAME psql -U postgres"
+        echo "  Mot de passe: voir ${PROJECT_DIR}/.env.server (ou ${PROJECT_DIR}/.env)"
         echo ""
         info "Test de connexion..."
         if docker exec "$CONTAINER_NAME" psql -U postgres -c "SELECT version();" 2>/dev/null | head -3; then
@@ -163,7 +192,7 @@ cmd_backup() {
     mkdir -p "$backup_dir"
     
     log "Création du backup..."
-    docker exec "$CONTAINER_NAME" pg_dump -U postgres -d "$DB_NAME" > "$backup_file"
+    docker exec -e PGPASSWORD="$PASSWORD" "$CONTAINER_NAME" pg_dump -U postgres -d "$DB_NAME" > "$backup_file"
     
     if [ -s "$backup_file" ]; then
         gzip "$backup_file"
@@ -213,7 +242,7 @@ Configuration:
   Port: $PORT
   Database: $DB_NAME
   User: postgres
-  Password: $PASSWORD
+  Password: voir ${PROJECT_DIR}/.env.server (ou ${PROJECT_DIR}/.env)
 EOF
 }
 

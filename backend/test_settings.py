@@ -1,18 +1,21 @@
 import os
 import secrets
-os.environ["DATABASE_URL"] = "postgresql://postgres:postgres@127.0.1:5432/egs_local"
-os.environ["LOCAL_AUTH_SECRET"] = "EgsLocalAuthSecret2026SecureAndLong!"
-os.environ["INITIAL_ADMIN_PASSWORD"] = secrets.token_urlsafe(24)
+
+os.environ.setdefault("DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:5432/egs_local")
+os.environ.setdefault("LOCAL_AUTH_SECRET", secrets.token_urlsafe(32))
+os.environ.setdefault("INITIAL_ADMIN_PASSWORD", "EgsAdminInitialTest2026SecureAndLong")
 
 from fastapi.testclient import TestClient
 from app.main import app
 
 client = TestClient(app)
 
+INITIAL_ADMIN_PASSWORD = os.environ["INITIAL_ADMIN_PASSWORD"]
+
 # First login to get a token
 login_response = client.post("/api/v1/auth/login", json={
     "email": "admin@egs.local",
-    "password": "EgsAdminInitialPass2026Secure!"
+    "password": INITIAL_ADMIN_PASSWORD
 })
 print("Login response:", login_response.status_code, login_response.json())
 
