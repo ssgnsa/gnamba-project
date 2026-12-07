@@ -6,6 +6,7 @@ export const DASHBOARD_PAGE_PATHS: Record<Page, string> = {
   projets: "/projets",
   immobilier: "/immobilier",
   foncier: "/foncier",
+  villages: "/villages",
   "catalogue-lots": "/lots-a-vendre",
   fournitures: "/fournitures",
   finances: "/finances",

@@ -6,13 +6,13 @@
  */
 
 export interface ProductCreateRequest {
-  designation?: string | null;
-  nom?: string | null;
   categorie?: string | null;
+  description?: string | null;
+  designation?: string | null;
+  image_url?: string | null;
+  nom?: string | null;
   prix_unitaire?: number | null;
   stock_actuel?: number | null;
   stock_minimum?: number | null;
   unite?: string | null;
-  description?: string | null;
-  image_url?: string | null;
 }

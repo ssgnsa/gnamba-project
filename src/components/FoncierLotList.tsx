@@ -1,13 +1,13 @@
 import type { FC } from 'react';
 import { useFoncierLotOperations } from '@/hooks/useFoncierLotOperations';
-import type { FoncierLot } from '@/types';
+import type { FoncierLotWithHierarchy } from '@/types';
 
 interface FoncierLotListProps {
-  lots: FoncierLot[];
-  onEdit: (lot: FoncierLot) => void;
-  onArchive: (lot: FoncierLot) => void;
-  onRestore: (lot: FoncierLot) => void;
-  onOpenAttestation: (lot: FoncierLot) => void;
+  lots: FoncierLotWithHierarchy[];
+  onEdit: (lot: FoncierLotWithHierarchy) => void;
+  onArchive: (lot: FoncierLotWithHierarchy) => void;
+  onRestore: (lot: FoncierLotWithHierarchy) => void;
+  onOpenAttestation: (lot: FoncierLotWithHierarchy) => void;
   onCreate: () => void;
   canManage: boolean;
 }

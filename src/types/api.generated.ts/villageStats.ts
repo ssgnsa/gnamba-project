@@ -6,18 +6,20 @@
  */
 
 export interface VillageStats {
-  village_id: string;
-  village_nom: string;
-  village_code: string;
-  total_lots: number;
+  ca_total: number;
   lots_actifs: number;
-  lots_vendus: number;
+  lots_archives: number;
   lots_litiges: number;
   lots_reserves: number;
-  lots_archives: number;
+  lots_vendus: number;
+  nb_attestations: number;
+  nb_attestations_delivrees: number;
+  nb_attestations_revoquees: number;
+  nb_attestations_validees: number;
   superficie_totale: number;
   superficie_vendue: number;
-  nb_attestations: number;
-  nb_attestations_validees: number;
-  ca_total: number;
+  total_lots: number;
+  village_code: string;
+  village_id: string;
+  village_nom: string;
 }

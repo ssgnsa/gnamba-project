@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import DOMPurify from "dompurify";
 import { dataService } from "../lib/dbClient.service";
-import type { FoncierLot } from "../types";
+import type { FoncierLot, FoncierLotWithHierarchy, FoncierLotWrite } from "../types";
 import { useFoncierAttestationWorkflow } from "./useFoncierAttestationWorkflow";
 import { cleanText, generateFoncierReference, generateUUID } from "../utils/reference";
 import {
@@ -27,7 +27,7 @@ type SaveLotResult =
 
 const normalizeField = (value: string | null | undefined) => cleanText(value || "");
 
-const sameLotKey = (lot: FoncierLot, input: {
+const sameLotKey = (lot: FoncierLotWithHierarchy, input: {
   village: string;
   nom_lotissement: string;
   numero_ilot: string;
@@ -48,7 +48,7 @@ export function useFoncierLogic(
     async (
       form: LotForm,
       editingId: string | null,
-      lots: FoncierLot[],
+      lots: FoncierLotWithHierarchy[],
       isOnline: boolean,
     ): Promise<SaveLotResult> => {
       const validation = validateFoncierForm(form);
@@ -183,7 +183,7 @@ export function useFoncierLogic(
       const prixValue =
         rawPrix.length > 0 ? Number(parsed.prix_cession ?? 0) : undefined;
 
-      const payload = {
+      const payload: FoncierLotWrite = {
         id: lotId,
         reference,
         numero_lot: normalizedNumeroLot,
@@ -195,7 +195,6 @@ export function useFoncierLogic(
         departement: normalizeField(form.departement),
         region: normalizeField(form.region),
         superficie: superficieValue,
-        code_barre: normalizeField(form.code_barre),
         proprietaire_nom: normalizeField(form.proprietaire_nom),
         proprietaire_prenom: normalizeField(form.proprietaire_prenom),
         proprietaire_naissance_date: parsed.proprietaire_naissance_date || undefined,
@@ -222,7 +221,7 @@ export function useFoncierLogic(
         deleted_reason: existingLot?.deleted_reason ?? null,
         row_version: existingLot?.row_version ?? 1,
         retention_until: existingLot?.retention_until ?? null,
-      } as FoncierLot;
+      };
 
       const { data, error: dbError } = await dataService.saveLot(
         payload,

@@ -34,7 +34,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
             {actions.map((action, index) => (
               <button
                 key={index}
-                onClick={() => handleAction(action.onClick, action.disabled)}
+                onClick={() => handleAction(action.onClick, action.disabled ?? false)}
                 disabled={action.disabled}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   action.variant === "danger"

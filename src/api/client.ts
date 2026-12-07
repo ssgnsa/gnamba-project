@@ -21,6 +21,13 @@ interface AuthResult {
 }
 
 import { getLocalApiBaseUrl } from "../lib/selfHosted";
+import type { LotCreate } from "../types/api.generated.ts/lotCreate";
+import type { LotResponse } from "../types/api.generated.ts/lotResponse";
+import type { LotUpdate } from "../types/api.generated.ts/lotUpdate";
+import type { VillageResponse } from "../types/api.generated.ts/villageResponse";
+import type { LotissementResponse } from "../types/api.generated.ts/lotissementResponse";
+import type { IlotResponse } from "../types/api.generated.ts/ilotResponse";
+import type { FoncierLotWithHierarchy } from "../types";
 
 export function resolveApiBaseUrl(
   configuredBase = '/api/v1',
@@ -214,6 +221,50 @@ class ApiClient {
     }
   }
 
+  async requestBlob(endpoint: string, options: RequestInit = {}, retryWithSession = true): Promise<Blob> {
+    const doFetch = async (): Promise<Response> => {
+      this.assertSecureCredentialTransport(endpoint);
+      return fetch(`${this.baseUrl}${endpoint}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+          ...this.defaultHeaders,
+          ...this.getAuthHeaders(),
+          ...options.headers,
+        },
+      });
+    };
+
+    let response = await doFetch();
+    if (
+      retryWithSession &&
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      this.shouldRefreshAfterUnauthorized(endpoint)
+    ) {
+      const refreshResult = await this.refreshSession();
+      if (refreshResult.data?.access_token) {
+        this.accessToken = refreshResult.data.access_token;
+        response = await doFetch();
+      } else {
+        this.clearStoredLocalAuthToken();
+      }
+    }
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      let detail = errorText;
+      try {
+        const payload = JSON.parse(errorText) as { detail?: string };
+        detail = payload.detail ?? detail;
+      } catch {
+        // Preserve non-JSON error bodies for diagnostics.
+      }
+      throw new Error(`HTTP ${response.status}: ${detail}`);
+    }
+    return response.blob();
+  }
+
   async fetchStorageFile(fileUrl: string): Promise<Blob> {
     if (typeof window === 'undefined') throw new Error('Storage files are browser-only');
     this.assertSecureCredentialTransport('/storage/files');
@@ -327,29 +378,28 @@ class ApiClient {
 
   // Foncier module
   foncier = {
-    getLots: async (params?: Record<string, any>) => {
+    getLots: async (params?: Record<string, string | number | boolean | undefined>): Promise<ApiResult<FoncierLotWithHierarchy[] | { items: FoncierLotWithHierarchy[]; total?: number }>> => {
       const query = this.buildQueryString(params);
       return this.request(`/foncier/lots${query}`);
     },
-    getLot: async (id: string) => this.request(`/foncier/lots/${id}`),
-    createLot: async (data: any) => {
+    getLot: async (id: string): Promise<ApiResult<LotResponse>> => this.request(`/foncier/lots/${id}`),
+    createLot: async (data: LotCreate & { ilot_id: string }): Promise<ApiResult<LotResponse>> => {
       const ilotId = data?.ilot_id;
       if (!ilotId) {
         return { data: null, error: 'ilot_id requis pour créer un lot', status: 400 } as ApiResult;
       }
-      const payload = { ...data };
-      delete payload.ilot_id;
-      return this.request(`/foncier/ilots/${encodeURIComponent(ilotId)}/lots`, {
+      const { ilot_id: resolvedIlotId, ...payload } = data;
+      return this.request(`/foncier/ilots/${encodeURIComponent(resolvedIlotId)}/lots`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
     },
-    updateLot: async (id: string, data: any) => this.request(`/foncier/lots/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    updateLot: async (id: string, data: LotUpdate) => this.request<LotResponse>(`/foncier/lots/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
     deleteLot: async (id: string) => this.request(`/foncier/lots/${id}`, { method: 'DELETE' }),
     signAttestation: async (attestationId: string, payload: any) => this.request(`/foncier/attestations/${attestationId}/sign`, { method: 'POST', body: JSON.stringify(payload) }),
-    getLotissements: async () => this.request('/foncier/lotissements'),
-    getIlots: async () => this.request('/foncier/ilots'),
-    getVillages: async () => this.request('/foncier/villages'),
+    getLotissements: async (): Promise<ApiResult<LotissementResponse[]>> => this.request('/foncier/lotissements'),
+    getIlots: async (): Promise<ApiResult<IlotResponse[]>> => this.request('/foncier/ilots'),
+    getVillages: async (): Promise<ApiResult<VillageResponse[]>> => this.request('/foncier/villages'),
     getAssembly: async () => this.request('/foncier/assembly'),
     getAudit: async (params?: any) => {
       const queryParams = new URLSearchParams();

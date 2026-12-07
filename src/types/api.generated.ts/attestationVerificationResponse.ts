@@ -9,13 +9,13 @@ import type { AttestationVerificationResponseProprietaire } from './attestationV
 import type { AttestationVerificationResponseVillage } from './attestationVerificationResponseVillage';
 
 export interface AttestationVerificationResponse {
-  reference: string;
-  statut: string;
+  authentique: boolean;
   date_etablissement?: string | null;
   date_expiration?: string | null;
   lot: AttestationVerificationResponseLot;
-  village: AttestationVerificationResponseVillage;
   proprietaire: AttestationVerificationResponseProprietaire;
+  reference: string;
+  statut: string;
   verifie_le: string;
-  authentique: boolean;
+  village: AttestationVerificationResponseVillage;
 }

@@ -6,12 +6,12 @@
  */
 
 export interface RentPaymentStatsResponse {
-  total_payments: number;
-  paye: number;
   en_attente: number;
-  retard: number;
   partiel: number;
+  paye: number;
+  retard: number;
   total_amount_collected: number;
-  total_amount_pending: number;
   total_amount_late: number;
+  total_amount_pending: number;
+  total_payments: number;
 }

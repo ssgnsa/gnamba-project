@@ -6,11 +6,11 @@
  */
 
 export interface AttestationSummary {
-  id: string;
-  reference: string;
-  version: number;
-  type: string;
-  statut: string;
   date_etablissement?: string | null;
   date_expiration?: string | null;
+  id: string;
+  reference: string;
+  statut: string;
+  type: string;
+  version: number;
 }

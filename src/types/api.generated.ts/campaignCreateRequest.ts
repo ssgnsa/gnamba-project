@@ -9,14 +9,14 @@ import type { CampaignCreateRequestSegmentFilter } from './campaignCreateRequest
 import type { CampaignCreateRequestTemplateContent } from './campaignCreateRequestTemplateContent';
 
 export interface CampaignCreateRequest {
-  nom: string;
-  description?: string | null;
-  type_campagne?: string;
   budget?: number | null;
+  canaux?: string[];
   date_debut?: string | null;
   date_fin?: string | null;
-  canaux?: string[];
+  description?: string | null;
   kpi_cibles?: CampaignCreateRequestKpiCibles;
-  template_content?: CampaignCreateRequestTemplateContent;
+  nom: string;
   segment_filter?: CampaignCreateRequestSegmentFilter;
+  template_content?: CampaignCreateRequestTemplateContent;
+  type_campagne?: string;
 }

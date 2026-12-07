@@ -1,9 +1,10 @@
-import { FC, useState, useEffect, useMemo, useCallback, useRef, useContext } from "react";
+import { FC, useState, useEffect, useMemo, useCallback } from "react";
 import { z } from "zod";
 import { foncierRepository } from "@/data/foncier.repository";
 import { IlotFormModal } from "./IlotFormModal";
 import { foncierLotFormSchema, type FoncierLotFormInput, validateFoncierForm } from "@/lib/foncierValidation";
 import { useFoncier } from "@/contexts/FoncierContext";
+import type { FoncierLotWrite } from "@/types";
 
 interface LotFormModalProps {
   isOpen: boolean;
@@ -28,13 +29,11 @@ export const LotFormModal: FC<LotFormModalProps> = ({
     selectedLotissement,
     selectedIlot,
     publishEvent,
-    on,
-    loadingHierarchy,
   } = useFoncier();
 
   type FormState = z.input<typeof foncierLotFormSchema>;
 
-  const toDateString = (dateStr: string | undefined): string | undefined => {
+  const toDateString = (dateStr: string | null | undefined): string | undefined => {
     if (!dateStr) return undefined;
     const date = new Date(dateStr);
     if (isNaN(date.getTime())) return undefined;
@@ -149,8 +148,6 @@ export const LotFormModal: FC<LotFormModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   // Référence pour dédupliquer les réponses réseau (éviter écrasement si village change entre-temps)
-  const fetchVillageReqIdRef = useRef(0);
-
   // Sélections en cascade (Village → Lotissement → Îlot)
   const [selectedVillageId, setSelectedVillageId] = useState<string | undefined>(undefined);
   const [selectedLotissementId, setSelectedLotissementId] = useState<string | undefined>(undefined);
@@ -243,16 +240,41 @@ export const LotFormModal: FC<LotFormModalProps> = ({
       const parsedData = validationResult.parsedData;
       if (!parsedData) throw new Error("No parsed data from validation");
 
-      const saveData = {
-        ...parsedData,
+      const optionalNumber = (value: string | null | undefined) =>
+        value ? Number(value) : undefined;
+      const saveData: FoncierLotWrite = {
+        numero_lot: parsedData.numero_lot,
+        superficie: parsedData.superficie,
         statut: parsedData.statut || "actif",
-        ilot_id: selectedIlotId ?? parsedData.ilot_id,
+        ilot_id: selectedIlotId ?? parsedData.ilot_id ?? undefined,
+        proprietaire_client_id: parsedData.proprietaire_client_id,
+        proprietaire_nom: parsedData.proprietaire_nom,
+        proprietaire_prenom: parsedData.proprietaire_prenom,
+        proprietaire_naissance_date: parsedData.proprietaire_naissance_date,
+        proprietaire_naissance_lieu: parsedData.proprietaire_naissance_lieu,
+        proprietaire_cni_numero: parsedData.proprietaire_cni_numero,
+        proprietaire_cni_date: parsedData.proprietaire_cni_date,
+        proprietaire_cni_lieu: parsedData.proprietaire_cni_lieu,
+        proprietaire_profession: parsedData.proprietaire_profession,
+        proprietaire_telephone: parsedData.proprietaire_telephone,
+        chef_village: parsedData.chef_village,
+        arrete_prefectoral: parsedData.arrete_prefectoral,
+        arrete_date: parsedData.arrete_date,
+        date_cession: parsedData.date_cession,
+        prix_cession: parsedData.prix_cession,
+        gps_lat: optionalNumber(parsedData.latitude),
+        gps_lng: optionalNumber(parsedData.longitude),
+        gps_precision: optionalNumber(parsedData.gps_precision),
+        notes: parsedData.notes,
+        village: parsedData.village,
+        nom_lotissement: parsedData.nom_lotissement,
+        numero_ilot: parsedData.numero_ilot,
+        commune: parsedData.commune,
+        departement: parsedData.departement,
+        region: parsedData.region,
       };
-      // Le backend résout la hiérarchie via ilot_id ; village/nom_lotissement ne sont pas attendus.
-      delete saveData.village;
-      delete saveData.nom_lotissement;
 
-      const result = await foncierRepository.saveLot(saveData as any, false);
+      const result = await foncierRepository.saveLot(saveData, false);
       if (result.error) throw result.error;
 
       onSuccess();
@@ -366,14 +388,14 @@ export const LotFormModal: FC<LotFormModalProps> = ({
           // Publier événement pour les autres formulaires
           publishEvent("ilot:select", id);
           const ilot = ilots.find((i) => i.id === id);
-          handleChange("numero_ilot", ilot ? ilot.nom : "");
+          handleChange("numero_ilot", ilot ? ilot.numero : "");
         }}
         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
         <option value="">Sélectionner un lotissement d'abord</option>
         {filteredIlots.map((i) => (
           <option key={i.id} value={i.id}>
-            {i.nom}
+            {i.numero}
           </option>
         ))}
       </select>

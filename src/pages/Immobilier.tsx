@@ -179,14 +179,7 @@ export default function Immobilier() {
         writeManualCache(CONTRACTS_CACHE_KEY, enrichedContracts);
       } else if (cachedContracts.length > 0) {
         // Keep existing cache if API fails
-        // Re-normalize based on current tenantIdColumn
-        const normalized = ((cachedContracts.data as any[]) || []).map(
-          (contract) => ({
-            ...contract,
-            locataire_id: contract.locataire_id ?? contract.tenant_id ?? "",
-          }),
-        ) as LeaseContract[];
-        enrichedContracts = normalizedContracts.map((contract) => ({
+        enrichedContracts = cachedContracts.map((contract) => ({
           ...contract,
           properties: propertiesById.get(contract.property_id)
           ? {

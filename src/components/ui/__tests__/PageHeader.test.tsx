@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { PageHeader } from "../PageHeader";
 
 describe("PageHeader", () => {
@@ -13,12 +13,12 @@ describe("PageHeader", () => {
   });
 
   it("renders actions at right", () => {
-    const onClick = () => {};
+    const onClick = vi.fn();
     render(
-      <PageHeader title="Test" actions={[]}>
-      </PageHeader>,
+      <PageHeader title="Test" actions={[{ label: "Créer", icon: "+", onClick }]} />,
     );
-    expect(screen.getByText("Test")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Créer" }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it("is responsive - actions wrap on mobile", () => {

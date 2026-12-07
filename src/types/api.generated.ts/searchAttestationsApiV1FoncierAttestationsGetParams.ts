@@ -17,4 +17,5 @@ page?: number;
  * @maximum 200
  */
 page_size?: number;
+include_revoked?: boolean;
 };

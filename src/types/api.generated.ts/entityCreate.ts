@@ -7,29 +7,29 @@
 import type { EntityCreateEntityMetadata } from './entityCreateEntityMetadata';
 
 export interface EntityCreate {
-  /** @pattern ^(client|employee|supplier|partner|lead|visitor|user)$ */
-  type: string;
-  /** @pattern ^(particulier|entreprise|promoteur_immobilier|institution)$ */
-  subtype: string;
-  /** @pattern ^(active|inactive|archived|pending|onboarding)$ */
-  status?: string;
-  display_name?: string | null;
-  /** @maxLength 255 */
-  first_name: string;
-  /** @maxLength 255 */
-  last_name: string;
-  company_name?: string | null;
-  id_document_type?: string | null;
-  id_document_number?: string | null;
-  id_document_date?: string | null;
-  id_document_place?: string | null;
-  phone?: string | null;
-  email?: string | null;
   address?: string | null;
-  profession?: string | null;
-  employer?: string | null;
   birth_date?: string | null;
   birth_place?: string | null;
-  nationality?: string | null;
+  company_name?: string | null;
+  display_name?: string | null;
+  email?: string | null;
+  employer?: string | null;
   entity_metadata?: EntityCreateEntityMetadata;
+  /** @maxLength 255 */
+  first_name: string;
+  id_document_date?: string | null;
+  id_document_number?: string | null;
+  id_document_place?: string | null;
+  id_document_type?: string | null;
+  /** @maxLength 255 */
+  last_name: string;
+  nationality?: string | null;
+  phone?: string | null;
+  profession?: string | null;
+  /** @pattern ^(active|inactive|archived|pending|onboarding)$ */
+  status?: string;
+  /** @pattern ^(particulier|entreprise|promoteur_immobilier|institution)$ */
+  subtype: string;
+  /** @pattern ^(client|employee|supplier|partner|lead|visitor|user)$ */
+  type: string;
 }

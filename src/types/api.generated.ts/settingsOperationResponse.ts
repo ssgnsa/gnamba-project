@@ -10,7 +10,7 @@ import type { SettingsOperationResponseData } from './settingsOperationResponseD
  * Réponse standard pour opérations settings
  */
 export interface SettingsOperationResponse {
-  status?: string;
-  message: string;
   data?: SettingsOperationResponseData;
+  message: string;
+  status?: string;
 }

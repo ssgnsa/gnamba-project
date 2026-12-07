@@ -523,7 +523,7 @@ export default function SiteEditor() {
                 // Group sections by type, get unique types from layout
                 // Filter layouts to remove null/undefined entries before mapping
 const safeLayout = (pageLayoutSections ?? []).filter(
-  (s): s is Section => Boolean(s && typeof s === 'object' && typeof s.label !== 'undefined')
+  (section) => Boolean(section && typeof section === 'object' && typeof section.type === 'string')
 );
 const sectionTypes = Array.from(
   new Set(safeLayout.map((s) => s.type))
@@ -532,8 +532,7 @@ return sectionTypes.map((sectionType) => {
   const sectionsOfType = safeLayout.filter(
     (s) => s.type === sectionType
   );
-  const label =
-    SECTION_TYPE_LABELS[sectionType] || sectionType || 'Sans titre';
+  const label = SECTION_TYPE_LABELS[sectionType] || sectionType || 'Sans titre';
                   const meta = SECTION_META[sectionType as keyof typeof SECTION_META];
 
                   // Get all props keys used by sections of this type

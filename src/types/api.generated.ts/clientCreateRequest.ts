@@ -6,18 +6,18 @@
  */
 
 export interface ClientCreateRequest {
-  type_client?: string;
-  nom?: string | null;
-  prenom?: string | null;
-  telephone?: string | null;
-  email?: string | null;
+  actif?: boolean;
   adresse?: string | null;
-  notes?: string | null;
-  nom_entreprise?: string | null;
-  profession?: string | null;
+  email?: string | null;
   employeur?: string | null;
   naissance_date?: string | null;
   naissance_lieu?: string | null;
   nationalite?: string | null;
-  actif?: boolean;
+  nom?: string | null;
+  nom_entreprise?: string | null;
+  notes?: string | null;
+  prenom?: string | null;
+  profession?: string | null;
+  telephone?: string | null;
+  type_client?: string;
 }

@@ -6,7 +6,7 @@
  */
 
 export interface PartyToEntityMapping {
-  party_id: string;
   entity_id: string;
+  party_id: string;
   party_type: string;
 }

@@ -7,8 +7,8 @@
 import type { ActivityLogResponse } from './activityLogResponse';
 
 export interface TimelineResponse {
-  entity_type: string;
   entity_id: string;
   entity_reference: string;
+  entity_type: string;
   events: ActivityLogResponse[];
 }

@@ -8,6 +8,7 @@
 export type ListTasksApiV1TasksGetParams = {
 search?: string | null;
 statut?: string | null;
+priorite?: string | null;
 employee_id?: string | null;
 /**
  * @minimum 1

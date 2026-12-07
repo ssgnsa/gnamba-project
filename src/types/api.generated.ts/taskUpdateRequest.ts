@@ -6,12 +6,12 @@
  */
 
 export interface TaskUpdateRequest {
-  titre?: string | null;
-  description?: string | null;
-  employee_id?: string | null;
-  project_id?: string | null;
-  statut?: string | null;
-  priorite?: string | null;
   date_debut?: string | null;
   date_echeance?: string | null;
+  description?: string | null;
+  employee_id?: string | null;
+  priorite?: string | null;
+  project_id?: string | null;
+  statut?: string | null;
+  titre?: string | null;
 }

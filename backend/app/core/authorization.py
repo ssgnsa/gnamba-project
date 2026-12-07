@@ -25,6 +25,20 @@ _MODULE_READ_ROLES = frozenset({"admin", "gerant", "gestionnaire", "secretaire"}
 # du ressort du service (check_access). La dérogation admin globale s'applique
 # aussi ici.
 _FONCIER_WRITE_ROLES = frozenset({"admin", "gerant", "gestionnaire", "secretaire"})
+_FONCIER_IMPORT_ROLES = frozenset({"admin", "gerant", "gestionnaire"})
+_FONCIER_PDF_ROLES = frozenset({"admin", "gerant", "gestionnaire"})
+_FONCIER_SYNC_RESOLVE_ROLES = frozenset({"admin", "gerant", "gestionnaire"})
+
+
+def _effective_role(user: dict[str, Any]) -> str | None:
+    """Resolve the same module level the frontend uses for access decisions."""
+    role = user.get("role")
+    if role in {"admin", "gestionnaire"}:
+        return role
+    access_level = user.get("access_level")
+    if access_level in {"admin", "gerant", "gestionnaire", "secretaire"}:
+        return access_level
+    return role
 
 
 def has_permission(
@@ -37,7 +51,7 @@ def has_permission(
     """Return a conservative role/action decision; object scopes stay route-owned."""
     if not user:
         return False
-    role = user.get("role")
+    role = _effective_role(user)
 
     # Admin MFA (step-up) n'est exigé que pour les mutations. Un admin authentifié
     # (AAL1) peut lire même lorsque la MFA est requise mais pas encore vérifiée.
@@ -71,7 +85,20 @@ def has_permission(
             return False
         return role == "gestionnaire" and resource in MANAGER_READ_TABLES
 
-    # Exports require a separate business decision for every role.
+    # Foncier bulk operations have explicit role gates; the route still checks
+    # the user's territorial access to the target village.
+    if module == "foncier" and action == "import":
+        return role in _FONCIER_IMPORT_ROLES
+    if module == "foncier" and action == "export":
+        return role in _MODULE_READ_ROLES
+    if module == "foncier" and action == "pdf.generate":
+        return role in _FONCIER_PDF_ROLES
+    if module == "foncier" and action == "audit.export":
+        return role == "admin"
+    if module == "foncier" and action == "sync.resolve":
+        return role in _FONCIER_SYNC_RESOLVE_ROLES
+
+    # Other exports require a separate business decision for every role.
     if action in _EXPORT_ACTIONS:
         return False
 

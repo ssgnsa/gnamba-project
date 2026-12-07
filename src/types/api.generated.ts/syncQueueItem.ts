@@ -7,11 +7,11 @@
 import type { SyncQueueItemPayload } from './syncQueueItemPayload';
 
 export interface SyncQueueItem {
+  attempts: number;
+  client_updated_at: string;
   id: string;
+  last_error?: string | null;
   op: string;
   payload: SyncQueueItemPayload;
-  client_updated_at: string;
   status: string;
-  attempts: number;
-  last_error?: string | null;
 }

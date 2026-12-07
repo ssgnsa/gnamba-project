@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.2.0
  */
 
-export type AttestationResponseGpsPoints = { [key: string]: unknown } | null;
+export type AttestationResponseGpsPoints = { [key: string]: unknown } | unknown[] | null;

@@ -6,25 +6,25 @@
  */
 
 export interface LeaseContractCreate {
-  property_id: string;
-  locataire_id: string;
-  date_debut: string;
-  date_fin?: string | null;
-  /** @minimum 0 */
-  loyer_mensuel: number;
   charges_mensuelles?: number | null;
-  depot_garantie?: number | null;
-  statut?: string | null;
-  reference?: string | null;
-  notes?: string | null;
   /**
      * @minimum 0
      * @maximum 100
      */
   commission_rate?: number;
+  date_debut: string;
+  date_fin?: string | null;
+  depot_garantie?: number | null;
   /**
      * @minimum 1
      * @maximum 28
      */
   jour_echeance?: number;
+  locataire_entity_id: string;
+  /** @minimum 0 */
+  loyer_mensuel: number;
+  notes?: string | null;
+  property_id: string;
+  reference?: string | null;
+  statut?: string | null;
 }

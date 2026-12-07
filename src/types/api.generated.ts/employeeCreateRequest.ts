@@ -6,15 +6,15 @@
  */
 
 export interface EmployeeCreateRequest {
-  nom: string;
-  prenom: string;
-  poste?: string | null;
-  email?: string | null;
-  department?: string | null;
-  telephone?: string | null;
-  salaire?: number | null;
   date_embauche?: string | null;
-  statut?: string;
+  department?: string | null;
+  email?: string | null;
+  nom: string;
   notes?: string | null;
   photo_url?: string | null;
+  poste?: string | null;
+  prenom: string;
+  salaire?: number | null;
+  statut?: string;
+  telephone?: string | null;
 }

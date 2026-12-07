@@ -6,12 +6,13 @@
  */
 
 export interface PropertyStatsResponse {
-  total_properties: number;
   disponible: number;
-  loue: number;
-  en_vente: number;
-  vendu: number;
   en_travaux: number;
-  total_monthly_rent: number;
+  en_vente: number;
+  loue: number;
+  louee: number;
   occupancy_rate: number;
+  total_monthly_rent: number;
+  total_properties: number;
+  vendu: number;
 }

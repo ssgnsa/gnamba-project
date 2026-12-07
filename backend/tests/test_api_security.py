@@ -64,3 +64,27 @@ def test_central_permission_policy_fails_closed_for_unverified_scopes():
     )
     assert not has_permission(admin, "erp_table", "delete", resource="stats_journalieres")
     assert not has_permission(admin, "erp_table", "export", resource="stats_journalieres")
+
+
+def test_foncier_bulk_and_document_permissions_follow_approved_roles():
+    admin = {"id": "admin", "role": "admin", "mfa_verified": True}
+    manager = {"id": "manager", "role": "gestionnaire"}
+    secretary = {"id": "secretary", "role": "employe", "access_level": "secretaire"}
+    employee = {"id": "employee", "role": "employe"}
+
+    assert has_permission(admin, "foncier", "import")
+    assert has_permission(manager, "foncier", "import")
+    assert not has_permission(secretary, "foncier", "import")
+    assert not has_permission(employee, "foncier", "import")
+
+    assert has_permission(admin, "foncier", "export")
+    assert has_permission(manager, "foncier", "export")
+    assert has_permission(secretary, "foncier", "export")
+    assert not has_permission(employee, "foncier", "export")
+
+    assert has_permission(admin, "foncier", "audit.export")
+    assert not has_permission(manager, "foncier", "audit.export")
+    assert has_permission(manager, "foncier", "pdf.generate")
+    assert not has_permission(secretary, "foncier", "pdf.generate")
+    assert has_permission(manager, "foncier", "sync.resolve")
+    assert not has_permission(secretary, "foncier", "sync.resolve")

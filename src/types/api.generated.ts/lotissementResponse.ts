@@ -6,21 +6,21 @@
  */
 
 export interface LotissementResponse {
+  arrete_date?: string | null;
+  arrete_lotissement?: string | null;
+  code?: string | null;
+  created_at: string;
+  created_by?: string | null;
+  description?: string | null;
+  id: string;
   /**
      * @minLength 2
      * @maxLength 255
      */
   nom: string;
-  code?: string | null;
-  description?: string | null;
-  superficie_totale?: number | null;
   nombre_lots_prevus?: number | null;
-  arrete_lotissement?: string | null;
-  arrete_date?: string | null;
-  id: string;
-  village_id: string;
-  created_at: string;
+  superficie_totale?: number | null;
   updated_at: string;
-  created_by?: string | null;
   updated_by?: string | null;
+  village_id: string;
 }

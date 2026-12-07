@@ -4,7 +4,7 @@
 from datetime import date, datetime
 from typing import Optional, List, Dict, Any, Tuple
 from uuid import UUID, uuid4
-from sqlalchemy import select, func, and_, or_, desc, asc, text, delete, update, cast, String
+from sqlalchemy import select, func, and_, or_, desc, asc, text, bindparam, delete, update, cast, String
 from sqlalchemy.orm import Session, joinedload, defer
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
@@ -118,8 +118,17 @@ class VillageRepository(BaseRepository):
             FoncierVillage.code == code
         ).first()
     
-    def search(self, params: LotSearchParams) -> Tuple[List[FoncierVillage], int]:
+    def search(
+        self,
+        params: LotSearchParams,
+        village_ids: Optional[List[UUID]] = None,
+    ) -> Tuple[List[FoncierVillage], int]:
+        if village_ids is not None and not village_ids:
+            return [], 0
         query = self.db.query(FoncierVillage).filter(FoncierVillage.actif == True)
+
+        if village_ids is not None:
+            query = query.filter(FoncierVillage.id.in_(village_ids))
         
         if params.search:
             search_term = f"%{params.search.lower()}%"
@@ -217,8 +226,12 @@ class VillageRepository(BaseRepository):
             }
         return {"stats": {}}
     
-    def get_all_with_stats(self) -> List[Dict]:
-        result = self.db.execute(text("""
+    def get_all_with_stats(self, village_ids: Optional[List[UUID]] = None) -> List[Dict]:
+        if village_ids is not None and not village_ids:
+            return []
+
+        scope_clause = " AND v.id IN :village_ids" if village_ids is not None else ""
+        query = text(f"""
             WITH lot_stats AS (
                 SELECT v.id AS village_id,
                        COUNT(l.id) AS total_lots,
@@ -234,7 +247,7 @@ class VillageRepository(BaseRepository):
                 LEFT JOIN foncier_lotissements ls ON ls.village_id = v.id
                 LEFT JOIN foncier_ilots i ON i.lotissement_id = ls.id
                 LEFT JOIN foncier_lots l ON l.ilot_id = i.id AND l.deleted_at IS NULL
-                WHERE v.actif = true
+                WHERE v.actif = true{scope_clause}
                 GROUP BY v.id
             ), attestation_stats AS (
                 SELECT v.id AS village_id,
@@ -247,7 +260,7 @@ class VillageRepository(BaseRepository):
                 LEFT JOIN foncier_ilots i ON i.lotissement_id = ls.id
                 LEFT JOIN foncier_lots l ON l.ilot_id = i.id AND l.deleted_at IS NULL
                 LEFT JOIN foncier_attestations a ON a.lot_id = l.id AND a.deleted_at IS NULL
-                WHERE v.actif = true
+                WHERE v.actif = true{scope_clause}
                 GROUP BY v.id
             )
             SELECT v.id, v.nom, v.code, v.region, v.departement, v.commune,
@@ -260,8 +273,14 @@ class VillageRepository(BaseRepository):
             FROM foncier_villages v
             LEFT JOIN lot_stats ls ON ls.village_id = v.id
             LEFT JOIN attestation_stats ats ON ats.village_id = v.id
+            WHERE v.actif = true{scope_clause}
             ORDER BY v.nom
-        """)).fetchall()
+        """)
+        if village_ids is not None:
+            query = query.bindparams(bindparam("village_ids", expanding=True))
+            result = self.db.execute(query, {"village_ids": village_ids}).fetchall()
+        else:
+            result = self.db.execute(query).fetchall()
         
         villages = []
         for row in result:
@@ -296,6 +315,14 @@ class VillageRepository(BaseRepository):
                 },
             })
         return villages
+
+    def get_active_villages(self, village_ids: Optional[List[UUID]] = None) -> List[FoncierVillage]:
+        if village_ids is not None and not village_ids:
+            return []
+        query = self.db.query(FoncierVillage).filter(FoncierVillage.actif == True)
+        if village_ids is not None:
+            query = query.filter(FoncierVillage.id.in_(village_ids))
+        return query.order_by(FoncierVillage.nom).all()
 
 
 # ============================================

@@ -6,17 +6,17 @@
  */
 
 export interface IlotResponse {
+  created_at: string;
+  created_by?: string | null;
+  description?: string | null;
+  id: string;
+  lotissement_id: string;
   /**
      * @minLength 1
      * @maxLength 50
      */
   numero: string;
-  description?: string | null;
   superficie_totale?: number | null;
-  id: string;
-  lotissement_id: string;
-  created_at: string;
   updated_at: string;
-  created_by?: string | null;
   updated_by?: string | null;
 }

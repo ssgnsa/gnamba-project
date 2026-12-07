@@ -11,6 +11,6 @@ export interface AttestationValidateRequest {
      * @maxLength 255
      */
   chef_nom: string;
-  signature_media_id?: string | null;
   empreinte_media_id?: string | null;
+  signature_media_id?: string | null;
 }

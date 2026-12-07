@@ -6,56 +6,65 @@
  */
 import type {
   AttestationCreate,
+  AttestationDeliverRequest,
+  AttestationPrintRequest,
   AttestationResponse,
+  AttestationRevokeRequest,
   AttestationScanRequest,
+  AttestationSignRequest,
   AttestationSubmitRequest,
   AttestationUpdate,
   AttestationValidateRequest,
   AttestationVerificationResponse,
   AuthMeResponse,
   AuthTokenResponse,
+  BodyCreateDirectoryApiV1DocumentsMkdirPost,
   BodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost,
+  BodyRenameDocumentApiV1DocumentsRenamePut,
   BodyReplaceMediaApiV1MediaMediaIdReplacePost,
+  BodyUploadDocumentApiV1DocumentsUploadPost,
   BodyUploadMediaApiV1MediaPost,
   BulkCreateEntitiesApiV1EntitiesBulkPost201,
   CampaignCreateRequest,
   CampaignUpdateRequest,
   CaptureLeadApiV1LeadsCapturePost200,
+  ChangePasswordApiV1AuthChangePasswordPost200,
+  ChangePasswordRequest,
   CheckDuplicateApiV1EntitiesCheckDuplicateGet200,
   CheckDuplicateApiV1EntitiesCheckDuplicateGetParams,
   CheckLotExistsApiV1FoncierLotsExistsGetParams,
-  ClearTokenApiV1AuthClearTokenPost200,
   ClientCreateRequest,
   ClientResponse,
   ClientUpdateRequest,
   ConflictResolutionRequest,
   CreateCampaignApiV1LeadsCampaignsPost201,
+  CreatePublicLeadCaptureApiV1SiteLeadCapturePost200,
   CreateRowApiV1TablesTablePost200,
   CreateUserRequest,
+  CreateVitrineLotInquiryApiV1SiteVitrineLotInquiriesPost201,
   DeleteCampaignApiV1LeadsCampaignsCampaignIdDelete200,
   DeleteClientApiV1ClientsClientIdDelete200,
-  DeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDelete200,
-  DeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDeleteParams,
+  DeleteContractApiV1ImmobilierContractsContractIdDelete200,
   DeleteEmployeeApiV1EmployeesEmployeeIdDelete200,
   DeleteEntityApiV1EntitiesEntityIdDelete200,
   DeleteEntityApiV1EntitiesEntityIdDeleteParams,
   DeleteFinanceEntryApiV1FinanceFinanceIdDelete200,
-  DeleteImmobilierApiV1ImmobilierApiV1ImmobilierItemIdDelete200,
   DeleteLeadApiV1LeadsLeadIdDelete200,
   DeleteMediaUsageApiV1MediaUsageUsageIdDelete200,
-  DeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDelete200,
-  DeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDeleteParams,
+  DeletePaymentApiV1ImmobilierPaymentsPaymentIdDelete200,
   DeleteProductApiV1ProductsProductIdDelete200,
   DeleteProjectApiV1ProjectsProjectIdDelete200,
-  DeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDelete200,
-  DeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDeleteParams,
+  DeletePropertyApiV1ImmobilierPropertiesPropertyIdDelete200,
   DeleteRealisationApiV1SiteRealisationsItemIdDelete200,
   DeleteRowApiV1TablesTableRowIdDelete200,
+  DeleteSiteContentApiV1SiteContentContentIdDelete200,
   DeleteSupplierApiV1SuppliersSupplierIdDelete200,
   DeleteTaskApiV1TasksTaskIdDelete200,
   DeleteTenantApiV1TenantsTenantIdDelete200,
   DeleteUserApiV1UsersUserIdDelete200,
+  DeleteUserApiV1UsersUserIdDeleteParams,
   DeleteVitrineLotApiV1SiteVitrineLotsItemIdDelete200,
+  DisableMfaApiV1AuthMfaDisablePost200,
   DuplicateCheckParams,
   EmployeeCreateRequest,
   EmployeeResponse,
@@ -70,29 +79,29 @@ import type {
   FinanceCreateRequest,
   FinanceResponse,
   FinanceUpdateRequest,
+  ForgotPasswordApiV1AuthPasswordForgotPost202,
+  GenerateContractPaymentsApiV1ImmobilierContractsContractIdGeneratePaymentsPost200,
   GetAssemblyApiV1FoncierAssemblyGetParams,
   GetCampaignApiV1LeadsCampaignsCampaignIdGet200,
   GetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet200,
-  GetContractApiV1ImmobilierApiV1ImmobilierContractsContractIdGetParams,
+  GetContractApiV1ImmobilierContractsContractIdGetParams,
   GetDashboardStatsApiV1FoncierDashboardStatsGetParams,
   GetEntityTypeStatsApiV1EntitiesTypesStatsGet200,
   GetLogsApiV1DashboardLogsGetParams,
-  GetPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdGetParams,
-  GetPaymentsStatsApiV1ImmobilierApiV1ImmobilierPaymentsStatsGetParams,
-  GetPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdGetParams,
+  GetPaymentApiV1ImmobilierPaymentsPaymentIdGetParams,
+  GetPaymentsStatsApiV1ImmobilierPaymentsStatsGetParams,
+  GetPropertyApiV1ImmobilierPropertiesPropertyIdGetParams,
   GetSettingsForFrontendApiV1SettingsFrontendGet200,
   GetSettingsWhitelistApiV1SettingsWhitelistGet200,
   GrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostParams,
-  HealthCheckApiV1ImmobilierApiV1ImmobilierContractsHealthGet200,
-  HealthCheckApiV1ImmobilierApiV1ImmobilierPaymentsHealthGet200,
-  HealthCheckApiV1ImmobilierApiV1ImmobilierPropertiesHealthGet200,
+  HealthCheckApiV1ImmobilierContractsHealthGet200,
+  HealthCheckApiV1ImmobilierPaymentsHealthGet200,
+  HealthCheckApiV1ImmobilierPropertiesHealthGet200,
   HealthHealthGet200,
   HealthV1ApiV1HealthGet200,
   IlotCreate,
   IlotResponse,
   IlotUpdate,
-  ImmobilierCreateRequest,
-  ImmobilierResponse,
   LeadCaptureRequest,
   LeadCreateRequest,
   LeadResponse,
@@ -106,7 +115,9 @@ import type {
   ListCampaignsApiV1LeadsCampaignsGet200,
   ListCampaignsApiV1LeadsCampaignsGetParams,
   ListClientsApiV1ClientsGetParams,
-  ListContractsApiV1ImmobilierApiV1ImmobilierContractsGetParams,
+  ListContractsApiV1ImmobilierContractsGetParams,
+  ListDocumentsApiV1DocumentsGet200Item,
+  ListDocumentsApiV1DocumentsGetParams,
   ListEntitiesApiV1EntitiesGetParams,
   ListFinanceEntriesApiV1FinanceGetParams,
   ListLeadsApiV1LeadsGetParams,
@@ -115,12 +126,15 @@ import type {
   ListMediaApiV1MediaGetParams,
   ListMediaAuditLogsApiV1MediaAuditGetParams,
   ListMediaUsageApiV1MediaUsageGetParams,
-  ListPaymentsApiV1ImmobilierApiV1ImmobilierPaymentsGetParams,
+  ListPaymentsApiV1ImmobilierPaymentsGetParams,
+  ListPropertiesApiV1ImmobilierPropertiesGetParams,
   ListRowsApiV1TablesTableGet200Item,
+  ListRowsApiV1TablesTableGetParams,
   ListSettingsAuditApiV1SettingsAuditGetParams,
   ListTasksApiV1TasksGetParams,
   ListTenantsApiV1TenantsGetParams,
   ListVillagesApiV1FoncierVillagesGetParams,
+  LoginApiV1AuthLoginPost200,
   LoginRequest,
   LogoutApiV1AuthLogoutPost200,
   LotArchiveRequest,
@@ -130,29 +144,47 @@ import type {
   LotissementCreate,
   LotissementResponse,
   LotissementUpdate,
+  MediaAuditLogCreateRequest,
+  MediaAuditLogResponse,
   MediaDeleteResponse,
   MediaPurgeResponse,
   MediaResponse,
   MediaUsageCreateRequest,
   MediaUsageResponse,
+  MfaConfirmRequest,
+  MfaDisableRequest,
+  MfaSetupResponse,
+  MfaVerifyRequest,
   PageLayoutRow,
+  PaginatedAttestationResponse,
   PaginatedEntityResponse,
   PaginatedLeaseContractResponse,
+  PaginatedPropertyResponse,
   PaginatedRentPaymentResponse,
   PaginatedResponse,
   PartyToEntityMapping,
-  PersistTokenApiV1AuthPersistTokenPost200,
-  PersistTokenRequest,
+  PasswordForgotRequest,
+  PasswordResetRequest,
+  PatchSiteContentApiV1SiteContentContentIdPatch200,
   PreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost200,
   ProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPost200,
   ProductCreateRequest,
   ProductResponse,
   ProjectCreateRequest,
   ProjectResponse,
+  PropertyCreate,
+  PropertyLocalityVerification,
   PropertyResponse,
   PropertyStatsResponse,
+  PropertyTransition,
   PropertyUpdate,
-  RefreshTokenRequest,
+  PublicLeadCapture,
+  PublicLotInquiry,
+  PublicPropertyRow,
+  PublishMessageApiV1MessagesDirectionMessageIdPublishPatch200,
+  PublishRequest,
+  PublishResult,
+  ReadinessReadyGet200,
   RefreshTokenResponse,
   RentPaymentCreate,
   RentPaymentResponse,
@@ -160,9 +192,7 @@ import type {
   RentPaymentUpdate,
   ResetPasswordAliasApiV1AuthResetPasswordPost200,
   ResetPasswordApiV1AuthPasswordResetPost200,
-  ResetPasswordRequest,
   ResolveEntityApiV1EntitiesResolveEntityIdGetParams,
-  RevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostParams,
   SearchAttestationsApiV1FoncierAttestationsGetParams,
   SearchAuditApiV1FoncierAuditGetParams,
   SearchClientsSuggestApiV1ClientsSearchSuggestGetParams,
@@ -172,14 +202,15 @@ import type {
   SearchLotsApiV1FoncierLotsGetParams,
   SearchSuppliersSuggestApiV1SuppliersSearchSuggestGetParams,
   SearchTenantsSuggestApiV1TenantsSearchSuggestGetParams,
+  SendWhatsappApiV1NotificationsWhatsappSendPost200,
   SettingKeyRequest,
   SettingsAuditResponse,
   SettingsBulkRequest,
   SettingsOperationResponse,
   SettingsResponse,
-  SignAttestationApiV1FoncierAttestationsAttestationIdSignPostBody,
   SiteContentRow,
   SiteRealisationRow,
+  StepUpRequest,
   SupplierCreateRequest,
   SupplierResponse,
   SyncQueueItem,
@@ -191,9 +222,9 @@ import type {
   TenantResponse,
   TenantUpdateRequest,
   TimelineResponse,
+  TurnstileVerifyRequest,
   UpdateCampaignApiV1LeadsCampaignsCampaignIdPatch200,
   UpdateEmployeeApiV1EmployeesEmployeeIdPatchBody,
-  UpdateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatchBody,
   UpdateMediaApiV1MediaMediaIdPatchBody,
   UpdateProductApiV1ProductsProductIdPatchBody,
   UpdateProjectApiV1ProjectsProjectIdPatchBody,
@@ -204,210 +235,18 @@ import type {
   UserResponse,
   VerifyAttestationApiAttestationsVerifyGet200,
   VerifyAttestationApiAttestationsVerifyGetParams,
+  VerifyMfaApiV1AuthMfaVerifyPost200,
+  VerifyTurnstileApiV1AuthVerifyTurnstilePost200,
   VersionInfoApiV1VersionGet200,
   VillageCreate,
   VillageResponse,
   VillageUpdate,
   VillageWithStats,
-  VitrineLotRow
+  VitrineLotRow,
+  WhatsAppPayload
 } from '../../types';
 
-export const getListSettingsApiV1SettingsGetUrl = () => {
-
-
-
-
-  return `/api/v1/settings`
-}
-
-/**
- * Liste tous les paramètres d'application
- * @summary List Settings
- */
-export const listSettingsApiV1SettingsGet = async ( options?: RequestInit): Promise<SettingsResponse[]> => {
-
-  const res = await fetch(getListSettingsApiV1SettingsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SettingsResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpsertSettingsApiV1SettingsPostUrl = () => {
-
-
-
-
-  return `/api/v1/settings`
-}
-
-/**
- * Crée ou met à jour des paramètres.
- * Supporte deux formats:
- * - Bulk: { "items": [{ "key": "...", "value": "..." }, ...] }
- * - Single: { "key": "...", "value": "..." }
- * @summary Upsert Settings
- */
-export const upsertSettingsApiV1SettingsPost = async (settingsBulkRequestSettingKeyRequest: SettingsBulkRequest | SettingKeyRequest, options?: RequestInit): Promise<SettingsOperationResponse> => {
-
-  const res = await fetch(getUpsertSettingsApiV1SettingsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(settingsBulkRequestSettingKeyRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SettingsOperationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListPublicSettingsApiV1SettingsPublicGetUrl = () => {
-
-
-
-
-  return `/api/v1/settings/public`
-}
-
-/**
- * Liste uniquement les paramètres publics (is_public=true)
- * @summary List Public Settings
- */
-export const listPublicSettingsApiV1SettingsPublicGet = async ( options?: RequestInit): Promise<SettingsResponse[]> => {
-
-  const res = await fetch(getListPublicSettingsApiV1SettingsPublicGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SettingsResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListSettingsByCategoryApiV1SettingsCategoryCategoryGetUrl = (category: string,) => {
-
-
-
-
-  return `/api/v1/settings/category/${category}`
-}
-
-/**
- * Liste les paramètres par catégorie
- * @summary List Settings By Category
- */
-export const listSettingsByCategoryApiV1SettingsCategoryCategoryGet = async (category: string, options?: RequestInit): Promise<SettingsResponse[]> => {
-
-  const res = await fetch(getListSettingsByCategoryApiV1SettingsCategoryCategoryGetUrl(category),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SettingsResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetSettingsForFrontendApiV1SettingsFrontendGetUrl = () => {
-
-
-
-
-  return `/api/v1/settings/frontend`
-}
-
-/**
- * Retourne les paramètres dans le format attendu par le frontend (BrandSettings)
- * @summary Get Settings For Frontend
- */
-export const getSettingsForFrontendApiV1SettingsFrontendGet = async ( options?: RequestInit): Promise<GetSettingsForFrontendApiV1SettingsFrontendGet200> => {
-
-  const res = await fetch(getGetSettingsForFrontendApiV1SettingsFrontendGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: GetSettingsForFrontendApiV1SettingsFrontendGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetSettingsWhitelistApiV1SettingsWhitelistGetUrl = () => {
-
-
-
-
-  return `/api/v1/settings/whitelist`
-}
-
-/**
- * Retourne la whitelist des clés autorisées avec leur configuration
- * @summary Get Settings Whitelist
- */
-export const getSettingsWhitelistApiV1SettingsWhitelistGet = async ( options?: RequestInit): Promise<GetSettingsWhitelistApiV1SettingsWhitelistGet200> => {
-
-  const res = await fetch(getGetSettingsWhitelistApiV1SettingsWhitelistGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: GetSettingsWhitelistApiV1SettingsWhitelistGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListSettingsAuditApiV1SettingsAuditGetUrl = (params?: ListSettingsAuditApiV1SettingsAuditGetParams,) => {
+export const getVerifyAttestationApiAttestationsVerifyGetUrl = (params?: VerifyAttestationApiAttestationsVerifyGetParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -419,16 +258,15 @@ export const getListSettingsAuditApiV1SettingsAuditGetUrl = (params?: ListSettin
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/settings/audit?${stringifiedParams}` : `/api/v1/settings/audit`
+  return stringifiedParams.length > 0 ? `/api/attestations/verify?${stringifiedParams}` : `/api/attestations/verify`
 }
 
 /**
- * Récupère l'historique d'audit des paramètres
- * @summary List Settings Audit
+ * @summary Verify Attestation
  */
-export const listSettingsAuditApiV1SettingsAuditGet = async (params?: ListSettingsAuditApiV1SettingsAuditGetParams, options?: RequestInit): Promise<SettingsAuditResponse[]> => {
+export const verifyAttestationApiAttestationsVerifyGet = async (params?: VerifyAttestationApiAttestationsVerifyGetParams, options?: RequestInit): Promise<VerifyAttestationApiAttestationsVerifyGet200> => {
 
-  const res = await fetch(getListSettingsAuditApiV1SettingsAuditGetUrl(params),
+  const res = await fetch(getVerifyAttestationApiAttestationsVerifyGetUrl(params),
   {
     ...options,
     method: 'GET'
@@ -440,27 +278,119 @@ export const listSettingsAuditApiV1SettingsAuditGet = async (params?: ListSettin
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: SettingsAuditResponse[] = body ? JSON.parse(body) : {}
+  const data: VerifyAttestationApiAttestationsVerifyGet200 = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getGetSettingApiV1SettingsKeyGetUrl = (key: string,) => {
+export const getChangePasswordApiV1AuthChangePasswordPostUrl = () => {
 
 
 
 
-  return `/api/v1/settings/${key}`
+  return `/api/v1/auth/change-password`
 }
 
 /**
- * Récupère un paramètre par sa clé
- * @summary Get Setting
+ * @summary Change Password
  */
-export const getSettingApiV1SettingsKeyGet = async (key: string, options?: RequestInit): Promise<SettingsResponse> => {
+export const changePasswordApiV1AuthChangePasswordPost = async (changePasswordRequest: ChangePasswordRequest, options?: RequestInit): Promise<ChangePasswordApiV1AuthChangePasswordPost200> => {
 
-  const res = await fetch(getGetSettingApiV1SettingsKeyGetUrl(key),
+  const res = await fetch(getChangePasswordApiV1AuthChangePasswordPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(changePasswordRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ChangePasswordApiV1AuthChangePasswordPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getLoginApiV1AuthLoginPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/login`
+}
+
+/**
+ * @summary Login
+ */
+export const loginApiV1AuthLoginPost = async (loginRequest: LoginRequest, options?: RequestInit): Promise<LoginApiV1AuthLoginPost200> => {
+
+  const res = await fetch(getLoginApiV1AuthLoginPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(loginRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LoginApiV1AuthLoginPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getLogoutApiV1AuthLogoutPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/logout`
+}
+
+/**
+ * @summary Logout
+ */
+export const logoutApiV1AuthLogoutPost = async ( options?: RequestInit): Promise<LogoutApiV1AuthLogoutPost200> => {
+
+  const res = await fetch(getLogoutApiV1AuthLogoutPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LogoutApiV1AuthLogoutPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getMeApiV1AuthMeGetUrl = () => {
+
+
+
+
+  return `/api/v1/auth/me`
+}
+
+/**
+ * @summary Me
+ */
+export const meApiV1AuthMeGet = async ( options?: RequestInit): Promise<AuthMeResponse> => {
+
+  const res = await fetch(getMeApiV1AuthMeGetUrl(),
   {
     ...options,
     method: 'GET'
@@ -472,27 +402,456 @@ export const getSettingApiV1SettingsKeyGet = async (key: string, options?: Reque
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: SettingsResponse = body ? JSON.parse(body) : {}
+  const data: AuthMeResponse = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getDeleteSettingApiV1SettingsKeyDeleteUrl = (key: string,) => {
+export const getDisableMfaApiV1AuthMfaDisablePostUrl = () => {
 
 
 
 
-  return `/api/v1/settings/${key}`
+  return `/api/v1/auth/mfa/disable`
 }
 
 /**
- * Supprime un paramètre
- * @summary Delete Setting
+ * @summary Disable Mfa
  */
-export const deleteSettingApiV1SettingsKeyDelete = async (key: string, options?: RequestInit): Promise<SettingsOperationResponse> => {
+export const disableMfaApiV1AuthMfaDisablePost = async (mfaDisableRequest: MfaDisableRequest, options?: RequestInit): Promise<DisableMfaApiV1AuthMfaDisablePost200> => {
 
-  const res = await fetch(getDeleteSettingApiV1SettingsKeyDeleteUrl(key),
+  const res = await fetch(getDisableMfaApiV1AuthMfaDisablePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mfaDisableRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DisableMfaApiV1AuthMfaDisablePost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSetupMfaApiV1AuthMfaSetupPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/mfa/setup`
+}
+
+/**
+ * @summary Setup Mfa
+ */
+export const setupMfaApiV1AuthMfaSetupPost = async ( options?: RequestInit): Promise<MfaSetupResponse> => {
+
+  const res = await fetch(getSetupMfaApiV1AuthMfaSetupPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MfaSetupResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getConfirmMfaApiV1AuthMfaSetupConfirmPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/mfa/setup/confirm`
+}
+
+/**
+ * @summary Confirm Mfa
+ */
+export const confirmMfaApiV1AuthMfaSetupConfirmPost = async (mfaConfirmRequest: MfaConfirmRequest, options?: RequestInit): Promise<AuthTokenResponse> => {
+
+  const res = await fetch(getConfirmMfaApiV1AuthMfaSetupConfirmPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mfaConfirmRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AuthTokenResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getVerifyMfaApiV1AuthMfaVerifyPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/mfa/verify`
+}
+
+/**
+ * @summary Verify Mfa
+ */
+export const verifyMfaApiV1AuthMfaVerifyPost = async (mfaVerifyRequest: MfaVerifyRequest, options?: RequestInit): Promise<VerifyMfaApiV1AuthMfaVerifyPost200> => {
+
+  const res = await fetch(getVerifyMfaApiV1AuthMfaVerifyPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mfaVerifyRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VerifyMfaApiV1AuthMfaVerifyPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getForgotPasswordApiV1AuthPasswordForgotPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/password/forgot`
+}
+
+/**
+ * @summary Forgot Password
+ */
+export const forgotPasswordApiV1AuthPasswordForgotPost = async (passwordForgotRequest: PasswordForgotRequest, options?: RequestInit): Promise<ForgotPasswordApiV1AuthPasswordForgotPost202> => {
+
+  const res = await fetch(getForgotPasswordApiV1AuthPasswordForgotPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(passwordForgotRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ForgotPasswordApiV1AuthPasswordForgotPost202 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getResetPasswordApiV1AuthPasswordResetPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/password/reset`
+}
+
+/**
+ * @summary Reset Password
+ */
+export const resetPasswordApiV1AuthPasswordResetPost = async (passwordResetRequest: PasswordResetRequest, options?: RequestInit): Promise<ResetPasswordApiV1AuthPasswordResetPost200> => {
+
+  const res = await fetch(getResetPasswordApiV1AuthPasswordResetPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(passwordResetRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ResetPasswordApiV1AuthPasswordResetPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRefreshApiV1AuthRefreshPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/refresh`
+}
+
+/**
+ * @summary Refresh
+ */
+export const refreshApiV1AuthRefreshPost = async ( options?: RequestInit): Promise<RefreshTokenResponse> => {
+
+  const res = await fetch(getRefreshApiV1AuthRefreshPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RefreshTokenResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getResetPasswordAliasApiV1AuthResetPasswordPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/reset-password`
+}
+
+/**
+ * @summary Reset Password Alias
+ */
+export const resetPasswordAliasApiV1AuthResetPasswordPost = async (passwordResetRequest: PasswordResetRequest, options?: RequestInit): Promise<ResetPasswordAliasApiV1AuthResetPasswordPost200> => {
+
+  const res = await fetch(getResetPasswordAliasApiV1AuthResetPasswordPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(passwordResetRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ResetPasswordAliasApiV1AuthResetPasswordPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getStepUpApiV1AuthStepUpPostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/step-up`
+}
+
+/**
+ * Réauthentification step-up : vérifie le mot de passe et émet un token
+ * marqué step_up=True, autorisant les opérations sensibles (ex: settings).
+ * @summary Step Up
+ */
+export const stepUpApiV1AuthStepUpPost = async (stepUpRequest: StepUpRequest, options?: RequestInit): Promise<AuthTokenResponse> => {
+
+  const res = await fetch(getStepUpApiV1AuthStepUpPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(stepUpRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AuthTokenResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getVerifyTurnstileApiV1AuthVerifyTurnstilePostUrl = () => {
+
+
+
+
+  return `/api/v1/auth/verify-turnstile`
+}
+
+/**
+ * Vérifie un jeton Turnstile auprès de Cloudflare.
+ *
+ * Retourne toujours HTTP 200 avec un corps ``{"success": true/false}`` pour
+ * ne pas distinguer « jeton invalide » de « service indisponible » côté
+ * client. En cas d'erreur de configuration (clé secrète absente) ou
+ * d'indisponibilité du service Cloudflare, la requête échoue fermée
+ * (fail-secure) : le front doit bloquer la connexion.
+ * @summary Verify Turnstile
+ */
+export const verifyTurnstileApiV1AuthVerifyTurnstilePost = async (turnstileVerifyRequest: TurnstileVerifyRequest, options?: RequestInit): Promise<VerifyTurnstileApiV1AuthVerifyTurnstilePost200> => {
+
+  const res = await fetch(getVerifyTurnstileApiV1AuthVerifyTurnstilePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(turnstileVerifyRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VerifyTurnstileApiV1AuthVerifyTurnstilePost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListClientsApiV1ClientsGetUrl = (params?: ListClientsApiV1ClientsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/clients?${stringifiedParams}` : `/api/v1/clients`
+}
+
+/**
+ * Liste les clients (entités de type client)
+ * @summary List Clients
+ */
+export const listClientsApiV1ClientsGet = async (params?: ListClientsApiV1ClientsGetParams, options?: RequestInit): Promise<ClientResponse[]> => {
+
+  const res = await fetch(getListClientsApiV1ClientsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ClientResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateClientApiV1ClientsPostUrl = () => {
+
+
+
+
+  return `/api/v1/clients`
+}
+
+/**
+ * Crée un nouveau client (entité de type client)
+ * @summary Create Client
+ */
+export const createClientApiV1ClientsPost = async (clientCreateRequest: ClientCreateRequest, options?: RequestInit): Promise<ClientResponse> => {
+
+  const res = await fetch(getCreateClientApiV1ClientsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(clientCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ClientResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchClientsSuggestApiV1ClientsSearchSuggestGetUrl = (params: SearchClientsSuggestApiV1ClientsSearchSuggestGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/clients/search/suggest?${stringifiedParams}` : `/api/v1/clients/search/suggest`
+}
+
+/**
+ * Recherche suggérée pour autocomplétion clients
+ * @summary Search Clients Suggest
+ */
+export const searchClientsSuggestApiV1ClientsSearchSuggestGet = async (params: SearchClientsSuggestApiV1ClientsSearchSuggestGetParams, options?: RequestInit): Promise<ClientResponse[]> => {
+
+  const res = await fetch(getSearchClientsSuggestApiV1ClientsSearchSuggestGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ClientResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteClientApiV1ClientsClientIdDeleteUrl = (clientId: string,) => {
+
+
+
+
+  return `/api/v1/clients/${clientId}`
+}
+
+/**
+ * Supprime (soft delete = inactive) un client
+ * @summary Delete Client
+ */
+export const deleteClientApiV1ClientsClientIdDelete = async (clientId: string, options?: RequestInit): Promise<DeleteClientApiV1ClientsClientIdDelete200> => {
+
+  const res = await fetch(getDeleteClientApiV1ClientsClientIdDeleteUrl(clientId),
   {
     ...options,
     method: 'DELETE'
@@ -504,26 +863,27 @@ export const deleteSettingApiV1SettingsKeyDelete = async (key: string, options?:
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: SettingsOperationResponse = body ? JSON.parse(body) : {}
+  const data: DeleteClientApiV1ClientsClientIdDelete200 = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getListSiteContentApiV1SiteContentGetUrl = () => {
+export const getGetClientApiV1ClientsClientIdGetUrl = (clientId: string,) => {
 
 
 
 
-  return `/api/v1/site-content`
+  return `/api/v1/clients/${clientId}`
 }
 
 /**
- * @summary List Site Content
+ * Récupère un client par ID
+ * @summary Get Client
  */
-export const listSiteContentApiV1SiteContentGet = async ( options?: RequestInit): Promise<SiteContentRow[]> => {
+export const getClientApiV1ClientsClientIdGet = async (clientId: string, options?: RequestInit): Promise<ClientResponse> => {
 
-  const res = await fetch(getListSiteContentApiV1SiteContentGetUrl(),
+  const res = await fetch(getGetClientApiV1ClientsClientIdGetUrl(clientId),
   {
     ...options,
     method: 'GET'
@@ -535,57 +895,507 @@ export const listSiteContentApiV1SiteContentGet = async ( options?: RequestInit)
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: SiteContentRow[] = body ? JSON.parse(body) : {}
+  const data: ClientResponse = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getUpsertSiteContentApiV1SiteContentPostUrl = () => {
+export const getUpdateClientApiV1ClientsClientIdPatchUrl = (clientId: string,) => {
 
 
 
 
-  return `/api/v1/site-content`
+  return `/api/v1/clients/${clientId}`
 }
 
 /**
- * @summary Upsert Site Content
+ * Met à jour un client
+ * @summary Update Client
  */
-export const upsertSiteContentApiV1SiteContentPost = async (siteContentRow: SiteContentRow, options?: RequestInit): Promise<UpsertSiteContentApiV1SiteContentPost200> => {
+export const updateClientApiV1ClientsClientIdPatch = async (clientId: string,
+    clientUpdateRequest: ClientUpdateRequest, options?: RequestInit): Promise<ClientResponse> => {
 
-  const res = await fetch(getUpsertSiteContentApiV1SiteContentPostUrl(),
+  const res = await fetch(getUpdateClientApiV1ClientsClientIdPatchUrl(clientId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(clientUpdateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ClientResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getActivateClientApiV1ClientsClientIdActivatePostUrl = (clientId: string,) => {
+
+
+
+
+  return `/api/v1/clients/${clientId}/activate`
+}
+
+/**
+ * Réactive un client
+ * @summary Activate Client
+ */
+export const activateClientApiV1ClientsClientIdActivatePost = async (clientId: string, options?: RequestInit): Promise<ClientResponse> => {
+
+  const res = await fetch(getActivateClientApiV1ClientsClientIdActivatePostUrl(clientId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ClientResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetDashboardApiV1DashboardGetUrl = () => {
+
+
+
+
+  return `/api/v1/dashboard`
+}
+
+/**
+ * Get dashboard statistics (alias for /stats)
+ * @summary Get Dashboard
+ */
+export const getDashboardApiV1DashboardGet = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetDashboardApiV1DashboardGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetLogsApiV1DashboardLogsGetUrl = (params?: GetLogsApiV1DashboardLogsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/dashboard/logs?${stringifiedParams}` : `/api/v1/dashboard/logs`
+}
+
+/**
+ * Get application logs (last N lines)
+ * @summary Get Logs
+ */
+export const getLogsApiV1DashboardLogsGet = async (params?: GetLogsApiV1DashboardLogsGetParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetLogsApiV1DashboardLogsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetReportApiV1DashboardReportGetUrl = () => {
+
+
+
+
+  return `/api/v1/dashboard/report`
+}
+
+/**
+ * Data export remains prohibited until a separate business decision is signed.
+ * @summary Get Report
+ */
+export const getReportApiV1DashboardReportGet = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetReportApiV1DashboardReportGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetDashboardStatsApiV1DashboardStatsGetUrl = () => {
+
+
+
+
+  return `/api/v1/dashboard/stats`
+}
+
+/**
+ * Get dashboard statistics
+ * @summary Get Dashboard Stats
+ */
+export const getDashboardStatsApiV1DashboardStatsGet = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetDashboardStatsApiV1DashboardStatsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListDocumentsApiV1DocumentsGetUrl = (params?: ListDocumentsApiV1DocumentsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/documents?${stringifiedParams}` : `/api/v1/documents`
+}
+
+/**
+ * Liste les fichiers d'un répertoire via FileBrowser (protégé par EGS).
+ * @summary List Documents
+ */
+export const listDocumentsApiV1DocumentsGet = async (params?: ListDocumentsApiV1DocumentsGetParams, options?: RequestInit): Promise<ListDocumentsApiV1DocumentsGet200Item[]> => {
+
+  const res = await fetch(getListDocumentsApiV1DocumentsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ListDocumentsApiV1DocumentsGet200Item[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDownloadDocumentApiV1DocumentsDownloadPathGetUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/documents/download/${path}`
+}
+
+/**
+ * Télécharge un fichier via FileBrowser (protégé par EGS).
+ * @summary Download Document
+ */
+export const downloadDocumentApiV1DocumentsDownloadPathGet = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getDownloadDocumentApiV1DocumentsDownloadPathGetUrl(path),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateDirectoryApiV1DocumentsMkdirPostUrl = () => {
+
+
+
+
+  return `/api/v1/documents/mkdir`
+}
+
+/**
+ * Crée un répertoire via FileBrowser (protégé par EGS).
+ * @summary Create Directory
+ */
+export const createDirectoryApiV1DocumentsMkdirPost = async (bodyCreateDirectoryApiV1DocumentsMkdirPost: BodyCreateDirectoryApiV1DocumentsMkdirPost, options?: RequestInit): Promise<unknown> => {
+    const formUrlEncoded = new URLSearchParams();
+formUrlEncoded.append(`path`, bodyCreateDirectoryApiV1DocumentsMkdirPost.path);
+
+  const res = await fetch(getCreateDirectoryApiV1DocumentsMkdirPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...options?.headers },
+    body: formUrlEncoded
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRenameDocumentApiV1DocumentsRenamePutUrl = () => {
+
+
+
+
+  return `/api/v1/documents/rename`
+}
+
+/**
+ * Renomme un fichier/répertoire via FileBrowser (protégé par EGS).
+ * @summary Rename Document
+ */
+export const renameDocumentApiV1DocumentsRenamePut = async (bodyRenameDocumentApiV1DocumentsRenamePut: BodyRenameDocumentApiV1DocumentsRenamePut, options?: RequestInit): Promise<unknown> => {
+    const formUrlEncoded = new URLSearchParams();
+formUrlEncoded.append(`new_path`, bodyRenameDocumentApiV1DocumentsRenamePut.new_path);
+formUrlEncoded.append(`old_path`, bodyRenameDocumentApiV1DocumentsRenamePut.old_path);
+
+  const res = await fetch(getRenameDocumentApiV1DocumentsRenamePutUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...options?.headers },
+    body: formUrlEncoded
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUploadDocumentApiV1DocumentsUploadPostUrl = () => {
+
+
+
+
+  return `/api/v1/documents/upload`
+}
+
+/**
+ * Upload un fichier via FileBrowser (protégé par EGS).
+ * @summary Upload Document
+ */
+export const uploadDocumentApiV1DocumentsUploadPost = async (bodyUploadDocumentApiV1DocumentsUploadPost: BodyUploadDocumentApiV1DocumentsUploadPost, options?: RequestInit): Promise<unknown> => {
+    const formData = new FormData();
+formData.append(`file`, bodyUploadDocumentApiV1DocumentsUploadPost.file);
+if(bodyUploadDocumentApiV1DocumentsUploadPost.path !== undefined) {
+ formData.append(`path`, bodyUploadDocumentApiV1DocumentsUploadPost.path);
+ }
+
+  const res = await fetch(getUploadDocumentApiV1DocumentsUploadPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteDocumentApiV1DocumentsPathDeleteUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/documents/${path}`
+}
+
+/**
+ * Supprime un fichier via FileBrowser (protégé par EGS).
+ * @summary Delete Document
+ */
+export const deleteDocumentApiV1DocumentsPathDelete = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getDeleteDocumentApiV1DocumentsPathDeleteUrl(path),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListEmployeesApiV1EmployeesGetUrl = () => {
+
+
+
+
+  return `/api/v1/employees`
+}
+
+/**
+ * Liste les employés (entités de type employee)
+ * @summary List Employees
+ */
+export const listEmployeesApiV1EmployeesGet = async ( options?: RequestInit): Promise<EmployeeResponse[]> => {
+
+  const res = await fetch(getListEmployeesApiV1EmployeesGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EmployeeResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateEmployeeApiV1EmployeesPostUrl = () => {
+
+
+
+
+  return `/api/v1/employees`
+}
+
+/**
+ * Crée un nouvel employé (entité de type employee)
+ * @summary Create Employee
+ */
+export const createEmployeeApiV1EmployeesPost = async (employeeCreateRequest: EmployeeCreateRequest, options?: RequestInit): Promise<EmployeeResponse> => {
+
+  const res = await fetch(getCreateEmployeeApiV1EmployeesPostUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(siteContentRow)
+    body: JSON.stringify(employeeCreateRequest)
   }
 )
 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: UpsertSiteContentApiV1SiteContentPost200 = body ? JSON.parse(body) : {}
+  const data: EmployeeResponse = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getListSiteContentSectionApiV1SiteContentSectionGetUrl = (section: string,) => {
+export const getSearchEmployeesSuggestApiV1EmployeesSearchSuggestGetUrl = (params: SearchEmployeesSuggestApiV1EmployeesSearchSuggestGetParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/site-content/${section}`
+  return stringifiedParams.length > 0 ? `/api/v1/employees/search/suggest?${stringifiedParams}` : `/api/v1/employees/search/suggest`
 }
 
 /**
- * @summary List Site Content Section
+ * Recherche suggérée pour autocomplétion employés
+ * @summary Search Employees Suggest
  */
-export const listSiteContentSectionApiV1SiteContentSectionGet = async (section: string, options?: RequestInit): Promise<SiteContentRow[]> => {
+export const searchEmployeesSuggestApiV1EmployeesSearchSuggestGet = async (params: SearchEmployeesSuggestApiV1EmployeesSearchSuggestGetParams, options?: RequestInit): Promise<EmployeeResponse[]> => {
 
-  const res = await fetch(getListSiteContentSectionApiV1SiteContentSectionGetUrl(section),
+  const res = await fetch(getSearchEmployeesSuggestApiV1EmployeesSearchSuggestGetUrl(params),
   {
     ...options,
     method: 'GET'
@@ -597,28 +1407,59 @@ export const listSiteContentSectionApiV1SiteContentSectionGet = async (section: 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: SiteContentRow[] = body ? JSON.parse(body) : {}
+  const data: EmployeeResponse[] = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getGetSiteContentApiV1SiteContentSectionKeyGetUrl = (section: string,
-    key: string,) => {
+export const getDeleteEmployeeApiV1EmployeesEmployeeIdDeleteUrl = (employeeId: string,) => {
 
 
 
 
-  return `/api/v1/site-content/${section}/${key}`
+  return `/api/v1/employees/${employeeId}`
 }
 
 /**
- * @summary Get Site Content
+ * Supprime un employé (soft delete)
+ * @summary Delete Employee
  */
-export const getSiteContentApiV1SiteContentSectionKeyGet = async (section: string,
-    key: string, options?: RequestInit): Promise<SiteContentRow> => {
+export const deleteEmployeeApiV1EmployeesEmployeeIdDelete = async (employeeId: string, options?: RequestInit): Promise<DeleteEmployeeApiV1EmployeesEmployeeIdDelete200> => {
 
-  const res = await fetch(getGetSiteContentApiV1SiteContentSectionKeyGetUrl(section,key),
+  const res = await fetch(getDeleteEmployeeApiV1EmployeesEmployeeIdDeleteUrl(employeeId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteEmployeeApiV1EmployeesEmployeeIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetEmployeeApiV1EmployeesEmployeeIdGetUrl = (employeeId: string,) => {
+
+
+
+
+  return `/api/v1/employees/${employeeId}`
+}
+
+/**
+ * Récupère un employé par ID
+ * @summary Get Employee
+ */
+export const getEmployeeApiV1EmployeesEmployeeIdGet = async (employeeId: string, options?: RequestInit): Promise<EmployeeResponse> => {
+
+  const res = await fetch(getGetEmployeeApiV1EmployeesEmployeeIdGetUrl(employeeId),
   {
     ...options,
     method: 'GET'
@@ -630,7 +1471,5214 @@ export const getSiteContentApiV1SiteContentSectionKeyGet = async (section: strin
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: SiteContentRow = body ? JSON.parse(body) : {}
+  const data: EmployeeResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateEmployeeApiV1EmployeesEmployeeIdPatchUrl = (employeeId: string,) => {
+
+
+
+
+  return `/api/v1/employees/${employeeId}`
+}
+
+/**
+ * Met à jour un employé
+ * @summary Update Employee
+ */
+export const updateEmployeeApiV1EmployeesEmployeeIdPatch = async (employeeId: string,
+    updateEmployeeApiV1EmployeesEmployeeIdPatchBody: UpdateEmployeeApiV1EmployeesEmployeeIdPatchBody, options?: RequestInit): Promise<EmployeeResponse> => {
+
+  const res = await fetch(getUpdateEmployeeApiV1EmployeesEmployeeIdPatchUrl(employeeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateEmployeeApiV1EmployeesEmployeeIdPatchBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EmployeeResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListEntitiesApiV1EntitiesGetUrl = (params?: ListEntitiesApiV1EntitiesGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/entities?${stringifiedParams}` : `/api/v1/entities`
+}
+
+/**
+ * Liste paginée des entités avec filtres et recherche
+ * @summary List Entities
+ */
+export const listEntitiesApiV1EntitiesGet = async (params?: ListEntitiesApiV1EntitiesGetParams, options?: RequestInit): Promise<PaginatedEntityResponse> => {
+
+  const res = await fetch(getListEntitiesApiV1EntitiesGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedEntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateEntityApiV1EntitiesPostUrl = () => {
+
+
+
+
+  return `/api/v1/entities`
+}
+
+/**
+ * Crée une nouvelle entité avec détection de doublons
+ * @summary Create Entity
+ */
+export const createEntityApiV1EntitiesPost = async (entityCreate: EntityCreate, options?: RequestInit): Promise<EntityResponse> => {
+
+  const res = await fetch(getCreateEntityApiV1EntitiesPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(entityCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getBulkCreateEntitiesApiV1EntitiesBulkPostUrl = () => {
+
+
+
+
+  return `/api/v1/entities/bulk`
+}
+
+/**
+ * Création d'entités en lot
+ * @summary Bulk Create Entities
+ */
+export const bulkCreateEntitiesApiV1EntitiesBulkPost = async (entityBulkCreate: EntityBulkCreate, options?: RequestInit): Promise<BulkCreateEntitiesApiV1EntitiesBulkPost201> => {
+
+  const res = await fetch(getBulkCreateEntitiesApiV1EntitiesBulkPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(entityBulkCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: BulkCreateEntitiesApiV1EntitiesBulkPost201 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCheckDuplicateApiV1EntitiesCheckDuplicateGetUrl = (params?: CheckDuplicateApiV1EntitiesCheckDuplicateGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/entities/check-duplicate?${stringifiedParams}` : `/api/v1/entities/check-duplicate`
+}
+
+/**
+ * Vérifie les doublons potentiels avant création
+ * @summary Check Duplicate
+ */
+export const checkDuplicateApiV1EntitiesCheckDuplicateGet = async (params?: CheckDuplicateApiV1EntitiesCheckDuplicateGetParams, options?: RequestInit): Promise<CheckDuplicateApiV1EntitiesCheckDuplicateGet200> => {
+
+  const res = await fetch(getCheckDuplicateApiV1EntitiesCheckDuplicateGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: CheckDuplicateApiV1EntitiesCheckDuplicateGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getMigratePartyToEntityApiV1EntitiesMigratePartyPostUrl = () => {
+
+
+
+
+  return `/api/v1/entities/migrate/party`
+}
+
+/**
+ * Migre une partie vers une entité (conserve le même UUID)
+ * @summary Migrate Party To Entity
+ */
+export const migratePartyToEntityApiV1EntitiesMigratePartyPost = async (partyToEntityMapping: PartyToEntityMapping, options?: RequestInit): Promise<EntityResponse> => {
+
+  const res = await fetch(getMigratePartyToEntityApiV1EntitiesMigratePartyPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(partyToEntityMapping)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getResolveEntityApiV1EntitiesResolveEntityIdGetUrl = (entityId: string,
+    params?: ResolveEntityApiV1EntitiesResolveEntityIdGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/entities/resolve/${entityId}?${stringifiedParams}` : `/api/v1/entities/resolve/${entityId}`
+}
+
+/**
+ * Résout une entité par son ID avec toutes les infos utiles
+ * @summary Resolve Entity
+ */
+export const resolveEntityApiV1EntitiesResolveEntityIdGet = async (entityId: string,
+    params?: ResolveEntityApiV1EntitiesResolveEntityIdGetParams, options?: RequestInit): Promise<EntityResponse> => {
+
+  const res = await fetch(getResolveEntityApiV1EntitiesResolveEntityIdGetUrl(entityId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchEntitiesSuggestApiV1EntitiesSearchSuggestGetUrl = (params: SearchEntitiesSuggestApiV1EntitiesSearchSuggestGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/entities/search/suggest?${stringifiedParams}` : `/api/v1/entities/search/suggest`
+}
+
+/**
+ * Recherche suggérée pour autocomplétion (retour léger)
+ * @summary Search Entities Suggest
+ */
+export const searchEntitiesSuggestApiV1EntitiesSearchSuggestGet = async (params: SearchEntitiesSuggestApiV1EntitiesSearchSuggestGetParams, options?: RequestInit): Promise<EntitySummary[]> => {
+
+  const res = await fetch(getSearchEntitiesSuggestApiV1EntitiesSearchSuggestGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntitySummary[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetEntityTypeStatsApiV1EntitiesTypesStatsGetUrl = () => {
+
+
+
+
+  return `/api/v1/entities/types/stats`
+}
+
+/**
+ * Retourne le comptage d'entités par type et statut
+ * @summary Get Entity Type Stats
+ */
+export const getEntityTypeStatsApiV1EntitiesTypesStatsGet = async ( options?: RequestInit): Promise<GetEntityTypeStatsApiV1EntitiesTypesStatsGet200> => {
+
+  const res = await fetch(getGetEntityTypeStatsApiV1EntitiesTypesStatsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: GetEntityTypeStatsApiV1EntitiesTypesStatsGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteEntityApiV1EntitiesEntityIdDeleteUrl = (entityId: string,
+    params?: DeleteEntityApiV1EntitiesEntityIdDeleteParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/entities/${entityId}?${stringifiedParams}` : `/api/v1/entities/${entityId}`
+}
+
+/**
+ * Supprime une entité (soft delete par défaut)
+ * @summary Delete Entity
+ */
+export const deleteEntityApiV1EntitiesEntityIdDelete = async (entityId: string,
+    params?: DeleteEntityApiV1EntitiesEntityIdDeleteParams, options?: RequestInit): Promise<DeleteEntityApiV1EntitiesEntityIdDelete200> => {
+
+  const res = await fetch(getDeleteEntityApiV1EntitiesEntityIdDeleteUrl(entityId,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteEntityApiV1EntitiesEntityIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetEntityApiV1EntitiesEntityIdGetUrl = (entityId: string,) => {
+
+
+
+
+  return `/api/v1/entities/${entityId}`
+}
+
+/**
+ * Récupère une entité par ID
+ * @summary Get Entity
+ */
+export const getEntityApiV1EntitiesEntityIdGet = async (entityId: string, options?: RequestInit): Promise<EntityResponse> => {
+
+  const res = await fetch(getGetEntityApiV1EntitiesEntityIdGetUrl(entityId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateEntityApiV1EntitiesEntityIdPatchUrl = (entityId: string,) => {
+
+
+
+
+  return `/api/v1/entities/${entityId}`
+}
+
+/**
+ * Met à jour une entité
+ * @summary Update Entity
+ */
+export const updateEntityApiV1EntitiesEntityIdPatch = async (entityId: string,
+    entityUpdate: EntityUpdate, options?: RequestInit): Promise<EntityResponse> => {
+
+  const res = await fetch(getUpdateEntityApiV1EntitiesEntityIdPatchUrl(entityId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(entityUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRestoreEntityApiV1EntitiesEntityIdRestorePostUrl = (entityId: string,) => {
+
+
+
+
+  return `/api/v1/entities/${entityId}/restore`
+}
+
+/**
+ * Restaure une entité soft-deleted
+ * @summary Restore Entity
+ */
+export const restoreEntityApiV1EntitiesEntityIdRestorePost = async (entityId: string, options?: RequestInit): Promise<EntityResponse> => {
+
+  const res = await fetch(getRestoreEntityApiV1EntitiesEntityIdRestorePostUrl(entityId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: EntityResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'HEAD'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'OPTIONS'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl = (path: string,) => {
+
+
+
+
+  return `/api/v1/filebrowser-ui/${path}`
+}
+
+/**
+ * Proxy vers l'interface utilisateur FileBrowser (protégé par EGS).
+ *
+ * Toutes les requêtes vers l'UI FileBrowser passent par ce proxy
+ * et sont gardées par require_permission("documents", "read").
+ * Cela empêche l'accès direct à FileBrowser depuis le navigateur.
+ * @summary Proxy Filebrowser Ui
+ */
+export const proxyFilebrowserUiApiV1FilebrowserUiPathPatch = async (path: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getProxyFilebrowserUiApiV1FilebrowserUiPathPatchUrl(path),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListFinanceEntriesApiV1FinanceGetUrl = (params?: ListFinanceEntriesApiV1FinanceGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/finance?${stringifiedParams}` : `/api/v1/finance`
+}
+
+/**
+ * Liste les transactions (compatible frontend tableClient).
+ *
+ * Utilise list_paginated() qui pagine côté serveur.
+ * La réponse est un tableau plat pour compatibilité avec tableClient.
+ * @summary List Finance Entries
+ */
+export const listFinanceEntriesApiV1FinanceGet = async (params?: ListFinanceEntriesApiV1FinanceGetParams, options?: RequestInit): Promise<FinanceResponse[]> => {
+
+  const res = await fetch(getListFinanceEntriesApiV1FinanceGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: FinanceResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateFinanceEntryApiV1FinancePostUrl = () => {
+
+
+
+
+  return `/api/v1/finance`
+}
+
+/**
+ * Crée une transaction financière. Authentifié → 201, public → 200 (compatibilité tests).
+ * @summary Create Finance Entry
+ */
+export const createFinanceEntryApiV1FinancePost = async (financeCreateRequest: FinanceCreateRequest, options?: RequestInit): Promise<FinanceResponse> => {
+
+  const res = await fetch(getCreateFinanceEntryApiV1FinancePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(financeCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: FinanceResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteFinanceEntryApiV1FinanceFinanceIdDeleteUrl = (financeId: string,) => {
+
+
+
+
+  return `/api/v1/finance/${financeId}`
+}
+
+/**
+ * Financial entries require a reversal or credit note instead.
+ * @summary Delete Finance Entry
+ */
+export const deleteFinanceEntryApiV1FinanceFinanceIdDelete = async (financeId: string, options?: RequestInit): Promise<DeleteFinanceEntryApiV1FinanceFinanceIdDelete200> => {
+
+  const res = await fetch(getDeleteFinanceEntryApiV1FinanceFinanceIdDeleteUrl(financeId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteFinanceEntryApiV1FinanceFinanceIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetFinanceEntryApiV1FinanceFinanceIdGetUrl = (financeId: string,) => {
+
+
+
+
+  return `/api/v1/finance/${financeId}`
+}
+
+/**
+ * Récupère une transaction par ID
+ * @summary Get Finance Entry
+ */
+export const getFinanceEntryApiV1FinanceFinanceIdGet = async (financeId: string, options?: RequestInit): Promise<FinanceResponse> => {
+
+  const res = await fetch(getGetFinanceEntryApiV1FinanceFinanceIdGetUrl(financeId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: FinanceResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateFinanceEntryApiV1FinanceFinanceIdPatchUrl = (financeId: string,) => {
+
+
+
+
+  return `/api/v1/finance/${financeId}`
+}
+
+/**
+ * Met à jour une transaction (🔒 authentifié)
+ * @summary Update Finance Entry
+ */
+export const updateFinanceEntryApiV1FinanceFinanceIdPatch = async (financeId: string,
+    financeUpdateRequest: FinanceUpdateRequest, options?: RequestInit): Promise<FinanceResponse> => {
+
+  const res = await fetch(getUpdateFinanceEntryApiV1FinanceFinanceIdPatchUrl(financeId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(financeUpdateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: FinanceResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetMyVillagesApiV1FoncierAccessMeVillagesGetUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/access/me/villages`
+}
+
+/**
+ * @summary Get My Villages
+ */
+export const getMyVillagesApiV1FoncierAccessMeVillagesGet = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetMyVillagesApiV1FoncierAccessMeVillagesGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRevokeVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdDeleteUrl = (userId: string,
+    villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/access/${userId}/villages/${villageId}`
+}
+
+/**
+ * @summary Revoke Village Access
+ */
+export const revokeVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdDelete = async (userId: string,
+    villageId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getRevokeVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdDeleteUrl(userId,villageId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostUrl = (userId: string,
+    villageId: string,
+    params: GrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/access/${userId}/villages/${villageId}?${stringifiedParams}` : `/api/v1/foncier/access/${userId}/villages/${villageId}`
+}
+
+/**
+ * @summary Grant Village Access
+ */
+export const grantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPost = async (userId: string,
+    villageId: string,
+    params: GrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostUrl(userId,villageId,params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetAssemblyApiV1FoncierAssemblyGetUrl = (params?: GetAssemblyApiV1FoncierAssemblyGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/assembly?${stringifiedParams}` : `/api/v1/foncier/assembly`
+}
+
+/**
+ * @summary Get Assembly
+ */
+export const getAssemblyApiV1FoncierAssemblyGet = async (params?: GetAssemblyApiV1FoncierAssemblyGetParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetAssemblyApiV1FoncierAssemblyGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchAttestationsApiV1FoncierAttestationsGetUrl = (params?: SearchAttestationsApiV1FoncierAttestationsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/attestations?${stringifiedParams}` : `/api/v1/foncier/attestations`
+}
+
+/**
+ * @summary Search Attestations
+ */
+export const searchAttestationsApiV1FoncierAttestationsGet = async (params?: SearchAttestationsApiV1FoncierAttestationsGetParams, options?: RequestInit): Promise<PaginatedAttestationResponse> => {
+
+  const res = await fetch(getSearchAttestationsApiV1FoncierAttestationsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedAttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getVerifyAttestationApiV1FoncierAttestationsVerifyReferenceGetUrl = (reference: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/verify/${reference}`
+}
+
+/**
+ * @summary Verify Attestation
+ */
+export const verifyAttestationApiV1FoncierAttestationsVerifyReferenceGet = async (reference: string, options?: RequestInit): Promise<AttestationVerificationResponse> => {
+
+  const res = await fetch(getVerifyAttestationApiV1FoncierAttestationsVerifyReferenceGetUrl(reference),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationVerificationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetAttestationApiV1FoncierAttestationsAttestationIdGetUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}`
+}
+
+/**
+ * @summary Get Attestation
+ */
+export const getAttestationApiV1FoncierAttestationsAttestationIdGet = async (attestationId: string, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getGetAttestationApiV1FoncierAttestationsAttestationIdGetUrl(attestationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateAttestationApiV1FoncierAttestationsAttestationIdPatchUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}`
+}
+
+/**
+ * @summary Update Attestation
+ */
+export const updateAttestationApiV1FoncierAttestationsAttestationIdPatch = async (attestationId: string,
+    attestationUpdate: AttestationUpdate, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getUpdateAttestationApiV1FoncierAttestationsAttestationIdPatchUrl(attestationId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeliverAttestationApiV1FoncierAttestationsAttestationIdDeliverPostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/deliver`
+}
+
+/**
+ * @summary Deliver Attestation
+ */
+export const deliverAttestationApiV1FoncierAttestationsAttestationIdDeliverPost = async (attestationId: string,
+    attestationDeliverRequest?: AttestationDeliverRequest, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getDeliverAttestationApiV1FoncierAttestationsAttestationIdDeliverPostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationDeliverRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGenerateAttestationPdfApiV1FoncierAttestationsAttestationIdGeneratePdfPostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/generate-pdf`
+}
+
+/**
+ * @summary Generate Attestation Pdf
+ */
+export const generateAttestationPdfApiV1FoncierAttestationsAttestationIdGeneratePdfPost = async (attestationId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGenerateAttestationPdfApiV1FoncierAttestationsAttestationIdGeneratePdfPostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDownloadAttestationPdfApiV1FoncierAttestationsAttestationIdPdfGetUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/pdf`
+}
+
+/**
+ * @summary Download Attestation Pdf
+ */
+export const downloadAttestationPdfApiV1FoncierAttestationsAttestationIdPdfGet = async (attestationId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getDownloadAttestationPdfApiV1FoncierAttestationsAttestationIdPdfGetUrl(attestationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getPrintAttestationApiV1FoncierAttestationsAttestationIdPrintPostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/print`
+}
+
+/**
+ * @summary Print Attestation
+ */
+export const printAttestationApiV1FoncierAttestationsAttestationIdPrintPost = async (attestationId: string,
+    attestationPrintRequest?: AttestationPrintRequest, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getPrintAttestationApiV1FoncierAttestationsAttestationIdPrintPostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationPrintRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/revoke`
+}
+
+/**
+ * @summary Revoke Attestation
+ */
+export const revokeAttestationApiV1FoncierAttestationsAttestationIdRevokePost = async (attestationId: string,
+    attestationRevokeRequest: AttestationRevokeRequest, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getRevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationRevokeRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getScanAttestationApiV1FoncierAttestationsAttestationIdScanPostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/scan`
+}
+
+/**
+ * @summary Scan Attestation
+ */
+export const scanAttestationApiV1FoncierAttestationsAttestationIdScanPost = async (attestationId: string,
+    attestationScanRequest: AttestationScanRequest, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getScanAttestationApiV1FoncierAttestationsAttestationIdScanPostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationScanRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSignAttestationApiV1FoncierAttestationsAttestationIdSignPostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/sign`
+}
+
+/**
+ * Enregistre une signature uniquement après soumission ou validation.
+ * @summary Sign Attestation
+ */
+export const signAttestationApiV1FoncierAttestationsAttestationIdSignPost = async (attestationId: string,
+    attestationSignRequest: AttestationSignRequest, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getSignAttestationApiV1FoncierAttestationsAttestationIdSignPostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationSignRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSubmitAttestationApiV1FoncierAttestationsAttestationIdSubmitPostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/submit`
+}
+
+/**
+ * @summary Submit Attestation
+ */
+export const submitAttestationApiV1FoncierAttestationsAttestationIdSubmitPost = async (attestationId: string,
+    attestationSubmitRequest: AttestationSubmitRequest, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getSubmitAttestationApiV1FoncierAttestationsAttestationIdSubmitPostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationSubmitRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getValidateAttestationApiV1FoncierAttestationsAttestationIdValidatePostUrl = (attestationId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/attestations/${attestationId}/validate`
+}
+
+/**
+ * @summary Validate Attestation
+ */
+export const validateAttestationApiV1FoncierAttestationsAttestationIdValidatePost = async (attestationId: string,
+    attestationValidateRequest: AttestationValidateRequest, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getValidateAttestationApiV1FoncierAttestationsAttestationIdValidatePostUrl(attestationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationValidateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchAuditApiV1FoncierAuditGetUrl = (params?: SearchAuditApiV1FoncierAuditGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["entity_type"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/audit?${stringifiedParams}` : `/api/v1/foncier/audit`
+}
+
+/**
+ * @summary Search Audit
+ */
+export const searchAuditApiV1FoncierAuditGet = async (params?: SearchAuditApiV1FoncierAuditGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
+
+  const res = await fetch(getSearchAuditApiV1FoncierAuditGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getExportAuditCsvApiV1FoncierAuditExportCsvPostUrl = (params?: ExportAuditCsvApiV1FoncierAuditExportCsvPostParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/audit/export-csv?${stringifiedParams}` : `/api/v1/foncier/audit/export-csv`
+}
+
+/**
+ * @summary Export Audit Csv
+ */
+export const exportAuditCsvApiV1FoncierAuditExportCsvPost = async (params?: ExportAuditCsvApiV1FoncierAuditExportCsvPostParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getExportAuditCsvApiV1FoncierAuditExportCsvPostUrl(params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getExportAuditPdfApiV1FoncierAuditExportPdfPostUrl = (params?: ExportAuditPdfApiV1FoncierAuditExportPdfPostParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/audit/export-pdf?${stringifiedParams}` : `/api/v1/foncier/audit/export-pdf`
+}
+
+/**
+ * @summary Export Audit Pdf
+ */
+export const exportAuditPdfApiV1FoncierAuditExportPdfPost = async (params?: ExportAuditPdfApiV1FoncierAuditExportPdfPostParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getExportAuditPdfApiV1FoncierAuditExportPdfPostUrl(params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetTimelineApiV1FoncierAuditTimelineEntityTypeEntityIdGetUrl = (entityType: string,
+    entityId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/audit/timeline/${entityType}/${entityId}`
+}
+
+/**
+ * @summary Get Timeline
+ */
+export const getTimelineApiV1FoncierAuditTimelineEntityTypeEntityIdGet = async (entityType: string,
+    entityId: string, options?: RequestInit): Promise<TimelineResponse> => {
+
+  const res = await fetch(getGetTimelineApiV1FoncierAuditTimelineEntityTypeEntityIdGetUrl(entityType,entityId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: TimelineResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetDashboardStatsApiV1FoncierDashboardStatsGetUrl = (params?: GetDashboardStatsApiV1FoncierDashboardStatsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/dashboard/stats?${stringifiedParams}` : `/api/v1/foncier/dashboard/stats`
+}
+
+/**
+ * @summary Get Dashboard Stats
+ */
+export const getDashboardStatsApiV1FoncierDashboardStatsGet = async (params?: GetDashboardStatsApiV1FoncierDashboardStatsGetParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetDashboardStatsApiV1FoncierDashboardStatsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListAllIlotsApiV1FoncierIlotsGetUrl = (params?: ListAllIlotsApiV1FoncierIlotsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/ilots?${stringifiedParams}` : `/api/v1/foncier/ilots`
+}
+
+/**
+ * @summary List All Ilots
+ */
+export const listAllIlotsApiV1FoncierIlotsGet = async (params?: ListAllIlotsApiV1FoncierIlotsGetParams, options?: RequestInit): Promise<IlotResponse[]> => {
+
+  const res = await fetch(getListAllIlotsApiV1FoncierIlotsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: IlotResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteIlotApiV1FoncierIlotsIlotIdDeleteUrl = (ilotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/ilots/${ilotId}`
+}
+
+/**
+ * @summary Delete Ilot
+ */
+export const deleteIlotApiV1FoncierIlotsIlotIdDelete = async (ilotId: string, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getDeleteIlotApiV1FoncierIlotsIlotIdDeleteUrl(ilotId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+export const getGetIlotApiV1FoncierIlotsIlotIdGetUrl = (ilotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/ilots/${ilotId}`
+}
+
+/**
+ * @summary Get Ilot
+ */
+export const getIlotApiV1FoncierIlotsIlotIdGet = async (ilotId: string, options?: RequestInit): Promise<IlotResponse> => {
+
+  const res = await fetch(getGetIlotApiV1FoncierIlotsIlotIdGetUrl(ilotId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: IlotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateIlotApiV1FoncierIlotsIlotIdPatchUrl = (ilotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/ilots/${ilotId}`
+}
+
+/**
+ * @summary Update Ilot
+ */
+export const updateIlotApiV1FoncierIlotsIlotIdPatch = async (ilotId: string,
+    ilotUpdate: IlotUpdate, options?: RequestInit): Promise<IlotResponse> => {
+
+  const res = await fetch(getUpdateIlotApiV1FoncierIlotsIlotIdPatchUrl(ilotId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(ilotUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: IlotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetUrl = (ilotId: string,
+    params?: ListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/ilots/${ilotId}/lots?${stringifiedParams}` : `/api/v1/foncier/ilots/${ilotId}/lots`
+}
+
+/**
+ * @summary List Lots By Ilot
+ */
+export const listLotsByIlotApiV1FoncierIlotsIlotIdLotsGet = async (ilotId: string,
+    params?: ListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
+
+  const res = await fetch(getListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetUrl(ilotId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateLotApiV1FoncierIlotsIlotIdLotsPostUrl = (ilotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/ilots/${ilotId}/lots`
+}
+
+/**
+ * @summary Create Lot
+ */
+export const createLotApiV1FoncierIlotsIlotIdLotsPost = async (ilotId: string,
+    lotCreate: LotCreate, options?: RequestInit): Promise<LotResponse> => {
+
+  const res = await fetch(getCreateLotApiV1FoncierIlotsIlotIdLotsPostUrl(ilotId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(lotCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getImportLotsApiV1FoncierIlotsIlotIdLotsImportPostUrl = (ilotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/ilots/${ilotId}/lots/import`
+}
+
+/**
+ * Import lots from CSV with territorial security check.
+ *
+ * Seules les colonnes canoniques sont acceptées (numero_lot, reference,
+ * superficie, prix_catalogue, statut, ilot_id). Toute colonne inconnue est rejetée
+ * (400). Les doublons de numero_lot (intra-fichier ou en base) sont refusés
+ * (400). Les cellules sont neutralisées contre l'injection de formules.
+ * @summary Import Lots
+ */
+export const importLotsApiV1FoncierIlotsIlotIdLotsImportPost = async (ilotId: string,
+    bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost: BodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost, options?: RequestInit): Promise<unknown> => {
+    const formData = new FormData();
+if(bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.delimiter !== undefined) {
+ formData.append(`delimiter`, bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.delimiter);
+ }
+formData.append(`file`, bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.file);
+if(bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.skip_header !== undefined) {
+ formData.append(`skip_header`, bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.skip_header.toString())
+ }
+
+  const res = await fetch(getImportLotsApiV1FoncierIlotsIlotIdLotsImportPostUrl(ilotId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListAllLotissementsApiV1FoncierLotissementsGetUrl = (params?: ListAllLotissementsApiV1FoncierLotissementsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/lotissements?${stringifiedParams}` : `/api/v1/foncier/lotissements`
+}
+
+/**
+ * @summary List All Lotissements
+ */
+export const listAllLotissementsApiV1FoncierLotissementsGet = async (params?: ListAllLotissementsApiV1FoncierLotissementsGetParams, options?: RequestInit): Promise<LotissementResponse[]> => {
+
+  const res = await fetch(getListAllLotissementsApiV1FoncierLotissementsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotissementResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteLotissementApiV1FoncierLotissementsLotissementIdDeleteUrl = (lotissementId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lotissements/${lotissementId}`
+}
+
+/**
+ * @summary Delete Lotissement
+ */
+export const deleteLotissementApiV1FoncierLotissementsLotissementIdDelete = async (lotissementId: string, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getDeleteLotissementApiV1FoncierLotissementsLotissementIdDeleteUrl(lotissementId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+export const getGetLotissementApiV1FoncierLotissementsLotissementIdGetUrl = (lotissementId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lotissements/${lotissementId}`
+}
+
+/**
+ * @summary Get Lotissement
+ */
+export const getLotissementApiV1FoncierLotissementsLotissementIdGet = async (lotissementId: string, options?: RequestInit): Promise<LotissementResponse> => {
+
+  const res = await fetch(getGetLotissementApiV1FoncierLotissementsLotissementIdGetUrl(lotissementId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotissementResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateLotissementApiV1FoncierLotissementsLotissementIdPatchUrl = (lotissementId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lotissements/${lotissementId}`
+}
+
+/**
+ * @summary Update Lotissement
+ */
+export const updateLotissementApiV1FoncierLotissementsLotissementIdPatch = async (lotissementId: string,
+    lotissementUpdate: LotissementUpdate, options?: RequestInit): Promise<LotissementResponse> => {
+
+  const res = await fetch(getUpdateLotissementApiV1FoncierLotissementsLotissementIdPatchUrl(lotissementId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(lotissementUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotissementResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListIlotsApiV1FoncierLotissementsLotissementIdIlotsGetUrl = (lotissementId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lotissements/${lotissementId}/ilots`
+}
+
+/**
+ * @summary List Ilots
+ */
+export const listIlotsApiV1FoncierLotissementsLotissementIdIlotsGet = async (lotissementId: string, options?: RequestInit): Promise<IlotResponse[]> => {
+
+  const res = await fetch(getListIlotsApiV1FoncierLotissementsLotissementIdIlotsGetUrl(lotissementId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: IlotResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateIlotApiV1FoncierLotissementsLotissementIdIlotsPostUrl = (lotissementId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lotissements/${lotissementId}/ilots`
+}
+
+/**
+ * @summary Create Ilot
+ */
+export const createIlotApiV1FoncierLotissementsLotissementIdIlotsPost = async (lotissementId: string,
+    ilotCreate: IlotCreate, options?: RequestInit): Promise<IlotResponse> => {
+
+  const res = await fetch(getCreateIlotApiV1FoncierLotissementsLotissementIdIlotsPostUrl(lotissementId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(ilotCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: IlotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchLotsApiV1FoncierLotsGetUrl = (params?: SearchLotsApiV1FoncierLotsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/lots?${stringifiedParams}` : `/api/v1/foncier/lots`
+}
+
+/**
+ * @summary Search Lots
+ */
+export const searchLotsApiV1FoncierLotsGet = async (params?: SearchLotsApiV1FoncierLotsGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
+
+  const res = await fetch(getSearchLotsApiV1FoncierLotsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCheckDuplicateApiV1FoncierLotsCheckDuplicatePostUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/lots/check-duplicate`
+}
+
+/**
+ * @summary Check Duplicate
+ */
+export const checkDuplicateApiV1FoncierLotsCheckDuplicatePost = async (duplicateCheckParams: DuplicateCheckParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getCheckDuplicateApiV1FoncierLotsCheckDuplicatePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(duplicateCheckParams)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCheckLotExistsApiV1FoncierLotsExistsGetUrl = (params?: CheckLotExistsApiV1FoncierLotsExistsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/lots/exists?${stringifiedParams}` : `/api/v1/foncier/lots/exists`
+}
+
+/**
+ * @summary Check Lot Exists
+ */
+export const checkLotExistsApiV1FoncierLotsExistsGet = async (params?: CheckLotExistsApiV1FoncierLotsExistsGetParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getCheckLotExistsApiV1FoncierLotsExistsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getExportLotsApiV1FoncierLotsExportPostUrl = (params?: ExportLotsApiV1FoncierLotsExportPostParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/lots/export?${stringifiedParams}` : `/api/v1/foncier/lots/export`
+}
+
+/**
+ * Export lots to CSV with territorial scoping.
+ *
+ * Colonnes canoniques (Arbitrage 1 — Option A) :
+ * numero_lot, reference, superficie, prix_catalogue, statut, ilot_id.
+ * Toutes les cellules sont neutralisées contre l'injection de formules.
+ * @summary Export Lots
+ */
+export const exportLotsApiV1FoncierLotsExportPost = async (params?: ExportLotsApiV1FoncierLotsExportPostParams, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getExportLotsApiV1FoncierLotsExportPostUrl(params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetLotApiV1FoncierLotsLotIdGetUrl = (lotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lots/${lotId}`
+}
+
+/**
+ * @summary Get Lot
+ */
+export const getLotApiV1FoncierLotsLotIdGet = async (lotId: string, options?: RequestInit): Promise<LotResponse> => {
+
+  const res = await fetch(getGetLotApiV1FoncierLotsLotIdGetUrl(lotId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateLotApiV1FoncierLotsLotIdPatchUrl = (lotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lots/${lotId}`
+}
+
+/**
+ * @summary Update Lot
+ */
+export const updateLotApiV1FoncierLotsLotIdPatch = async (lotId: string,
+    lotUpdate: LotUpdate, options?: RequestInit): Promise<LotResponse> => {
+
+  const res = await fetch(getUpdateLotApiV1FoncierLotsLotIdPatchUrl(lotId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(lotUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getArchiveLotApiV1FoncierLotsLotIdArchivePostUrl = (lotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lots/${lotId}/archive`
+}
+
+/**
+ * @summary Archive Lot
+ */
+export const archiveLotApiV1FoncierLotsLotIdArchivePost = async (lotId: string,
+    lotArchiveRequest?: LotArchiveRequest, options?: RequestInit): Promise<LotResponse> => {
+
+  const res = await fetch(getArchiveLotApiV1FoncierLotsLotIdArchivePostUrl(lotId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(lotArchiveRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListAttestationsByLotApiV1FoncierLotsLotIdAttestationsGetUrl = (lotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lots/${lotId}/attestations`
+}
+
+/**
+ * @summary List Attestations By Lot
+ */
+export const listAttestationsByLotApiV1FoncierLotsLotIdAttestationsGet = async (lotId: string, options?: RequestInit): Promise<AttestationResponse[]> => {
+
+  const res = await fetch(getListAttestationsByLotApiV1FoncierLotsLotIdAttestationsGetUrl(lotId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateAttestationApiV1FoncierLotsLotIdAttestationsPostUrl = (lotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lots/${lotId}/attestations`
+}
+
+/**
+ * @summary Create Attestation
+ */
+export const createAttestationApiV1FoncierLotsLotIdAttestationsPost = async (lotId: string,
+    attestationCreate: AttestationCreate, options?: RequestInit): Promise<AttestationResponse> => {
+
+  const res = await fetch(getCreateAttestationApiV1FoncierLotsLotIdAttestationsPostUrl(lotId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attestationCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: AttestationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRestoreLotApiV1FoncierLotsLotIdRestorePostUrl = (lotId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/lots/${lotId}/restore`
+}
+
+/**
+ * @summary Restore Lot
+ */
+export const restoreLotApiV1FoncierLotsLotIdRestorePost = async (lotId: string, options?: RequestInit): Promise<LotResponse> => {
+
+  const res = await fetch(getRestoreLotApiV1FoncierLotsLotIdRestorePostUrl(lotId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCleanupSyncApiV1FoncierSyncCleanupPostUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/sync/cleanup`
+}
+
+/**
+ * @summary Cleanup Sync
+ */
+export const cleanupSyncApiV1FoncierSyncCleanupPost = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getCleanupSyncApiV1FoncierSyncCleanupPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetSyncQueueApiV1FoncierSyncQueueGetUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/sync/queue`
+}
+
+/**
+ * @summary Get Sync Queue
+ */
+export const getSyncQueueApiV1FoncierSyncQueueGet = async ( options?: RequestInit): Promise<SyncQueueItem[]> => {
+
+  const res = await fetch(getGetSyncQueueApiV1FoncierSyncQueueGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SyncQueueItem[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getResolveSyncConflictApiV1FoncierSyncQueueQueueItemIdResolvePostUrl = (queueItemId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/sync/queue/${queueItemId}/resolve`
+}
+
+/**
+ * @summary Resolve Sync Conflict
+ */
+export const resolveSyncConflictApiV1FoncierSyncQueueQueueItemIdResolvePost = async (queueItemId: string,
+    conflictResolutionRequest: ConflictResolutionRequest, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getResolveSyncConflictApiV1FoncierSyncQueueQueueItemIdResolvePostUrl(queueItemId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(conflictResolutionRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetSyncStatusApiV1FoncierSyncStatusGetUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/sync/status`
+}
+
+/**
+ * @summary Get Sync Status
+ */
+export const getSyncStatusApiV1FoncierSyncStatusGet = async ( options?: RequestInit): Promise<SyncStatusResponse> => {
+
+  const res = await fetch(getGetSyncStatusApiV1FoncierSyncStatusGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SyncStatusResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getTriggerSyncApiV1FoncierSyncTriggerPostUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/sync/trigger`
+}
+
+/**
+ * @summary Trigger Sync
+ */
+export const triggerSyncApiV1FoncierSyncTriggerPost = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getTriggerSyncApiV1FoncierSyncTriggerPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListVillagesApiV1FoncierVillagesGetUrl = (params?: ListVillagesApiV1FoncierVillagesGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/villages?${stringifiedParams}` : `/api/v1/foncier/villages`
+}
+
+/**
+ * @summary List Villages
+ */
+export const listVillagesApiV1FoncierVillagesGet = async (params?: ListVillagesApiV1FoncierVillagesGetParams, options?: RequestInit): Promise<VillageResponse[]> => {
+
+  const res = await fetch(getListVillagesApiV1FoncierVillagesGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VillageResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateVillageApiV1FoncierVillagesPostUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/villages`
+}
+
+/**
+ * @summary Create Village
+ */
+export const createVillageApiV1FoncierVillagesPost = async (villageCreate: VillageCreate, options?: RequestInit): Promise<VillageResponse> => {
+
+  const res = await fetch(getCreateVillageApiV1FoncierVillagesPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(villageCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VillageResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetVillageNamesApiV1FoncierVillagesNamesGetUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/villages/names`
+}
+
+/**
+ * @summary Get Village Names
+ */
+export const getVillageNamesApiV1FoncierVillagesNamesGet = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetVillageNamesApiV1FoncierVillagesNamesGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListVillagesWithStatsApiV1FoncierVillagesWithStatsGetUrl = () => {
+
+
+
+
+  return `/api/v1/foncier/villages/with-stats`
+}
+
+/**
+ * @summary List Villages With Stats
+ */
+export const listVillagesWithStatsApiV1FoncierVillagesWithStatsGet = async ( options?: RequestInit): Promise<VillageWithStats[]> => {
+
+  const res = await fetch(getListVillagesWithStatsApiV1FoncierVillagesWithStatsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VillageWithStats[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteVillageApiV1FoncierVillagesVillageIdDeleteUrl = (villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/villages/${villageId}`
+}
+
+/**
+ * @summary Delete Village
+ */
+export const deleteVillageApiV1FoncierVillagesVillageIdDelete = async (villageId: string, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getDeleteVillageApiV1FoncierVillagesVillageIdDeleteUrl(villageId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+export const getGetVillageApiV1FoncierVillagesVillageIdGetUrl = (villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/villages/${villageId}`
+}
+
+/**
+ * @summary Get Village
+ */
+export const getVillageApiV1FoncierVillagesVillageIdGet = async (villageId: string, options?: RequestInit): Promise<VillageResponse> => {
+
+  const res = await fetch(getGetVillageApiV1FoncierVillagesVillageIdGetUrl(villageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VillageResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateVillageApiV1FoncierVillagesVillageIdPatchUrl = (villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/villages/${villageId}`
+}
+
+/**
+ * @summary Update Village
+ */
+export const updateVillageApiV1FoncierVillagesVillageIdPatch = async (villageId: string,
+    villageUpdate: VillageUpdate, options?: RequestInit): Promise<VillageResponse> => {
+
+  const res = await fetch(getUpdateVillageApiV1FoncierVillagesVillageIdPatchUrl(villageId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(villageUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VillageResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetUrl = (villageId: string,
+    params?: ListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/foncier/villages/${villageId}/lotissements?${stringifiedParams}` : `/api/v1/foncier/villages/${villageId}/lotissements`
+}
+
+/**
+ * @summary List Lotissements
+ */
+export const listLotissementsApiV1FoncierVillagesVillageIdLotissementsGet = async (villageId: string,
+    params?: ListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetParams, options?: RequestInit): Promise<LotissementResponse[]> => {
+
+  const res = await fetch(getListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetUrl(villageId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotissementResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateLotissementApiV1FoncierVillagesVillageIdLotissementsPostUrl = (villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/villages/${villageId}/lotissements`
+}
+
+/**
+ * @summary Create Lotissement
+ */
+export const createLotissementApiV1FoncierVillagesVillageIdLotissementsPost = async (villageId: string,
+    lotissementCreate: LotissementCreate, options?: RequestInit): Promise<LotissementResponse> => {
+
+  const res = await fetch(getCreateLotissementApiV1FoncierVillagesVillageIdLotissementsPostUrl(villageId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(lotissementCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LotissementResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetVillageUsersApiV1FoncierVillagesVillageIdUsersGetUrl = (villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/villages/${villageId}/users`
+}
+
+/**
+ * @summary Get Village Users
+ */
+export const getVillageUsersApiV1FoncierVillagesVillageIdUsersGet = async (villageId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetVillageUsersApiV1FoncierVillagesVillageIdUsersGetUrl(villageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetVillageWithStatsApiV1FoncierVillagesVillageIdWithStatsGetUrl = (villageId: string,) => {
+
+
+
+
+  return `/api/v1/foncier/villages/${villageId}/with-stats`
+}
+
+/**
+ * @summary Get Village With Stats
+ */
+export const getVillageWithStatsApiV1FoncierVillagesVillageIdWithStatsGet = async (villageId: string, options?: RequestInit): Promise<VillageWithStats> => {
+
+  const res = await fetch(getGetVillageWithStatsApiV1FoncierVillagesVillageIdWithStatsGetUrl(villageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: VillageWithStats = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getHealthV1ApiV1HealthGetUrl = () => {
+
+
+
+
+  return `/api/v1/health`
+}
+
+/**
+ * @summary Health V1
+ */
+export const healthV1ApiV1HealthGet = async ( options?: RequestInit): Promise<HealthV1ApiV1HealthGet200> => {
+
+  const res = await fetch(getHealthV1ApiV1HealthGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: HealthV1ApiV1HealthGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListContractsApiV1ImmobilierContractsGetUrl = (params?: ListContractsApiV1ImmobilierContractsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/contracts?${stringifiedParams}` : `/api/v1/immobilier/contracts`
+}
+
+/**
+ * Liste les baux avec pagination
+ * @summary List Contracts
+ */
+export const listContractsApiV1ImmobilierContractsGet = async (params?: ListContractsApiV1ImmobilierContractsGetParams, options?: RequestInit): Promise<PaginatedLeaseContractResponse> => {
+
+  const res = await fetch(getListContractsApiV1ImmobilierContractsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedLeaseContractResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateContractApiV1ImmobilierContractsPostUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/contracts`
+}
+
+/**
+ * Crée un nouveau bail
+ * @summary Create Contract
+ */
+export const createContractApiV1ImmobilierContractsPost = async (leaseContractCreate: LeaseContractCreate, options?: RequestInit): Promise<LeaseContractResponse> => {
+
+  const res = await fetch(getCreateContractApiV1ImmobilierContractsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leaseContractCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getHealthCheckApiV1ImmobilierContractsHealthGetUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/health`
+}
+
+/**
+ * @summary Health Check
+ */
+export const healthCheckApiV1ImmobilierContractsHealthGet = async ( options?: RequestInit): Promise<HealthCheckApiV1ImmobilierContractsHealthGet200> => {
+
+  const res = await fetch(getHealthCheckApiV1ImmobilierContractsHealthGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: HealthCheckApiV1ImmobilierContractsHealthGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetContractsStatsApiV1ImmobilierContractsStatsGetUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/stats`
+}
+
+/**
+ * Statistiques des baux
+ * @summary Get Contracts Stats
+ */
+export const getContractsStatsApiV1ImmobilierContractsStatsGet = async ( options?: RequestInit): Promise<LeaseContractStatsResponse> => {
+
+  const res = await fetch(getGetContractsStatsApiV1ImmobilierContractsStatsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeaseContractStatsResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteContractApiV1ImmobilierContractsContractIdDeleteUrl = (contractId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/${contractId}`
+}
+
+/**
+ * Contract deletion is prohibited by the approved business decision.
+ * @summary Delete Contract
+ */
+export const deleteContractApiV1ImmobilierContractsContractIdDelete = async (contractId: string, options?: RequestInit): Promise<DeleteContractApiV1ImmobilierContractsContractIdDelete200> => {
+
+  const res = await fetch(getDeleteContractApiV1ImmobilierContractsContractIdDeleteUrl(contractId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteContractApiV1ImmobilierContractsContractIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetContractApiV1ImmobilierContractsContractIdGetUrl = (contractId: string,
+    params?: GetContractApiV1ImmobilierContractsContractIdGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/contracts/${contractId}?${stringifiedParams}` : `/api/v1/immobilier/contracts/${contractId}`
+}
+
+/**
+ * Récupère un bail par ID
+ * @summary Get Contract
+ */
+export const getContractApiV1ImmobilierContractsContractIdGet = async (contractId: string,
+    params?: GetContractApiV1ImmobilierContractsContractIdGetParams, options?: RequestInit): Promise<LeaseContractResponse> => {
+
+  const res = await fetch(getGetContractApiV1ImmobilierContractsContractIdGetUrl(contractId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateContractApiV1ImmobilierContractsContractIdPatchUrl = (contractId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/${contractId}`
+}
+
+/**
+ * Met à jour un bail
+ * @summary Update Contract
+ */
+export const updateContractApiV1ImmobilierContractsContractIdPatch = async (contractId: string,
+    leaseContractUpdate: LeaseContractUpdate, options?: RequestInit): Promise<LeaseContractResponse> => {
+
+  const res = await fetch(getUpdateContractApiV1ImmobilierContractsContractIdPatchUrl(contractId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leaseContractUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGenerateContractPaymentsApiV1ImmobilierContractsContractIdGeneratePaymentsPostUrl = (contractId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/${contractId}/generate-payments`
+}
+
+/**
+ * Génère les paiements mensuels de loyer pour un contrat actif.
+ * @summary Generate Contract Payments
+ */
+export const generateContractPaymentsApiV1ImmobilierContractsContractIdGeneratePaymentsPost = async (contractId: string, options?: RequestInit): Promise<GenerateContractPaymentsApiV1ImmobilierContractsContractIdGeneratePaymentsPost200> => {
+
+  const res = await fetch(getGenerateContractPaymentsApiV1ImmobilierContractsContractIdGeneratePaymentsPostUrl(contractId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: GenerateContractPaymentsApiV1ImmobilierContractsContractIdGeneratePaymentsPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRestoreContractApiV1ImmobilierContractsContractIdRestorePostUrl = (contractId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/${contractId}/restore`
+}
+
+/**
+ * Restaure un bail archivé
+ * @summary Restore Contract
+ */
+export const restoreContractApiV1ImmobilierContractsContractIdRestorePost = async (contractId: string, options?: RequestInit): Promise<LeaseContractResponse> => {
+
+  const res = await fetch(getRestoreContractApiV1ImmobilierContractsContractIdRestorePostUrl(contractId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getTerminateContractApiV1ImmobilierContractsContractIdTerminatePostUrl = (contractId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/contracts/${contractId}/terminate`
+}
+
+/**
+ * Termine un bail (passe à 'termine')
+ * @summary Terminate Contract
+ */
+export const terminateContractApiV1ImmobilierContractsContractIdTerminatePost = async (contractId: string, options?: RequestInit): Promise<LeaseContractResponse> => {
+
+  const res = await fetch(getTerminateContractApiV1ImmobilierContractsContractIdTerminatePostUrl(contractId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListPaymentsApiV1ImmobilierPaymentsGetUrl = (params?: ListPaymentsApiV1ImmobilierPaymentsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/payments?${stringifiedParams}` : `/api/v1/immobilier/payments`
+}
+
+/**
+ * Liste les paiements de loyer avec pagination
+ * @summary List Payments
+ */
+export const listPaymentsApiV1ImmobilierPaymentsGet = async (params?: ListPaymentsApiV1ImmobilierPaymentsGetParams, options?: RequestInit): Promise<PaginatedRentPaymentResponse> => {
+
+  const res = await fetch(getListPaymentsApiV1ImmobilierPaymentsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedRentPaymentResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreatePaymentApiV1ImmobilierPaymentsPostUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/payments`
+}
+
+/**
+ * Crée un nouveau paiement de loyer
+ * @summary Create Payment
+ */
+export const createPaymentApiV1ImmobilierPaymentsPost = async (rentPaymentCreate: RentPaymentCreate, options?: RequestInit): Promise<RentPaymentResponse> => {
+
+  const res = await fetch(getCreatePaymentApiV1ImmobilierPaymentsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rentPaymentCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getHealthCheckApiV1ImmobilierPaymentsHealthGetUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/payments/health`
+}
+
+/**
+ * @summary Health Check
+ */
+export const healthCheckApiV1ImmobilierPaymentsHealthGet = async ( options?: RequestInit): Promise<HealthCheckApiV1ImmobilierPaymentsHealthGet200> => {
+
+  const res = await fetch(getHealthCheckApiV1ImmobilierPaymentsHealthGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: HealthCheckApiV1ImmobilierPaymentsHealthGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetPaymentsStatsApiV1ImmobilierPaymentsStatsGetUrl = (params?: GetPaymentsStatsApiV1ImmobilierPaymentsStatsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/payments/stats?${stringifiedParams}` : `/api/v1/immobilier/payments/stats`
+}
+
+/**
+ * Statistiques des paiements de loyer
+ * @summary Get Payments Stats
+ */
+export const getPaymentsStatsApiV1ImmobilierPaymentsStatsGet = async (params?: GetPaymentsStatsApiV1ImmobilierPaymentsStatsGetParams, options?: RequestInit): Promise<RentPaymentStatsResponse> => {
+
+  const res = await fetch(getGetPaymentsStatsApiV1ImmobilierPaymentsStatsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RentPaymentStatsResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeletePaymentApiV1ImmobilierPaymentsPaymentIdDeleteUrl = (paymentId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/payments/${paymentId}`
+}
+
+/**
+ * Payments must be corrected with a reversal or credit note.
+ * @summary Delete Payment
+ */
+export const deletePaymentApiV1ImmobilierPaymentsPaymentIdDelete = async (paymentId: string, options?: RequestInit): Promise<DeletePaymentApiV1ImmobilierPaymentsPaymentIdDelete200> => {
+
+  const res = await fetch(getDeletePaymentApiV1ImmobilierPaymentsPaymentIdDeleteUrl(paymentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeletePaymentApiV1ImmobilierPaymentsPaymentIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetPaymentApiV1ImmobilierPaymentsPaymentIdGetUrl = (paymentId: string,
+    params?: GetPaymentApiV1ImmobilierPaymentsPaymentIdGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/payments/${paymentId}?${stringifiedParams}` : `/api/v1/immobilier/payments/${paymentId}`
+}
+
+/**
+ * Récupère un paiement par ID
+ * @summary Get Payment
+ */
+export const getPaymentApiV1ImmobilierPaymentsPaymentIdGet = async (paymentId: string,
+    params?: GetPaymentApiV1ImmobilierPaymentsPaymentIdGetParams, options?: RequestInit): Promise<RentPaymentResponse> => {
+
+  const res = await fetch(getGetPaymentApiV1ImmobilierPaymentsPaymentIdGetUrl(paymentId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdatePaymentApiV1ImmobilierPaymentsPaymentIdPatchUrl = (paymentId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/payments/${paymentId}`
+}
+
+/**
+ * Met à jour un paiement
+ * @summary Update Payment
+ */
+export const updatePaymentApiV1ImmobilierPaymentsPaymentIdPatch = async (paymentId: string,
+    rentPaymentUpdate: RentPaymentUpdate, options?: RequestInit): Promise<RentPaymentResponse> => {
+
+  const res = await fetch(getUpdatePaymentApiV1ImmobilierPaymentsPaymentIdPatchUrl(paymentId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(rentPaymentUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeliverDocumentApiV1ImmobilierPaymentsPaymentIdDeliverDocumentPostUrl = (paymentId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/payments/${paymentId}/deliver-document`
+}
+
+/**
+ * Marque qu'un document (quittance/reçu) a été délivré pour ce paiement
+ * @summary Deliver Document
+ */
+export const deliverDocumentApiV1ImmobilierPaymentsPaymentIdDeliverDocumentPost = async (paymentId: string,
+    deliverDocumentApiV1ImmobilierPaymentsPaymentIdDeliverDocumentPostBody: string, options?: RequestInit): Promise<RentPaymentResponse> => {
+
+  const res = await fetch(getDeliverDocumentApiV1ImmobilierPaymentsPaymentIdDeliverDocumentPostUrl(paymentId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deliverDocumentApiV1ImmobilierPaymentsPaymentIdDeliverDocumentPostBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRestorePaymentApiV1ImmobilierPaymentsPaymentIdRestorePostUrl = (paymentId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/payments/${paymentId}/restore`
+}
+
+/**
+ * Restaure un paiement archivé
+ * @summary Restore Payment
+ */
+export const restorePaymentApiV1ImmobilierPaymentsPaymentIdRestorePost = async (paymentId: string, options?: RequestInit): Promise<RentPaymentResponse> => {
+
+  const res = await fetch(getRestorePaymentApiV1ImmobilierPaymentsPaymentIdRestorePostUrl(paymentId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListPropertiesApiV1ImmobilierPropertiesGetUrl = (params?: ListPropertiesApiV1ImmobilierPropertiesGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/properties?${stringifiedParams}` : `/api/v1/immobilier/properties`
+}
+
+/**
+ * Liste les biens immobiliers avec pagination
+ * @summary List Properties
+ */
+export const listPropertiesApiV1ImmobilierPropertiesGet = async (params?: ListPropertiesApiV1ImmobilierPropertiesGetParams, options?: RequestInit): Promise<PaginatedPropertyResponse> => {
+
+  const res = await fetch(getListPropertiesApiV1ImmobilierPropertiesGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PaginatedPropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreatePropertyApiV1ImmobilierPropertiesPostUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/properties`
+}
+
+/**
+ * Crée un nouveau bien immobilier
+ * @summary Create Property
+ */
+export const createPropertyApiV1ImmobilierPropertiesPost = async (propertyCreate: PropertyCreate, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getCreatePropertyApiV1ImmobilierPropertiesPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(propertyCreate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getHealthCheckApiV1ImmobilierPropertiesHealthGetUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/properties/health`
+}
+
+/**
+ * @summary Health Check
+ */
+export const healthCheckApiV1ImmobilierPropertiesHealthGet = async ( options?: RequestInit): Promise<HealthCheckApiV1ImmobilierPropertiesHealthGet200> => {
+
+  const res = await fetch(getHealthCheckApiV1ImmobilierPropertiesHealthGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: HealthCheckApiV1ImmobilierPropertiesHealthGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetPropertiesStatsApiV1ImmobilierPropertiesStatsGetUrl = () => {
+
+
+
+
+  return `/api/v1/immobilier/properties/stats`
+}
+
+/**
+ * Statistiques des biens immobiliers
+ * @summary Get Properties Stats
+ */
+export const getPropertiesStatsApiV1ImmobilierPropertiesStatsGet = async ( options?: RequestInit): Promise<PropertyStatsResponse> => {
+
+  const res = await fetch(getGetPropertiesStatsApiV1ImmobilierPropertiesStatsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyStatsResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeletePropertyApiV1ImmobilierPropertiesPropertyIdDeleteUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}`
+}
+
+/**
+ * Deletion is disabled until a reasoned archive is available.
+ * @summary Delete Property
+ */
+export const deletePropertyApiV1ImmobilierPropertiesPropertyIdDelete = async (propertyId: string, options?: RequestInit): Promise<DeletePropertyApiV1ImmobilierPropertiesPropertyIdDelete200> => {
+
+  const res = await fetch(getDeletePropertyApiV1ImmobilierPropertiesPropertyIdDeleteUrl(propertyId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeletePropertyApiV1ImmobilierPropertiesPropertyIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetPropertyApiV1ImmobilierPropertiesPropertyIdGetUrl = (propertyId: string,
+    params?: GetPropertyApiV1ImmobilierPropertiesPropertyIdGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/immobilier/properties/${propertyId}?${stringifiedParams}` : `/api/v1/immobilier/properties/${propertyId}`
+}
+
+/**
+ * Récupère un bien immobilier par ID
+ * @summary Get Property
+ */
+export const getPropertyApiV1ImmobilierPropertiesPropertyIdGet = async (propertyId: string,
+    params?: GetPropertyApiV1ImmobilierPropertiesPropertyIdGetParams, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getGetPropertyApiV1ImmobilierPropertiesPropertyIdGetUrl(propertyId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdatePropertyApiV1ImmobilierPropertiesPropertyIdPatchUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}`
+}
+
+/**
+ * Met à jour un bien immobilier
+ * @summary Update Property
+ */
+export const updatePropertyApiV1ImmobilierPropertiesPropertyIdPatch = async (propertyId: string,
+    propertyUpdate: PropertyUpdate, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getUpdatePropertyApiV1ImmobilierPropertiesPropertyIdPatchUrl(propertyId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(propertyUpdate)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getVerifyPropertyLocalityApiV1ImmobilierPropertiesPropertyIdLocaliteVerificationPostUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}/localite/verification`
+}
+
+/**
+ * Valide une localité après contrôle du justificatif et du code ANStat.
+ * @summary Verify Property Locality
+ */
+export const verifyPropertyLocalityApiV1ImmobilierPropertiesPropertyIdLocaliteVerificationPost = async (propertyId: string,
+    propertyLocalityVerification: PropertyLocalityVerification, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getVerifyPropertyLocalityApiV1ImmobilierPropertiesPropertyIdLocaliteVerificationPostUrl(propertyId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(propertyLocalityVerification)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getPublishPropertyApiV1ImmobilierPropertiesPropertyIdPublishPostUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}/publish`
+}
+
+/**
+ * @summary Publish Property
+ */
+export const publishPropertyApiV1ImmobilierPropertiesPropertyIdPublishPost = async (propertyId: string, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getPublishPropertyApiV1ImmobilierPropertiesPropertyIdPublishPostUrl(propertyId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRestorePropertyApiV1ImmobilierPropertiesPropertyIdRestorePostUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}/restore`
+}
+
+/**
+ * Restaure un bien immobilier archivé
+ * @summary Restore Property
+ */
+export const restorePropertyApiV1ImmobilierPropertiesPropertyIdRestorePost = async (propertyId: string, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getRestorePropertyApiV1ImmobilierPropertiesPropertyIdRestorePostUrl(propertyId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getTransitionPropertyApiV1ImmobilierPropertiesPropertyIdTransitionPostUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}/transition`
+}
+
+/**
+ * Applique une transition opérationnelle via la matrice métier SQL.
+ * @summary Transition Property
+ */
+export const transitionPropertyApiV1ImmobilierPropertiesPropertyIdTransitionPost = async (propertyId: string,
+    propertyTransition: PropertyTransition, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getTransitionPropertyApiV1ImmobilierPropertiesPropertyIdTransitionPostUrl(propertyId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(propertyTransition)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUnpublishPropertyApiV1ImmobilierPropertiesPropertyIdUnpublishPostUrl = (propertyId: string,) => {
+
+
+
+
+  return `/api/v1/immobilier/properties/${propertyId}/unpublish`
+}
+
+/**
+ * @summary Unpublish Property
+ */
+export const unpublishPropertyApiV1ImmobilierPropertiesPropertyIdUnpublishPost = async (propertyId: string, options?: RequestInit): Promise<PropertyResponse> => {
+
+  const res = await fetch(getUnpublishPropertyApiV1ImmobilierPropertiesPropertyIdUnpublishPostUrl(propertyId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PropertyResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListLeadsApiV1LeadsGetUrl = (params?: ListLeadsApiV1LeadsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/leads?${stringifiedParams}` : `/api/v1/leads`
+}
+
+/**
+ * Liste les leads (entités de type lead)
+ * @summary List Leads
+ */
+export const listLeadsApiV1LeadsGet = async (params?: ListLeadsApiV1LeadsGetParams, options?: RequestInit): Promise<LeadResponse[]> => {
+
+  const res = await fetch(getListLeadsApiV1LeadsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeadResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateLeadApiV1LeadsPostUrl = () => {
+
+
+
+
+  return `/api/v1/leads`
+}
+
+/**
+ * Create a new lead
+ * @summary Create Lead
+ */
+export const createLeadApiV1LeadsPost = async (leadCreateRequest: LeadCreateRequest, options?: RequestInit): Promise<LeadResponse> => {
+
+  const res = await fetch(getCreateLeadApiV1LeadsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leadCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeadResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetAutomationRulesApiV1LeadsAutomationRulesGetUrl = () => {
+
+
+
+
+  return `/api/v1/leads/automation/rules`
+}
+
+/**
+ * Get all automation rules
+ * @summary Get Automation Rules
+ */
+export const getAutomationRulesApiV1LeadsAutomationRulesGet = async ( options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getGetAutomationRulesApiV1LeadsAutomationRulesGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getToggleAutomationRuleApiV1LeadsAutomationRulesRuleIdTogglePostUrl = (ruleId: string,) => {
+
+
+
+
+  return `/api/v1/leads/automation/rules/${ruleId}/toggle`
+}
+
+/**
+ * Toggle an automation rule on/off
+ * @summary Toggle Automation Rule
+ */
+export const toggleAutomationRuleApiV1LeadsAutomationRulesRuleIdTogglePost = async (ruleId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getToggleAutomationRuleApiV1LeadsAutomationRulesRuleIdTogglePostUrl(ruleId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListCampaignsApiV1LeadsCampaignsGetUrl = (params?: ListCampaignsApiV1LeadsCampaignsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/leads/campaigns?${stringifiedParams}` : `/api/v1/leads/campaigns`
+}
+
+/**
+ * List all lead campaigns
+ * @summary List Campaigns
+ */
+export const listCampaignsApiV1LeadsCampaignsGet = async (params?: ListCampaignsApiV1LeadsCampaignsGetParams, options?: RequestInit): Promise<ListCampaignsApiV1LeadsCampaignsGet200> => {
+
+  const res = await fetch(getListCampaignsApiV1LeadsCampaignsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ListCampaignsApiV1LeadsCampaignsGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateCampaignApiV1LeadsCampaignsPostUrl = () => {
+
+
+
+
+  return `/api/v1/leads/campaigns`
+}
+
+/**
+ * Create a new lead campaign
+ * @summary Create Campaign
+ */
+export const createCampaignApiV1LeadsCampaignsPost = async (campaignCreateRequest: CampaignCreateRequest, options?: RequestInit): Promise<CreateCampaignApiV1LeadsCampaignsPost201> => {
+
+  const res = await fetch(getCreateCampaignApiV1LeadsCampaignsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(campaignCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: CreateCampaignApiV1LeadsCampaignsPost201 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteCampaignApiV1LeadsCampaignsCampaignIdDeleteUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/v1/leads/campaigns/${campaignId}`
+}
+
+/**
+ * Delete a campaign
+ * @summary Delete Campaign
+ */
+export const deleteCampaignApiV1LeadsCampaignsCampaignIdDelete = async (campaignId: string, options?: RequestInit): Promise<DeleteCampaignApiV1LeadsCampaignsCampaignIdDelete200> => {
+
+  const res = await fetch(getDeleteCampaignApiV1LeadsCampaignsCampaignIdDeleteUrl(campaignId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteCampaignApiV1LeadsCampaignsCampaignIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetCampaignApiV1LeadsCampaignsCampaignIdGetUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/v1/leads/campaigns/${campaignId}`
+}
+
+/**
+ * Get a campaign by ID
+ * @summary Get Campaign
+ */
+export const getCampaignApiV1LeadsCampaignsCampaignIdGet = async (campaignId: string, options?: RequestInit): Promise<GetCampaignApiV1LeadsCampaignsCampaignIdGet200> => {
+
+  const res = await fetch(getGetCampaignApiV1LeadsCampaignsCampaignIdGetUrl(campaignId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: GetCampaignApiV1LeadsCampaignsCampaignIdGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateCampaignApiV1LeadsCampaignsCampaignIdPatchUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/v1/leads/campaigns/${campaignId}`
+}
+
+/**
+ * Update a campaign
+ * @summary Update Campaign
+ */
+export const updateCampaignApiV1LeadsCampaignsCampaignIdPatch = async (campaignId: string,
+    campaignUpdateRequest: CampaignUpdateRequest, options?: RequestInit): Promise<UpdateCampaignApiV1LeadsCampaignsCampaignIdPatch200> => {
+
+  const res = await fetch(getUpdateCampaignApiV1LeadsCampaignsCampaignIdPatchUrl(campaignId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(campaignUpdateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: UpdateCampaignApiV1LeadsCampaignsCampaignIdPatch200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getPreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPostUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/v1/leads/campaigns/${campaignId}/preview`
+}
+
+/**
+ * Preview leads that would be targeted by the campaign
+ * @summary Preview Campaign Leads
+ */
+export const previewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost = async (campaignId: string, options?: RequestInit): Promise<PreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost200> => {
+
+  const res = await fetch(getPreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPostUrl(campaignId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPostUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/v1/leads/campaigns/${campaignId}/process`
+}
+
+/**
+ * Process a campaign (send messages to leads)
+ * This runs as a background task
+ * @summary Process Campaign
+ */
+export const processCampaignApiV1LeadsCampaignsCampaignIdProcessPost = async (campaignId: string, options?: RequestInit): Promise<ProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPost200> => {
+
+  const res = await fetch(getProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPostUrl(campaignId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGetUrl = (campaignId: string,) => {
+
+
+
+
+  return `/api/v1/leads/campaigns/${campaignId}/stats`
+}
+
+/**
+ * Get campaign processing statistics
+ * @summary Get Campaign Stats
+ */
+export const getCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet = async (campaignId: string, options?: RequestInit): Promise<GetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet200> => {
+
+  const res = await fetch(getGetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGetUrl(campaignId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: GetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCaptureLeadApiV1LeadsCapturePostUrl = () => {
+
+
+
+
+  return `/api/v1/leads/capture`
+}
+
+/**
+ * Administrative capture compatibility route; public forms use site inquiry.
+ * @summary Capture Lead
+ */
+export const captureLeadApiV1LeadsCapturePost = async (leadCaptureRequest: LeadCaptureRequest, options?: RequestInit): Promise<CaptureLeadApiV1LeadsCapturePost200> => {
+
+  const res = await fetch(getCaptureLeadApiV1LeadsCapturePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leadCaptureRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: CaptureLeadApiV1LeadsCapturePost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchLeadsSuggestApiV1LeadsSearchSuggestGetUrl = (params: SearchLeadsSuggestApiV1LeadsSearchSuggestGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/leads/search/suggest?${stringifiedParams}` : `/api/v1/leads/search/suggest`
+}
+
+/**
+ * Suggested search for lead autocompletion
+ * @summary Search Leads Suggest
+ */
+export const searchLeadsSuggestApiV1LeadsSearchSuggestGet = async (params: SearchLeadsSuggestApiV1LeadsSearchSuggestGetParams, options?: RequestInit): Promise<LeadResponse[]> => {
+
+  const res = await fetch(getSearchLeadsSuggestApiV1LeadsSearchSuggestGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeadResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteLeadApiV1LeadsLeadIdDeleteUrl = (leadId: string,) => {
+
+
+
+
+  return `/api/v1/leads/${leadId}`
+}
+
+/**
+ * Delete a lead (soft delete)
+ * @summary Delete Lead
+ */
+export const deleteLeadApiV1LeadsLeadIdDelete = async (leadId: string, options?: RequestInit): Promise<DeleteLeadApiV1LeadsLeadIdDelete200> => {
+
+  const res = await fetch(getDeleteLeadApiV1LeadsLeadIdDeleteUrl(leadId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteLeadApiV1LeadsLeadIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetLeadApiV1LeadsLeadIdGetUrl = (leadId: string,) => {
+
+
+
+
+  return `/api/v1/leads/${leadId}`
+}
+
+/**
+ * Retrieve a lead by ID
+ * @summary Get Lead
+ */
+export const getLeadApiV1LeadsLeadIdGet = async (leadId: string, options?: RequestInit): Promise<LeadResponse> => {
+
+  const res = await fetch(getGetLeadApiV1LeadsLeadIdGetUrl(leadId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeadResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateLeadApiV1LeadsLeadIdPatchUrl = (leadId: string,) => {
+
+
+
+
+  return `/api/v1/leads/${leadId}`
+}
+
+/**
+ * Update a lead
+ * @summary Update Lead
+ */
+export const updateLeadApiV1LeadsLeadIdPatch = async (leadId: string,
+    leadUpdateRequest: LeadUpdateRequest, options?: RequestInit): Promise<LeadResponse> => {
+
+  const res = await fetch(getUpdateLeadApiV1LeadsLeadIdPatchUrl(leadId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(leadUpdateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: LeadResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getEvaluateLeadAutomationApiV1LeadsLeadIdEvaluateAutomationPostUrl = (leadId: string,) => {
+
+
+
+
+  return `/api/v1/leads/${leadId}/evaluate-automation`
+}
+
+/**
+ * Evaluate automation rules for a specific lead
+ * @summary Evaluate Lead Automation
+ */
+export const evaluateLeadAutomationApiV1LeadsLeadIdEvaluateAutomationPost = async (leadId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getEvaluateLeadAutomationApiV1LeadsLeadIdEvaluateAutomationPostUrl(leadId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListMediaApiV1MediaGetUrl = (params?: ListMediaApiV1MediaGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/media?${stringifiedParams}` : `/api/v1/media`
+}
+
+/**
+ * @summary List Media
+ */
+export const listMediaApiV1MediaGet = async (params?: ListMediaApiV1MediaGetParams, options?: RequestInit): Promise<MediaResponse[]> => {
+
+  const res = await fetch(getListMediaApiV1MediaGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUploadMediaApiV1MediaPostUrl = () => {
+
+
+
+
+  return `/api/v1/media`
+}
+
+/**
+ * @summary Upload Media
+ */
+export const uploadMediaApiV1MediaPost = async (bodyUploadMediaApiV1MediaPost: BodyUploadMediaApiV1MediaPost, options?: RequestInit): Promise<MediaResponse> => {
+    const formData = new FormData();
+if(bodyUploadMediaApiV1MediaPost.alt_text !== undefined) {
+ formData.append(`alt_text`, bodyUploadMediaApiV1MediaPost.alt_text);
+ }
+if(bodyUploadMediaApiV1MediaPost.category !== undefined) {
+ formData.append(`category`, bodyUploadMediaApiV1MediaPost.category);
+ }
+if(bodyUploadMediaApiV1MediaPost.description !== undefined) {
+ formData.append(`description`, bodyUploadMediaApiV1MediaPost.description);
+ }
+formData.append(`file`, bodyUploadMediaApiV1MediaPost.file);
+if(bodyUploadMediaApiV1MediaPost.metadata !== undefined && bodyUploadMediaApiV1MediaPost.metadata !== null) {
+ formData.append(`metadata`, bodyUploadMediaApiV1MediaPost.metadata);
+ }
+if(bodyUploadMediaApiV1MediaPost.tags !== undefined && bodyUploadMediaApiV1MediaPost.tags !== null) {
+ formData.append(`tags`, bodyUploadMediaApiV1MediaPost.tags);
+ }
+
+  const res = await fetch(getUploadMediaApiV1MediaPostUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListMediaAuditLogsApiV1MediaAuditGetUrl = (params?: ListMediaAuditLogsApiV1MediaAuditGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/media/audit?${stringifiedParams}` : `/api/v1/media/audit`
+}
+
+/**
+ * @summary List Media Audit Logs
+ */
+export const listMediaAuditLogsApiV1MediaAuditGet = async (params?: ListMediaAuditLogsApiV1MediaAuditGetParams, options?: RequestInit): Promise<MediaAuditLogResponse[]> => {
+
+  const res = await fetch(getListMediaAuditLogsApiV1MediaAuditGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaAuditLogResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateMediaAuditLogApiV1MediaAuditPostUrl = () => {
+
+
+
+
+  return `/api/v1/media/audit`
+}
+
+/**
+ * @summary Create Media Audit Log
+ */
+export const createMediaAuditLogApiV1MediaAuditPost = async (mediaAuditLogCreateRequest: MediaAuditLogCreateRequest, options?: RequestInit): Promise<MediaAuditLogResponse> => {
+
+  const res = await fetch(getCreateMediaAuditLogApiV1MediaAuditPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mediaAuditLogCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaAuditLogResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListBrandAssetsApiV1MediaBrandAssetsGetUrl = () => {
+
+
+
+
+  return `/api/v1/media/brand-assets`
+}
+
+/**
+ * @summary List Brand Assets
+ */
+export const listBrandAssetsApiV1MediaBrandAssetsGet = async ( options?: RequestInit): Promise<MediaResponse[]> => {
+
+  const res = await fetch(getListBrandAssetsApiV1MediaBrandAssetsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListMediaUsageApiV1MediaUsageGetUrl = (params?: ListMediaUsageApiV1MediaUsageGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/media/usage?${stringifiedParams}` : `/api/v1/media/usage`
+}
+
+/**
+ * @summary List Media Usage
+ */
+export const listMediaUsageApiV1MediaUsageGet = async (params?: ListMediaUsageApiV1MediaUsageGetParams, options?: RequestInit): Promise<(MediaResponse | MediaUsageResponse)[]> => {
+
+  const res = await fetch(getListMediaUsageApiV1MediaUsageGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: (MediaResponse | MediaUsageResponse)[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateMediaUsageApiV1MediaUsagePostUrl = () => {
+
+
+
+
+  return `/api/v1/media/usage`
+}
+
+/**
+ * @summary Create Media Usage
+ */
+export const createMediaUsageApiV1MediaUsagePost = async (mediaUsageCreateRequest: MediaUsageCreateRequest, options?: RequestInit): Promise<MediaUsageResponse> => {
+
+  const res = await fetch(getCreateMediaUsageApiV1MediaUsagePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(mediaUsageCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaUsageResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteMediaUsageApiV1MediaUsageUsageIdDeleteUrl = (usageId: string,) => {
+
+
+
+
+  return `/api/v1/media/usage/${usageId}`
+}
+
+/**
+ * @summary Delete Media Usage
+ */
+export const deleteMediaUsageApiV1MediaUsageUsageIdDelete = async (usageId: string, options?: RequestInit): Promise<DeleteMediaUsageApiV1MediaUsageUsageIdDelete200> => {
+
+  const res = await fetch(getDeleteMediaUsageApiV1MediaUsageUsageIdDeleteUrl(usageId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteMediaUsageApiV1MediaUsageUsageIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteMediaApiV1MediaMediaIdDeleteUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}`
+}
+
+/**
+ * @summary Delete Media
+ */
+export const deleteMediaApiV1MediaMediaIdDelete = async (mediaId: string, options?: RequestInit): Promise<MediaDeleteResponse> => {
+
+  const res = await fetch(getDeleteMediaApiV1MediaMediaIdDeleteUrl(mediaId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaDeleteResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetMediaApiV1MediaMediaIdGetUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}`
+}
+
+/**
+ * @summary Get Media
+ */
+export const getMediaApiV1MediaMediaIdGet = async (mediaId: string, options?: RequestInit): Promise<MediaResponse> => {
+
+  const res = await fetch(getGetMediaApiV1MediaMediaIdGetUrl(mediaId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateMediaApiV1MediaMediaIdPatchUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}`
+}
+
+/**
+ * @summary Update Media
+ */
+export const updateMediaApiV1MediaMediaIdPatch = async (mediaId: string,
+    updateMediaApiV1MediaMediaIdPatchBody: UpdateMediaApiV1MediaMediaIdPatchBody, options?: RequestInit): Promise<MediaResponse> => {
+
+  const res = await fetch(getUpdateMediaApiV1MediaMediaIdPatchUrl(mediaId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateMediaApiV1MediaMediaIdPatchBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getPurgeMediaApiV1MediaMediaIdPurgeDeleteUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}/purge`
+}
+
+/**
+ * @summary Purge Media
+ */
+export const purgeMediaApiV1MediaMediaIdPurgeDelete = async (mediaId: string, options?: RequestInit): Promise<MediaPurgeResponse> => {
+
+  const res = await fetch(getPurgeMediaApiV1MediaMediaIdPurgeDeleteUrl(mediaId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaPurgeResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getReplaceMediaApiV1MediaMediaIdReplacePostUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}/replace`
+}
+
+/**
+ * @summary Replace Media
+ */
+export const replaceMediaApiV1MediaMediaIdReplacePost = async (mediaId: string,
+    bodyReplaceMediaApiV1MediaMediaIdReplacePost: BodyReplaceMediaApiV1MediaMediaIdReplacePost, options?: RequestInit): Promise<MediaResponse> => {
+    const formData = new FormData();
+if(bodyReplaceMediaApiV1MediaMediaIdReplacePost.alt_text !== undefined) {
+ formData.append(`alt_text`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.alt_text);
+ }
+if(bodyReplaceMediaApiV1MediaMediaIdReplacePost.category !== undefined) {
+ formData.append(`category`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.category);
+ }
+if(bodyReplaceMediaApiV1MediaMediaIdReplacePost.description !== undefined) {
+ formData.append(`description`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.description);
+ }
+formData.append(`file`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.file);
+if(bodyReplaceMediaApiV1MediaMediaIdReplacePost.metadata !== undefined && bodyReplaceMediaApiV1MediaMediaIdReplacePost.metadata !== null) {
+ formData.append(`metadata`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.metadata);
+ }
+if(bodyReplaceMediaApiV1MediaMediaIdReplacePost.tags !== undefined && bodyReplaceMediaApiV1MediaMediaIdReplacePost.tags !== null) {
+ formData.append(`tags`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.tags);
+ }
+
+  const res = await fetch(getReplaceMediaApiV1MediaMediaIdReplacePostUrl(mediaId),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getRestoreMediaApiV1MediaMediaIdRestorePostUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}/restore`
+}
+
+/**
+ * @summary Restore Media
+ */
+export const restoreMediaApiV1MediaMediaIdRestorePost = async (mediaId: string, options?: RequestInit): Promise<MediaResponse> => {
+
+  const res = await fetch(getRestoreMediaApiV1MediaMediaIdRestorePostUrl(mediaId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: MediaResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListMediaVersionsApiV1MediaMediaIdVersionsGetUrl = (mediaId: string,) => {
+
+
+
+
+  return `/api/v1/media/${mediaId}/versions`
+}
+
+/**
+ * @summary List Media Versions
+ */
+export const listMediaVersionsApiV1MediaMediaIdVersionsGet = async (mediaId: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getListMediaVersionsApiV1MediaMediaIdVersionsGetUrl(mediaId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getPublishMessageApiV1MessagesDirectionMessageIdPublishPatchUrl = (messageId: string,) => {
+
+
+
+
+  return `/api/v1/messages-direction/${messageId}/publish`
+}
+
+/**
+ * Publie un message direction (statut brouillon → envoyé). Réservé aux admins.
+ * @summary Publish Message
+ */
+export const publishMessageApiV1MessagesDirectionMessageIdPublishPatch = async (messageId: string, options?: RequestInit): Promise<PublishMessageApiV1MessagesDirectionMessageIdPublishPatch200> => {
+
+  const res = await fetch(getPublishMessageApiV1MessagesDirectionMessageIdPublishPatchUrl(messageId),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PublishMessageApiV1MessagesDirectionMessageIdPublishPatch200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSendWhatsappApiV1NotificationsWhatsappSendPostUrl = () => {
+
+
+
+
+  return `/api/v1/notifications/whatsapp/send`
+}
+
+/**
+ * Envoie un message WhatsApp via le fournisseur configuré côté serveur.
+ *
+ * Configuration attendue (variables d'environnement):
+ * - WHATSAPP_PROVIDER: callmebot | twilio | messagebird | whatsapp_business_api
+ * - CALLMEBOT_API_KEY (si provider=callmebot)
+ * - TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN (si twilio)
+ * - MESSAGEBIRD_API_KEY (si messagebird)
+ * - WHATSAPP_BUSINESS_TOKEN / WHATSAPP_BUSINESS_NUMBER (si whatsapp_business_api)
+ * @summary Send Whatsapp
+ */
+export const sendWhatsappApiV1NotificationsWhatsappSendPost = async (whatsAppPayload: WhatsAppPayload, options?: RequestInit): Promise<SendWhatsappApiV1NotificationsWhatsappSendPost200> => {
+
+  const res = await fetch(getSendWhatsappApiV1NotificationsWhatsappSendPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(whatsAppPayload)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SendWhatsappApiV1NotificationsWhatsappSendPost200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -760,6 +6808,838 @@ export const publishPageLayoutApiV1PageLayoutsPageSlugPublishPatch = async (page
 
 
 
+export const getListProductsApiV1ProductsGetUrl = () => {
+
+
+
+
+  return `/api/v1/products`
+}
+
+/**
+ * @summary List Products
+ */
+export const listProductsApiV1ProductsGet = async ( options?: RequestInit): Promise<ProductResponse[]> => {
+
+  const res = await fetch(getListProductsApiV1ProductsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProductResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateProductApiV1ProductsPostUrl = () => {
+
+
+
+
+  return `/api/v1/products`
+}
+
+/**
+ * @summary Create Product
+ */
+export const createProductApiV1ProductsPost = async (productCreateRequest: ProductCreateRequest, options?: RequestInit): Promise<ProductResponse> => {
+
+  const res = await fetch(getCreateProductApiV1ProductsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(productCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProductResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteProductApiV1ProductsProductIdDeleteUrl = (productId: string,) => {
+
+
+
+
+  return `/api/v1/products/${productId}`
+}
+
+/**
+ * @summary Delete Product
+ */
+export const deleteProductApiV1ProductsProductIdDelete = async (productId: string, options?: RequestInit): Promise<DeleteProductApiV1ProductsProductIdDelete200> => {
+
+  const res = await fetch(getDeleteProductApiV1ProductsProductIdDeleteUrl(productId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteProductApiV1ProductsProductIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateProductApiV1ProductsProductIdPatchUrl = (productId: string,) => {
+
+
+
+
+  return `/api/v1/products/${productId}`
+}
+
+/**
+ * @summary Update Product
+ */
+export const updateProductApiV1ProductsProductIdPatch = async (productId: string,
+    updateProductApiV1ProductsProductIdPatchBody: UpdateProductApiV1ProductsProductIdPatchBody, options?: RequestInit): Promise<ProductResponse> => {
+
+  const res = await fetch(getUpdateProductApiV1ProductsProductIdPatchUrl(productId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateProductApiV1ProductsProductIdPatchBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProductResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListProjectsApiV1ProjectsGetUrl = () => {
+
+
+
+
+  return `/api/v1/projects`
+}
+
+/**
+ * @summary List Projects
+ */
+export const listProjectsApiV1ProjectsGet = async ( options?: RequestInit): Promise<ProjectResponse[]> => {
+
+  const res = await fetch(getListProjectsApiV1ProjectsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProjectResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateProjectApiV1ProjectsPostUrl = () => {
+
+
+
+
+  return `/api/v1/projects`
+}
+
+/**
+ * @summary Create Project
+ */
+export const createProjectApiV1ProjectsPost = async (projectCreateRequest: ProjectCreateRequest, options?: RequestInit): Promise<ProjectResponse> => {
+
+  const res = await fetch(getCreateProjectApiV1ProjectsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(projectCreateRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProjectResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteProjectApiV1ProjectsProjectIdDeleteUrl = (projectId: string,) => {
+
+
+
+
+  return `/api/v1/projects/${projectId}`
+}
+
+/**
+ * @summary Delete Project
+ */
+export const deleteProjectApiV1ProjectsProjectIdDelete = async (projectId: string, options?: RequestInit): Promise<DeleteProjectApiV1ProjectsProjectIdDelete200> => {
+
+  const res = await fetch(getDeleteProjectApiV1ProjectsProjectIdDeleteUrl(projectId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteProjectApiV1ProjectsProjectIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpdateProjectApiV1ProjectsProjectIdPatchUrl = (projectId: string,) => {
+
+
+
+
+  return `/api/v1/projects/${projectId}`
+}
+
+/**
+ * @summary Update Project
+ */
+export const updateProjectApiV1ProjectsProjectIdPatch = async (projectId: string,
+    updateProjectApiV1ProjectsProjectIdPatchBody: UpdateProjectApiV1ProjectsProjectIdPatchBody, options?: RequestInit): Promise<ProjectResponse> => {
+
+  const res = await fetch(getUpdateProjectApiV1ProjectsProjectIdPatchUrl(projectId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateProjectApiV1ProjectsProjectIdPatchBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ProjectResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getInvokeRpcApiV1RpcNamePostUrl = (name: string,) => {
+
+
+
+
+  return `/api/v1/rpc/${name}`
+}
+
+/**
+ * @summary Invoke Rpc
+ */
+export const invokeRpcApiV1RpcNamePost = async (name: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getInvokeRpcApiV1RpcNamePostUrl(name),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListSettingsApiV1SettingsGetUrl = () => {
+
+
+
+
+  return `/api/v1/settings`
+}
+
+/**
+ * Liste tous les paramètres d'application
+ * @summary List Settings
+ */
+export const listSettingsApiV1SettingsGet = async ( options?: RequestInit): Promise<SettingsResponse[]> => {
+
+  const res = await fetch(getListSettingsApiV1SettingsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpsertSettingsApiV1SettingsPostUrl = () => {
+
+
+
+
+  return `/api/v1/settings`
+}
+
+/**
+ * Crée ou met à jour des paramètres.
+ * Supporte deux formats:
+ * - Bulk: { "items": [{ "key": "...", "value": "..." }, ...] }
+ * - Single: { "key": "...", "value": "..." }
+ * @summary Upsert Settings
+ */
+export const upsertSettingsApiV1SettingsPost = async (settingsBulkRequestSettingKeyRequest: SettingsBulkRequest | SettingKeyRequest, options?: RequestInit): Promise<SettingsOperationResponse> => {
+
+  const res = await fetch(getUpsertSettingsApiV1SettingsPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(settingsBulkRequestSettingKeyRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsOperationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListSettingsAuditApiV1SettingsAuditGetUrl = (params?: ListSettingsAuditApiV1SettingsAuditGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/settings/audit?${stringifiedParams}` : `/api/v1/settings/audit`
+}
+
+/**
+ * Récupère l'historique d'audit des paramètres
+ * @summary List Settings Audit
+ */
+export const listSettingsAuditApiV1SettingsAuditGet = async (params?: ListSettingsAuditApiV1SettingsAuditGetParams, options?: RequestInit): Promise<SettingsAuditResponse[]> => {
+
+  const res = await fetch(getListSettingsAuditApiV1SettingsAuditGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsAuditResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListSettingsByCategoryApiV1SettingsCategoryCategoryGetUrl = (category: string,) => {
+
+
+
+
+  return `/api/v1/settings/category/${category}`
+}
+
+/**
+ * Liste les paramètres par catégorie
+ * @summary List Settings By Category
+ */
+export const listSettingsByCategoryApiV1SettingsCategoryCategoryGet = async (category: string, options?: RequestInit): Promise<SettingsResponse[]> => {
+
+  const res = await fetch(getListSettingsByCategoryApiV1SettingsCategoryCategoryGetUrl(category),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetSettingsForFrontendApiV1SettingsFrontendGetUrl = () => {
+
+
+
+
+  return `/api/v1/settings/frontend`
+}
+
+/**
+ * Retourne les paramètres dans le format attendu par le frontend (BrandSettings)
+ * @summary Get Settings For Frontend
+ */
+export const getSettingsForFrontendApiV1SettingsFrontendGet = async ( options?: RequestInit): Promise<GetSettingsForFrontendApiV1SettingsFrontendGet200> => {
+
+  const res = await fetch(getGetSettingsForFrontendApiV1SettingsFrontendGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: GetSettingsForFrontendApiV1SettingsFrontendGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListPublicSettingsApiV1SettingsPublicGetUrl = () => {
+
+
+
+
+  return `/api/v1/settings/public`
+}
+
+/**
+ * Liste uniquement les paramètres publics (is_public=true)
+ * @summary List Public Settings
+ */
+export const listPublicSettingsApiV1SettingsPublicGet = async ( options?: RequestInit): Promise<SettingsResponse[]> => {
+
+  const res = await fetch(getListPublicSettingsApiV1SettingsPublicGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetSettingsWhitelistApiV1SettingsWhitelistGetUrl = () => {
+
+
+
+
+  return `/api/v1/settings/whitelist`
+}
+
+/**
+ * Retourne la whitelist des clés autorisées avec leur configuration
+ * @summary Get Settings Whitelist
+ */
+export const getSettingsWhitelistApiV1SettingsWhitelistGet = async ( options?: RequestInit): Promise<GetSettingsWhitelistApiV1SettingsWhitelistGet200> => {
+
+  const res = await fetch(getGetSettingsWhitelistApiV1SettingsWhitelistGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: GetSettingsWhitelistApiV1SettingsWhitelistGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteSettingApiV1SettingsKeyDeleteUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/settings/${key}`
+}
+
+/**
+ * Application settings cannot be physically deleted.
+ * @summary Delete Setting
+ */
+export const deleteSettingApiV1SettingsKeyDelete = async (key: string, options?: RequestInit): Promise<SettingsOperationResponse> => {
+
+  const res = await fetch(getDeleteSettingApiV1SettingsKeyDeleteUrl(key),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsOperationResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetSettingApiV1SettingsKeyGetUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/settings/${key}`
+}
+
+/**
+ * Récupère un paramètre par sa clé
+ * @summary Get Setting
+ */
+export const getSettingApiV1SettingsKeyGet = async (key: string, options?: RequestInit): Promise<SettingsResponse> => {
+
+  const res = await fetch(getGetSettingApiV1SettingsKeyGetUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SettingsResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListSiteContentApiV1SiteContentGetUrl = () => {
+
+
+
+
+  return `/api/v1/site-content`
+}
+
+/**
+ * @summary List Site Content
+ */
+export const listSiteContentApiV1SiteContentGet = async ( options?: RequestInit): Promise<SiteContentRow[]> => {
+
+  const res = await fetch(getListSiteContentApiV1SiteContentGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SiteContentRow[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getUpsertSiteContentApiV1SiteContentPostUrl = () => {
+
+
+
+
+  return `/api/v1/site-content`
+}
+
+/**
+ * @summary Upsert Site Content
+ */
+export const upsertSiteContentApiV1SiteContentPost = async (siteContentRow: SiteContentRow, options?: RequestInit): Promise<UpsertSiteContentApiV1SiteContentPost200> => {
+
+  const res = await fetch(getUpsertSiteContentApiV1SiteContentPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(siteContentRow)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: UpsertSiteContentApiV1SiteContentPost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteSiteContentApiV1SiteContentContentIdDeleteUrl = (contentId: string,) => {
+
+
+
+
+  return `/api/v1/site-content/${contentId}`
+}
+
+/**
+ * @summary Delete Site Content
+ */
+export const deleteSiteContentApiV1SiteContentContentIdDelete = async (contentId: string, options?: RequestInit): Promise<DeleteSiteContentApiV1SiteContentContentIdDelete200> => {
+
+  const res = await fetch(getDeleteSiteContentApiV1SiteContentContentIdDeleteUrl(contentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteSiteContentApiV1SiteContentContentIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getPatchSiteContentApiV1SiteContentContentIdPatchUrl = (contentId: string,) => {
+
+
+
+
+  return `/api/v1/site-content/${contentId}`
+}
+
+/**
+ * @summary Patch Site Content
+ */
+export const patchSiteContentApiV1SiteContentContentIdPatch = async (contentId: string,
+    siteContentRow: SiteContentRow, options?: RequestInit): Promise<PatchSiteContentApiV1SiteContentContentIdPatch200> => {
+
+  const res = await fetch(getPatchSiteContentApiV1SiteContentContentIdPatchUrl(contentId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(siteContentRow)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PatchSiteContentApiV1SiteContentContentIdPatch200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListSiteContentSectionApiV1SiteContentSectionGetUrl = (section: string,) => {
+
+
+
+
+  return `/api/v1/site-content/${section}`
+}
+
+/**
+ * @summary List Site Content Section
+ */
+export const listSiteContentSectionApiV1SiteContentSectionGet = async (section: string, options?: RequestInit): Promise<SiteContentRow[]> => {
+
+  const res = await fetch(getListSiteContentSectionApiV1SiteContentSectionGetUrl(section),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SiteContentRow[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getGetSiteContentApiV1SiteContentSectionKeyGetUrl = (section: string,
+    key: string,) => {
+
+
+
+
+  return `/api/v1/site-content/${section}/${key}`
+}
+
+/**
+ * @summary Get Site Content
+ */
+export const getSiteContentApiV1SiteContentSectionKeyGet = async (section: string,
+    key: string, options?: RequestInit): Promise<SiteContentRow> => {
+
+  const res = await fetch(getGetSiteContentApiV1SiteContentSectionKeyGetUrl(section,key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SiteContentRow = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreatePublicLeadCaptureApiV1SiteLeadCapturePostUrl = () => {
+
+
+
+
+  return `/api/v1/site/lead-capture`
+}
+
+/**
+ * Capture a generic public lead without exposing the admin leads API.
+ * @summary Create Public Lead Capture
+ */
+export const createPublicLeadCaptureApiV1SiteLeadCapturePost = async (publicLeadCapture: PublicLeadCapture, options?: RequestInit): Promise<CreatePublicLeadCaptureApiV1SiteLeadCapturePost200> => {
+
+  const res = await fetch(getCreatePublicLeadCaptureApiV1SiteLeadCapturePostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(publicLeadCapture)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: CreatePublicLeadCaptureApiV1SiteLeadCapturePost200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getListPublicPropertiesApiV1SitePropertiesGetUrl = () => {
+
+
+
+
+  return `/api/v1/site/properties`
+}
+
+/**
+ * Expose only the allowlisted fields of currently published properties.
+ * @summary List Public Properties
+ */
+export const listPublicPropertiesApiV1SitePropertiesGet = async ( options?: RequestInit): Promise<PublicPropertyRow[]> => {
+
+  const res = await fetch(getListPublicPropertiesApiV1SitePropertiesGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: PublicPropertyRow[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
 export const getListRealisationsApiV1SiteRealisationsGetUrl = () => {
 
 
@@ -817,6 +7697,37 @@ export const createRealisationApiV1SiteRealisationsPost = async (siteRealisation
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
   const data: SiteRealisationRow = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteRealisationApiV1SiteRealisationsItemIdDeleteUrl = (itemId: string,) => {
+
+
+
+
+  return `/api/v1/site/realisations/${itemId}`
+}
+
+/**
+ * @summary Delete Realisation
+ */
+export const deleteRealisationApiV1SiteRealisationsItemIdDelete = async (itemId: string, options?: RequestInit): Promise<DeleteRealisationApiV1SiteRealisationsItemIdDelete200> => {
+
+  const res = await fetch(getDeleteRealisationApiV1SiteRealisationsItemIdDeleteUrl(itemId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteRealisationApiV1SiteRealisationsItemIdDelete200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -885,32 +7796,33 @@ export const updateRealisationApiV1SiteRealisationsItemIdPatch = async (itemId: 
 
 
 
-export const getDeleteRealisationApiV1SiteRealisationsItemIdDeleteUrl = (itemId: string,) => {
+export const getCreateVitrineLotInquiryApiV1SiteVitrineLotInquiriesPostUrl = () => {
 
 
 
 
-  return `/api/v1/site/realisations/${itemId}`
+  return `/api/v1/site/vitrine-lot-inquiries`
 }
 
 /**
- * @summary Delete Realisation
+ * Accept a constrained public inquiry and create the existing CRM follow-up.
+ * @summary Create Vitrine Lot Inquiry
  */
-export const deleteRealisationApiV1SiteRealisationsItemIdDelete = async (itemId: string, options?: RequestInit): Promise<DeleteRealisationApiV1SiteRealisationsItemIdDelete200> => {
+export const createVitrineLotInquiryApiV1SiteVitrineLotInquiriesPost = async (publicLotInquiry: PublicLotInquiry, options?: RequestInit): Promise<CreateVitrineLotInquiryApiV1SiteVitrineLotInquiriesPost201> => {
 
-  const res = await fetch(getDeleteRealisationApiV1SiteRealisationsItemIdDeleteUrl(itemId),
+  const res = await fetch(getCreateVitrineLotInquiryApiV1SiteVitrineLotInquiriesPostUrl(),
   {
     ...options,
-    method: 'DELETE'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(publicLotInquiry)
   }
 )
 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: DeleteRealisationApiV1SiteRealisationsItemIdDelete200 = body ? JSON.parse(body) : {}
+  const data: CreateVitrineLotInquiryApiV1SiteVitrineLotInquiriesPost201 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -973,6 +7885,37 @@ export const createVitrineLotApiV1SiteVitrineLotsPost = async (vitrineLotRow: Vi
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
   const data: VitrineLotRow = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteVitrineLotApiV1SiteVitrineLotsItemIdDeleteUrl = (itemId: string,) => {
+
+
+
+
+  return `/api/v1/site/vitrine-lots/${itemId}`
+}
+
+/**
+ * @summary Delete Vitrine Lot
+ */
+export const deleteVitrineLotApiV1SiteVitrineLotsItemIdDelete = async (itemId: string, options?: RequestInit): Promise<DeleteVitrineLotApiV1SiteVitrineLotsItemIdDelete200> => {
+
+  const res = await fetch(getDeleteVitrineLotApiV1SiteVitrineLotsItemIdDeleteUrl(itemId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteVitrineLotApiV1SiteVitrineLotsItemIdDelete200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -1041,455 +7984,56 @@ export const updateVitrineLotApiV1SiteVitrineLotsItemIdPatch = async (itemId: st
 
 
 
-export const getDeleteVitrineLotApiV1SiteVitrineLotsItemIdDeleteUrl = (itemId: string,) => {
+export const getPublishSocialApiV1SocialPublishPostUrl = () => {
 
 
 
 
-  return `/api/v1/site/vitrine-lots/${itemId}`
+  return `/api/v1/social/publish`
 }
 
 /**
- * @summary Delete Vitrine Lot
+ * Publie du contenu sur les plateformes demandées.
+ *
+ * Le frontend ne voit jamais les tokens tiers ; ils restent stockés
+ * dans les variables d'environnement côté serveur.
+ * @summary Publish Social
  */
-export const deleteVitrineLotApiV1SiteVitrineLotsItemIdDelete = async (itemId: string, options?: RequestInit): Promise<DeleteVitrineLotApiV1SiteVitrineLotsItemIdDelete200> => {
+export const publishSocialApiV1SocialPublishPost = async (publishRequest: PublishRequest, options?: RequestInit): Promise<PublishResult> => {
 
-  const res = await fetch(getDeleteVitrineLotApiV1SiteVitrineLotsItemIdDeleteUrl(itemId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteVitrineLotApiV1SiteVitrineLotsItemIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListBrandAssetsApiV1MediaBrandAssetsGetUrl = () => {
-
-
-
-
-  return `/api/v1/media/brand-assets`
-}
-
-/**
- * @summary List Brand Assets
- */
-export const listBrandAssetsApiV1MediaBrandAssetsGet = async ( options?: RequestInit): Promise<MediaResponse[]> => {
-
-  const res = await fetch(getListBrandAssetsApiV1MediaBrandAssetsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUploadMediaApiV1MediaPostUrl = () => {
-
-
-
-
-  return `/api/v1/media`
-}
-
-/**
- * @summary Upload Media
- */
-export const uploadMediaApiV1MediaPost = async (bodyUploadMediaApiV1MediaPost: BodyUploadMediaApiV1MediaPost, options?: RequestInit): Promise<MediaResponse> => {
-    const formData = new FormData();
-formData.append(`file`, bodyUploadMediaApiV1MediaPost.file);
-if(bodyUploadMediaApiV1MediaPost.category !== undefined) {
- formData.append(`category`, bodyUploadMediaApiV1MediaPost.category);
- }
-if(bodyUploadMediaApiV1MediaPost.alt_text !== undefined) {
- formData.append(`alt_text`, bodyUploadMediaApiV1MediaPost.alt_text);
- }
-if(bodyUploadMediaApiV1MediaPost.description !== undefined) {
- formData.append(`description`, bodyUploadMediaApiV1MediaPost.description);
- }
-if(bodyUploadMediaApiV1MediaPost.tags !== undefined && bodyUploadMediaApiV1MediaPost.tags !== null) {
- formData.append(`tags`, bodyUploadMediaApiV1MediaPost.tags);
- }
-
-  const res = await fetch(getUploadMediaApiV1MediaPostUrl(),
-  {
-    ...options,
-    method: 'POST'
-    ,
-    body: formData
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListMediaApiV1MediaGetUrl = (params?: ListMediaApiV1MediaGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/media?${stringifiedParams}` : `/api/v1/media`
-}
-
-/**
- * @summary List Media
- */
-export const listMediaApiV1MediaGet = async (params?: ListMediaApiV1MediaGetParams, options?: RequestInit): Promise<MediaResponse[]> => {
-
-  const res = await fetch(getListMediaApiV1MediaGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListMediaUsageApiV1MediaUsageGetUrl = (params?: ListMediaUsageApiV1MediaUsageGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/media/usage?${stringifiedParams}` : `/api/v1/media/usage`
-}
-
-/**
- * @summary List Media Usage
- */
-export const listMediaUsageApiV1MediaUsageGet = async (params?: ListMediaUsageApiV1MediaUsageGetParams, options?: RequestInit): Promise<(MediaResponse | MediaUsageResponse)[]> => {
-
-  const res = await fetch(getListMediaUsageApiV1MediaUsageGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: (MediaResponse | MediaUsageResponse)[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateMediaUsageApiV1MediaUsagePostUrl = () => {
-
-
-
-
-  return `/api/v1/media/usage`
-}
-
-/**
- * @summary Create Media Usage
- */
-export const createMediaUsageApiV1MediaUsagePost = async (mediaUsageCreateRequest: MediaUsageCreateRequest, options?: RequestInit): Promise<MediaUsageResponse> => {
-
-  const res = await fetch(getCreateMediaUsageApiV1MediaUsagePostUrl(),
+  const res = await fetch(getPublishSocialApiV1SocialPublishPostUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(mediaUsageCreateRequest)
+    body: JSON.stringify(publishRequest)
   }
 )
 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: MediaUsageResponse = body ? JSON.parse(body) : {}
+  const data: PublishResult = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getDeleteMediaUsageApiV1MediaUsageUsageIdDeleteUrl = (usageId: string,) => {
+export const getServePrivateStorageFileApiV1StorageFilesStorageKeyGetUrl = (storageKey: string,) => {
 
 
 
 
-  return `/api/v1/media/usage/${usageId}`
+  return `/api/v1/storage/files/${storageKey}`
 }
 
 /**
- * @summary Delete Media Usage
+ * Authenticated file endpoint for frontend requests that can send a bearer token.
+ * @summary Serve Private Storage File
  */
-export const deleteMediaUsageApiV1MediaUsageUsageIdDelete = async (usageId: string, options?: RequestInit): Promise<DeleteMediaUsageApiV1MediaUsageUsageIdDelete200> => {
+export const servePrivateStorageFileApiV1StorageFilesStorageKeyGet = async (storageKey: string, options?: RequestInit): Promise<unknown> => {
 
-  const res = await fetch(getDeleteMediaUsageApiV1MediaUsageUsageIdDeleteUrl(usageId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteMediaUsageApiV1MediaUsageUsageIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetMediaApiV1MediaMediaIdGetUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}`
-}
-
-/**
- * @summary Get Media
- */
-export const getMediaApiV1MediaMediaIdGet = async (mediaId: string, options?: RequestInit): Promise<MediaResponse> => {
-
-  const res = await fetch(getGetMediaApiV1MediaMediaIdGetUrl(mediaId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateMediaApiV1MediaMediaIdPatchUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}`
-}
-
-/**
- * @summary Update Media
- */
-export const updateMediaApiV1MediaMediaIdPatch = async (mediaId: string,
-    updateMediaApiV1MediaMediaIdPatchBody: UpdateMediaApiV1MediaMediaIdPatchBody, options?: RequestInit): Promise<MediaResponse> => {
-
-  const res = await fetch(getUpdateMediaApiV1MediaMediaIdPatchUrl(mediaId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateMediaApiV1MediaMediaIdPatchBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteMediaApiV1MediaMediaIdDeleteUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}`
-}
-
-/**
- * @summary Delete Media
- */
-export const deleteMediaApiV1MediaMediaIdDelete = async (mediaId: string, options?: RequestInit): Promise<MediaDeleteResponse> => {
-
-  const res = await fetch(getDeleteMediaApiV1MediaMediaIdDeleteUrl(mediaId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaDeleteResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRestoreMediaApiV1MediaMediaIdRestorePostUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}/restore`
-}
-
-/**
- * @summary Restore Media
- */
-export const restoreMediaApiV1MediaMediaIdRestorePost = async (mediaId: string, options?: RequestInit): Promise<MediaResponse> => {
-
-  const res = await fetch(getRestoreMediaApiV1MediaMediaIdRestorePostUrl(mediaId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getPurgeMediaApiV1MediaMediaIdPurgeDeleteUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}/purge`
-}
-
-/**
- * @summary Purge Media
- */
-export const purgeMediaApiV1MediaMediaIdPurgeDelete = async (mediaId: string, options?: RequestInit): Promise<MediaPurgeResponse> => {
-
-  const res = await fetch(getPurgeMediaApiV1MediaMediaIdPurgeDeleteUrl(mediaId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaPurgeResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getReplaceMediaApiV1MediaMediaIdReplacePostUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}/replace`
-}
-
-/**
- * @summary Replace Media
- */
-export const replaceMediaApiV1MediaMediaIdReplacePost = async (mediaId: string,
-    bodyReplaceMediaApiV1MediaMediaIdReplacePost: BodyReplaceMediaApiV1MediaMediaIdReplacePost, options?: RequestInit): Promise<MediaResponse> => {
-    const formData = new FormData();
-formData.append(`file`, bodyReplaceMediaApiV1MediaMediaIdReplacePost.file);
-
-  const res = await fetch(getReplaceMediaApiV1MediaMediaIdReplacePostUrl(mediaId),
-  {
-    ...options,
-    method: 'POST'
-    ,
-    body: formData
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: MediaResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListMediaVersionsApiV1MediaMediaIdVersionsGetUrl = (mediaId: string,) => {
-
-
-
-
-  return `/api/v1/media/${mediaId}/versions`
-}
-
-/**
- * @summary List Media Versions
- */
-export const listMediaVersionsApiV1MediaMediaIdVersionsGet = async (mediaId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getListMediaVersionsApiV1MediaMediaIdVersionsGetUrl(mediaId),
+  const res = await fetch(getServePrivateStorageFileApiV1StorageFilesStorageKeyGetUrl(storageKey),
   {
     ...options,
     method: 'GET'
@@ -1502,744 +8046,6 @@ export const listMediaVersionsApiV1MediaMediaIdVersionsGet = async (mediaId: str
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
   const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListMediaAuditLogsApiV1MediaAuditGetUrl = (params?: ListMediaAuditLogsApiV1MediaAuditGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/media/audit?${stringifiedParams}` : `/api/v1/media/audit`
-}
-
-/**
- * @summary List Media Audit Logs
- */
-export const listMediaAuditLogsApiV1MediaAuditGet = async (params?: ListMediaAuditLogsApiV1MediaAuditGetParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getListMediaAuditLogsApiV1MediaAuditGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getLoginApiV1AuthLoginPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/login`
-}
-
-/**
- * @summary Login
- */
-export const loginApiV1AuthLoginPost = async (loginRequest: LoginRequest, options?: RequestInit): Promise<AuthTokenResponse> => {
-
-  const res = await fetch(getLoginApiV1AuthLoginPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(loginRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AuthTokenResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getMeApiV1AuthMeGetUrl = () => {
-
-
-
-
-  return `/api/v1/auth/me`
-}
-
-/**
- * @summary Me
- */
-export const meApiV1AuthMeGet = async ( options?: RequestInit): Promise<AuthMeResponse> => {
-
-  const res = await fetch(getMeApiV1AuthMeGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AuthMeResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRefreshApiV1AuthRefreshPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/refresh`
-}
-
-/**
- * @summary Refresh
- */
-export const refreshApiV1AuthRefreshPost = async (refreshTokenRequest: RefreshTokenRequest, options?: RequestInit): Promise<RefreshTokenResponse> => {
-
-  const res = await fetch(getRefreshApiV1AuthRefreshPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(refreshTokenRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: RefreshTokenResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getLogoutApiV1AuthLogoutPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/logout`
-}
-
-/**
- * @summary Logout
- */
-export const logoutApiV1AuthLogoutPost = async ( options?: RequestInit): Promise<LogoutApiV1AuthLogoutPost200> => {
-
-  const res = await fetch(getLogoutApiV1AuthLogoutPostUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LogoutApiV1AuthLogoutPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getResetPasswordApiV1AuthPasswordResetPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/password/reset`
-}
-
-/**
- * @summary Reset Password
- */
-export const resetPasswordApiV1AuthPasswordResetPost = async (resetPasswordRequest: ResetPasswordRequest, options?: RequestInit): Promise<ResetPasswordApiV1AuthPasswordResetPost200> => {
-
-  const res = await fetch(getResetPasswordApiV1AuthPasswordResetPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(resetPasswordRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ResetPasswordApiV1AuthPasswordResetPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getResetPasswordAliasApiV1AuthResetPasswordPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/reset-password`
-}
-
-/**
- * @summary Reset Password Alias
- */
-export const resetPasswordAliasApiV1AuthResetPasswordPost = async (resetPasswordRequest: ResetPasswordRequest, options?: RequestInit): Promise<ResetPasswordAliasApiV1AuthResetPasswordPost200> => {
-
-  const res = await fetch(getResetPasswordAliasApiV1AuthResetPasswordPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(resetPasswordRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ResetPasswordAliasApiV1AuthResetPasswordPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getPersistTokenApiV1AuthPersistTokenPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/persist-token`
-}
-
-/**
- * Persist local auth tokens - used for offline/remember me
- * @summary Persist Token
- */
-export const persistTokenApiV1AuthPersistTokenPost = async (persistTokenRequest: PersistTokenRequest, options?: RequestInit): Promise<PersistTokenApiV1AuthPersistTokenPost200> => {
-
-  const res = await fetch(getPersistTokenApiV1AuthPersistTokenPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(persistTokenRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PersistTokenApiV1AuthPersistTokenPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getClearTokenApiV1AuthClearTokenPostUrl = () => {
-
-
-
-
-  return `/api/v1/auth/clear-token`
-}
-
-/**
- * Clear local auth tokens - used for logout
- * @summary Clear Token
- */
-export const clearTokenApiV1AuthClearTokenPost = async ( options?: RequestInit): Promise<ClearTokenApiV1AuthClearTokenPost200> => {
-
-  const res = await fetch(getClearTokenApiV1AuthClearTokenPostUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClearTokenApiV1AuthClearTokenPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateUserApiV1UsersPostUrl = () => {
-
-
-
-
-  return `/api/v1/users`
-}
-
-/**
- * @summary Create User
- */
-export const createUserApiV1UsersPost = async (createUserRequest: CreateUserRequest, options?: RequestInit): Promise<AuthTokenResponse> => {
-
-  const res = await fetch(getCreateUserApiV1UsersPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(createUserRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AuthTokenResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListUsersApiV1UsersGetUrl = () => {
-
-
-
-
-  return `/api/v1/users`
-}
-
-/**
- * @summary List Users
- */
-export const listUsersApiV1UsersGet = async ( options?: RequestInit): Promise<UserResponse[]> => {
-
-  const res = await fetch(getListUsersApiV1UsersGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: UserResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateUserApiV1UsersUserIdPatchUrl = (userId: string,) => {
-
-
-
-
-  return `/api/v1/users/${userId}`
-}
-
-/**
- * @summary Update User
- */
-export const updateUserApiV1UsersUserIdPatch = async (userId: string,
-    updateUserRequest: UpdateUserRequest, options?: RequestInit): Promise<UserResponse> => {
-
-  const res = await fetch(getUpdateUserApiV1UsersUserIdPatchUrl(userId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateUserRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: UserResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteUserApiV1UsersUserIdDeleteUrl = (userId: string,) => {
-
-
-
-
-  return `/api/v1/users/${userId}`
-}
-
-/**
- * @summary Delete User
- */
-export const deleteUserApiV1UsersUserIdDelete = async (userId: string, options?: RequestInit): Promise<DeleteUserApiV1UsersUserIdDelete200> => {
-
-  const res = await fetch(getDeleteUserApiV1UsersUserIdDeleteUrl(userId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteUserApiV1UsersUserIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListProjectsApiV1ProjectsGetUrl = () => {
-
-
-
-
-  return `/api/v1/projects`
-}
-
-/**
- * @summary List Projects
- */
-export const listProjectsApiV1ProjectsGet = async ( options?: RequestInit): Promise<ProjectResponse[]> => {
-
-  const res = await fetch(getListProjectsApiV1ProjectsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProjectResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateProjectApiV1ProjectsPostUrl = () => {
-
-
-
-
-  return `/api/v1/projects`
-}
-
-/**
- * @summary Create Project
- */
-export const createProjectApiV1ProjectsPost = async (projectCreateRequest: ProjectCreateRequest, options?: RequestInit): Promise<ProjectResponse> => {
-
-  const res = await fetch(getCreateProjectApiV1ProjectsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(projectCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProjectResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateProjectApiV1ProjectsProjectIdPatchUrl = (projectId: string,) => {
-
-
-
-
-  return `/api/v1/projects/${projectId}`
-}
-
-/**
- * @summary Update Project
- */
-export const updateProjectApiV1ProjectsProjectIdPatch = async (projectId: string,
-    updateProjectApiV1ProjectsProjectIdPatchBody: UpdateProjectApiV1ProjectsProjectIdPatchBody, options?: RequestInit): Promise<ProjectResponse> => {
-
-  const res = await fetch(getUpdateProjectApiV1ProjectsProjectIdPatchUrl(projectId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateProjectApiV1ProjectsProjectIdPatchBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProjectResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteProjectApiV1ProjectsProjectIdDeleteUrl = (projectId: string,) => {
-
-
-
-
-  return `/api/v1/projects/${projectId}`
-}
-
-/**
- * @summary Delete Project
- */
-export const deleteProjectApiV1ProjectsProjectIdDelete = async (projectId: string, options?: RequestInit): Promise<DeleteProjectApiV1ProjectsProjectIdDelete200> => {
-
-  const res = await fetch(getDeleteProjectApiV1ProjectsProjectIdDeleteUrl(projectId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteProjectApiV1ProjectsProjectIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListEmployeesApiV1EmployeesGetUrl = () => {
-
-
-
-
-  return `/api/v1/employees`
-}
-
-/**
- * Liste les employés (entités de type employee)
- * @summary List Employees
- */
-export const listEmployeesApiV1EmployeesGet = async ( options?: RequestInit): Promise<EmployeeResponse[]> => {
-
-  const res = await fetch(getListEmployeesApiV1EmployeesGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EmployeeResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateEmployeeApiV1EmployeesPostUrl = () => {
-
-
-
-
-  return `/api/v1/employees`
-}
-
-/**
- * Crée un nouvel employé (entité de type employee)
- * @summary Create Employee
- */
-export const createEmployeeApiV1EmployeesPost = async (employeeCreateRequest: EmployeeCreateRequest, options?: RequestInit): Promise<EmployeeResponse> => {
-
-  const res = await fetch(getCreateEmployeeApiV1EmployeesPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(employeeCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EmployeeResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetEmployeeApiV1EmployeesEmployeeIdGetUrl = (employeeId: string,) => {
-
-
-
-
-  return `/api/v1/employees/${employeeId}`
-}
-
-/**
- * Récupère un employé par ID
- * @summary Get Employee
- */
-export const getEmployeeApiV1EmployeesEmployeeIdGet = async (employeeId: string, options?: RequestInit): Promise<EmployeeResponse> => {
-
-  const res = await fetch(getGetEmployeeApiV1EmployeesEmployeeIdGetUrl(employeeId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EmployeeResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateEmployeeApiV1EmployeesEmployeeIdPatchUrl = (employeeId: string,) => {
-
-
-
-
-  return `/api/v1/employees/${employeeId}`
-}
-
-/**
- * Met à jour un employé
- * @summary Update Employee
- */
-export const updateEmployeeApiV1EmployeesEmployeeIdPatch = async (employeeId: string,
-    updateEmployeeApiV1EmployeesEmployeeIdPatchBody: UpdateEmployeeApiV1EmployeesEmployeeIdPatchBody, options?: RequestInit): Promise<EmployeeResponse> => {
-
-  const res = await fetch(getUpdateEmployeeApiV1EmployeesEmployeeIdPatchUrl(employeeId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateEmployeeApiV1EmployeesEmployeeIdPatchBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EmployeeResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteEmployeeApiV1EmployeesEmployeeIdDeleteUrl = (employeeId: string,) => {
-
-
-
-
-  return `/api/v1/employees/${employeeId}`
-}
-
-/**
- * Supprime un employé (soft delete)
- * @summary Delete Employee
- */
-export const deleteEmployeeApiV1EmployeesEmployeeIdDelete = async (employeeId: string, options?: RequestInit): Promise<DeleteEmployeeApiV1EmployeesEmployeeIdDelete200> => {
-
-  const res = await fetch(getDeleteEmployeeApiV1EmployeesEmployeeIdDeleteUrl(employeeId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteEmployeeApiV1EmployeesEmployeeIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchEmployeesSuggestApiV1EmployeesSearchSuggestGetUrl = (params: SearchEmployeesSuggestApiV1EmployeesSearchSuggestGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/employees/search/suggest?${stringifiedParams}` : `/api/v1/employees/search/suggest`
-}
-
-/**
- * Recherche suggérée pour autocomplétion employés
- * @summary Search Employees Suggest
- */
-export const searchEmployeesSuggestApiV1EmployeesSearchSuggestGet = async (params: SearchEmployeesSuggestApiV1EmployeesSearchSuggestGetParams, options?: RequestInit): Promise<EmployeeResponse[]> => {
-
-  const res = await fetch(getSearchEmployeesSuggestApiV1EmployeesSearchSuggestGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EmployeeResponse[] = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -2304,6 +8110,77 @@ export const createSupplierApiV1SuppliersPost = async (supplierCreateRequest: Su
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
   const data: SupplierResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getSearchSuppliersSuggestApiV1SuppliersSearchSuggestGetUrl = (params: SearchSuppliersSuggestApiV1SuppliersSearchSuggestGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/suppliers/search/suggest?${stringifiedParams}` : `/api/v1/suppliers/search/suggest`
+}
+
+/**
+ * Recherche suggérée pour autocomplétion fournisseurs
+ * @summary Search Suppliers Suggest
+ */
+export const searchSuppliersSuggestApiV1SuppliersSearchSuggestGet = async (params: SearchSuppliersSuggestApiV1SuppliersSearchSuggestGetParams, options?: RequestInit): Promise<SupplierResponse[]> => {
+
+  const res = await fetch(getSearchSuppliersSuggestApiV1SuppliersSearchSuggestGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: SupplierResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteSupplierApiV1SuppliersSupplierIdDeleteUrl = (supplierId: string,) => {
+
+
+
+
+  return `/api/v1/suppliers/${supplierId}`
+}
+
+/**
+ * Supprime un fournisseur (soft delete)
+ * @summary Delete Supplier
+ */
+export const deleteSupplierApiV1SuppliersSupplierIdDelete = async (supplierId: string, options?: RequestInit): Promise<DeleteSupplierApiV1SuppliersSupplierIdDelete200> => {
+
+  const res = await fetch(getDeleteSupplierApiV1SuppliersSupplierIdDeleteUrl(supplierId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteSupplierApiV1SuppliersSupplierIdDelete200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -2374,39 +8251,8 @@ export const updateSupplierApiV1SuppliersSupplierIdPatch = async (supplierId: st
 
 
 
-export const getDeleteSupplierApiV1SuppliersSupplierIdDeleteUrl = (supplierId: string,) => {
-
-
-
-
-  return `/api/v1/suppliers/${supplierId}`
-}
-
-/**
- * Supprime un fournisseur (soft delete)
- * @summary Delete Supplier
- */
-export const deleteSupplierApiV1SuppliersSupplierIdDelete = async (supplierId: string, options?: RequestInit): Promise<DeleteSupplierApiV1SuppliersSupplierIdDelete200> => {
-
-  const res = await fetch(getDeleteSupplierApiV1SuppliersSupplierIdDeleteUrl(supplierId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteSupplierApiV1SuppliersSupplierIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchSuppliersSuggestApiV1SuppliersSearchSuggestGetUrl = (params: SearchSuppliersSuggestApiV1SuppliersSearchSuggestGetParams,) => {
+export const getListRowsApiV1TablesTableGetUrl = (table: string,
+    params?: ListRowsApiV1TablesTableGetParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -2418,4012 +8264,16 @@ export const getSearchSuppliersSuggestApiV1SuppliersSearchSuggestGetUrl = (param
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/suppliers/search/suggest?${stringifiedParams}` : `/api/v1/suppliers/search/suggest`
-}
-
-/**
- * Recherche suggérée pour autocomplétion fournisseurs
- * @summary Search Suppliers Suggest
- */
-export const searchSuppliersSuggestApiV1SuppliersSearchSuggestGet = async (params: SearchSuppliersSuggestApiV1SuppliersSearchSuggestGetParams, options?: RequestInit): Promise<SupplierResponse[]> => {
-
-  const res = await fetch(getSearchSuppliersSuggestApiV1SuppliersSearchSuggestGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SupplierResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListProductsApiV1ProductsGetUrl = () => {
-
-
-
-
-  return `/api/v1/products`
-}
-
-/**
- * @summary List Products
- */
-export const listProductsApiV1ProductsGet = async ( options?: RequestInit): Promise<ProductResponse[]> => {
-
-  const res = await fetch(getListProductsApiV1ProductsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProductResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateProductApiV1ProductsPostUrl = () => {
-
-
-
-
-  return `/api/v1/products`
-}
-
-/**
- * @summary Create Product
- */
-export const createProductApiV1ProductsPost = async (productCreateRequest: ProductCreateRequest, options?: RequestInit): Promise<ProductResponse> => {
-
-  const res = await fetch(getCreateProductApiV1ProductsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(productCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProductResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateProductApiV1ProductsProductIdPatchUrl = (productId: string,) => {
-
-
-
-
-  return `/api/v1/products/${productId}`
-}
-
-/**
- * @summary Update Product
- */
-export const updateProductApiV1ProductsProductIdPatch = async (productId: string,
-    updateProductApiV1ProductsProductIdPatchBody: UpdateProductApiV1ProductsProductIdPatchBody, options?: RequestInit): Promise<ProductResponse> => {
-
-  const res = await fetch(getUpdateProductApiV1ProductsProductIdPatchUrl(productId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateProductApiV1ProductsProductIdPatchBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProductResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteProductApiV1ProductsProductIdDeleteUrl = (productId: string,) => {
-
-
-
-
-  return `/api/v1/products/${productId}`
-}
-
-/**
- * @summary Delete Product
- */
-export const deleteProductApiV1ProductsProductIdDelete = async (productId: string, options?: RequestInit): Promise<DeleteProductApiV1ProductsProductIdDelete200> => {
-
-  const res = await fetch(getDeleteProductApiV1ProductsProductIdDeleteUrl(productId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteProductApiV1ProductsProductIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateFinanceEntryApiV1FinancePostUrl = () => {
-
-
-
-
-  return `/api/v1/finance`
-}
-
-/**
- * Crée une transaction financière (🔒 authentifié)
- * @summary Create Finance Entry
- */
-export const createFinanceEntryApiV1FinancePost = async (financeCreateRequest: FinanceCreateRequest, options?: RequestInit): Promise<FinanceResponse> => {
-
-  const res = await fetch(getCreateFinanceEntryApiV1FinancePostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(financeCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: FinanceResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListFinanceEntriesApiV1FinanceGetUrl = (params?: ListFinanceEntriesApiV1FinanceGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/finance?${stringifiedParams}` : `/api/v1/finance`
-}
-
-/**
- * Liste les transactions (compatible frontend tableClient).
- *
- * Utilise list_paginated() qui pagine côté serveur.
- * La réponse est un tableau plat pour compatibilité avec tableClient.
- * @summary List Finance Entries
- */
-export const listFinanceEntriesApiV1FinanceGet = async (params?: ListFinanceEntriesApiV1FinanceGetParams, options?: RequestInit): Promise<FinanceResponse[]> => {
-
-  const res = await fetch(getListFinanceEntriesApiV1FinanceGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: FinanceResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetFinanceEntryApiV1FinanceFinanceIdGetUrl = (financeId: string,) => {
-
-
-
-
-  return `/api/v1/finance/${financeId}`
-}
-
-/**
- * Récupère une transaction par ID
- * @summary Get Finance Entry
- */
-export const getFinanceEntryApiV1FinanceFinanceIdGet = async (financeId: string, options?: RequestInit): Promise<FinanceResponse> => {
-
-  const res = await fetch(getGetFinanceEntryApiV1FinanceFinanceIdGetUrl(financeId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: FinanceResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateFinanceEntryApiV1FinanceFinanceIdPatchUrl = (financeId: string,) => {
-
-
-
-
-  return `/api/v1/finance/${financeId}`
-}
-
-/**
- * Met à jour une transaction (🔒 authentifié)
- * @summary Update Finance Entry
- */
-export const updateFinanceEntryApiV1FinanceFinanceIdPatch = async (financeId: string,
-    financeUpdateRequest: FinanceUpdateRequest, options?: RequestInit): Promise<FinanceResponse> => {
-
-  const res = await fetch(getUpdateFinanceEntryApiV1FinanceFinanceIdPatchUrl(financeId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(financeUpdateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: FinanceResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteFinanceEntryApiV1FinanceFinanceIdDeleteUrl = (financeId: string,) => {
-
-
-
-
-  return `/api/v1/finance/${financeId}`
-}
-
-/**
- * Supprime une transaction (🔒 authentifié).
- *
- * Stratégie: soft-delete (statut → 'annule') puis hard-delete si déjà annulé.
- * @summary Delete Finance Entry
- */
-export const deleteFinanceEntryApiV1FinanceFinanceIdDelete = async (financeId: string, options?: RequestInit): Promise<DeleteFinanceEntryApiV1FinanceFinanceIdDelete200> => {
-
-  const res = await fetch(getDeleteFinanceEntryApiV1FinanceFinanceIdDeleteUrl(financeId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteFinanceEntryApiV1FinanceFinanceIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListPropertiesApiV1ImmobilierApiV1ImmobilierPropertiesGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/properties`
-}
-
-/**
- * @summary List Properties
- */
-export const listPropertiesApiV1ImmobilierApiV1ImmobilierPropertiesGet = async ( options?: RequestInit): Promise<ImmobilierResponse[]> => {
-
-  const res = await fetch(getListPropertiesApiV1ImmobilierApiV1ImmobilierPropertiesGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ImmobilierResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreatePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPostUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/properties`
-}
-
-/**
- * @summary Create Property
- */
-export const createPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPost = async (immobilierCreateRequest: ImmobilierCreateRequest, options?: RequestInit): Promise<ImmobilierResponse> => {
-
-  const res = await fetch(getCreatePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(immobilierCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ImmobilierResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetPropertiesStatsApiV1ImmobilierApiV1ImmobilierPropertiesStatsGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/properties/stats`
-}
-
-/**
- * Statistiques des biens immobiliers
- * @summary Get Properties Stats
- */
-export const getPropertiesStatsApiV1ImmobilierApiV1ImmobilierPropertiesStatsGet = async ( options?: RequestInit): Promise<PropertyStatsResponse> => {
-
-  const res = await fetch(getGetPropertiesStatsApiV1ImmobilierApiV1ImmobilierPropertiesStatsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PropertyStatsResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdGetUrl = (propertyId: string,
-    params?: GetPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/properties/${propertyId}?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/properties/${propertyId}`
-}
-
-/**
- * Récupère un bien immobilier par ID
- * @summary Get Property
- */
-export const getPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdGet = async (propertyId: string,
-    params?: GetPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdGetParams, options?: RequestInit): Promise<PropertyResponse> => {
-
-  const res = await fetch(getGetPropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdGetUrl(propertyId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PropertyResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdatePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdPatchUrl = (propertyId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/properties/${propertyId}`
-}
-
-/**
- * Met à jour un bien immobilier
- * @summary Update Property
- */
-export const updatePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdPatch = async (propertyId: string,
-    propertyUpdate: PropertyUpdate, options?: RequestInit): Promise<PropertyResponse> => {
-
-  const res = await fetch(getUpdatePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdPatchUrl(propertyId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(propertyUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PropertyResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDeleteUrl = (propertyId: string,
-    params?: DeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDeleteParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/properties/${propertyId}?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/properties/${propertyId}`
-}
-
-/**
- * Supprime un bien immobilier
- * @summary Delete Property
- */
-export const deletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDelete = async (propertyId: string,
-    params?: DeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDeleteParams, options?: RequestInit): Promise<DeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDelete200> => {
-
-  const res = await fetch(getDeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDeleteUrl(propertyId,params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeletePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRestorePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdRestorePostUrl = (propertyId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/properties/${propertyId}/restore`
-}
-
-/**
- * Restaure un bien immobilier archivé
- * @summary Restore Property
- */
-export const restorePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdRestorePost = async (propertyId: string, options?: RequestInit): Promise<PropertyResponse> => {
-
-  const res = await fetch(getRestorePropertyApiV1ImmobilierApiV1ImmobilierPropertiesPropertyIdRestorePostUrl(propertyId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PropertyResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getHealthCheckApiV1ImmobilierApiV1ImmobilierPropertiesHealthGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/properties/health`
-}
-
-/**
- * @summary Health Check
- */
-export const healthCheckApiV1ImmobilierApiV1ImmobilierPropertiesHealthGet = async ( options?: RequestInit): Promise<HealthCheckApiV1ImmobilierApiV1ImmobilierPropertiesHealthGet200> => {
-
-  const res = await fetch(getHealthCheckApiV1ImmobilierApiV1ImmobilierPropertiesHealthGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: HealthCheckApiV1ImmobilierApiV1ImmobilierPropertiesHealthGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateContractApiV1ImmobilierApiV1ImmobilierContractsPostUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/contracts`
-}
-
-/**
- * Crée un nouveau bail
- * @summary Create Contract
- */
-export const createContractApiV1ImmobilierApiV1ImmobilierContractsPost = async (leaseContractCreate: LeaseContractCreate, options?: RequestInit): Promise<LeaseContractResponse> => {
-
-  const res = await fetch(getCreateContractApiV1ImmobilierApiV1ImmobilierContractsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(leaseContractCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListContractsApiV1ImmobilierApiV1ImmobilierContractsGetUrl = (params?: ListContractsApiV1ImmobilierApiV1ImmobilierContractsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/contracts?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/contracts`
-}
-
-/**
- * Liste les baux avec pagination
- * @summary List Contracts
- */
-export const listContractsApiV1ImmobilierApiV1ImmobilierContractsGet = async (params?: ListContractsApiV1ImmobilierApiV1ImmobilierContractsGetParams, options?: RequestInit): Promise<PaginatedLeaseContractResponse> => {
-
-  const res = await fetch(getListContractsApiV1ImmobilierApiV1ImmobilierContractsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedLeaseContractResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetContractsStatsApiV1ImmobilierApiV1ImmobilierContractsStatsGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/contracts/stats`
-}
-
-/**
- * Statistiques des baux
- * @summary Get Contracts Stats
- */
-export const getContractsStatsApiV1ImmobilierApiV1ImmobilierContractsStatsGet = async ( options?: RequestInit): Promise<LeaseContractStatsResponse> => {
-
-  const res = await fetch(getGetContractsStatsApiV1ImmobilierApiV1ImmobilierContractsStatsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeaseContractStatsResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetContractApiV1ImmobilierApiV1ImmobilierContractsContractIdGetUrl = (contractId: string,
-    params?: GetContractApiV1ImmobilierApiV1ImmobilierContractsContractIdGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}`
-}
-
-/**
- * Récupère un bail par ID
- * @summary Get Contract
- */
-export const getContractApiV1ImmobilierApiV1ImmobilierContractsContractIdGet = async (contractId: string,
-    params?: GetContractApiV1ImmobilierApiV1ImmobilierContractsContractIdGetParams, options?: RequestInit): Promise<LeaseContractResponse> => {
-
-  const res = await fetch(getGetContractApiV1ImmobilierApiV1ImmobilierContractsContractIdGetUrl(contractId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateContractApiV1ImmobilierApiV1ImmobilierContractsContractIdPatchUrl = (contractId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}`
-}
-
-/**
- * Met à jour un bail
- * @summary Update Contract
- */
-export const updateContractApiV1ImmobilierApiV1ImmobilierContractsContractIdPatch = async (contractId: string,
-    leaseContractUpdate: LeaseContractUpdate, options?: RequestInit): Promise<LeaseContractResponse> => {
-
-  const res = await fetch(getUpdateContractApiV1ImmobilierApiV1ImmobilierContractsContractIdPatchUrl(contractId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(leaseContractUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDeleteUrl = (contractId: string,
-    params?: DeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDeleteParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}`
-}
-
-/**
- * Supprime un bail
- * @summary Delete Contract
- */
-export const deleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDelete = async (contractId: string,
-    params?: DeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDeleteParams, options?: RequestInit): Promise<DeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDelete200> => {
-
-  const res = await fetch(getDeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDeleteUrl(contractId,params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteContractApiV1ImmobilierApiV1ImmobilierContractsContractIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRestoreContractApiV1ImmobilierApiV1ImmobilierContractsContractIdRestorePostUrl = (contractId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}/restore`
-}
-
-/**
- * Restaure un bail archivé
- * @summary Restore Contract
- */
-export const restoreContractApiV1ImmobilierApiV1ImmobilierContractsContractIdRestorePost = async (contractId: string, options?: RequestInit): Promise<LeaseContractResponse> => {
-
-  const res = await fetch(getRestoreContractApiV1ImmobilierApiV1ImmobilierContractsContractIdRestorePostUrl(contractId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getTerminateContractApiV1ImmobilierApiV1ImmobilierContractsContractIdTerminatePostUrl = (contractId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/contracts/${contractId}/terminate`
-}
-
-/**
- * Termine un bail (passe à 'termine')
- * @summary Terminate Contract
- */
-export const terminateContractApiV1ImmobilierApiV1ImmobilierContractsContractIdTerminatePost = async (contractId: string, options?: RequestInit): Promise<LeaseContractResponse> => {
-
-  const res = await fetch(getTerminateContractApiV1ImmobilierApiV1ImmobilierContractsContractIdTerminatePostUrl(contractId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeaseContractResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getHealthCheckApiV1ImmobilierApiV1ImmobilierContractsHealthGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/contracts/health`
-}
-
-/**
- * @summary Health Check
- */
-export const healthCheckApiV1ImmobilierApiV1ImmobilierContractsHealthGet = async ( options?: RequestInit): Promise<HealthCheckApiV1ImmobilierApiV1ImmobilierContractsHealthGet200> => {
-
-  const res = await fetch(getHealthCheckApiV1ImmobilierApiV1ImmobilierContractsHealthGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: HealthCheckApiV1ImmobilierApiV1ImmobilierContractsHealthGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreatePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPostUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/payments`
-}
-
-/**
- * Crée un nouveau paiement de loyer
- * @summary Create Payment
- */
-export const createPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPost = async (rentPaymentCreate: RentPaymentCreate, options?: RequestInit): Promise<RentPaymentResponse> => {
-
-  const res = await fetch(getCreatePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(rentPaymentCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListPaymentsApiV1ImmobilierApiV1ImmobilierPaymentsGetUrl = (params?: ListPaymentsApiV1ImmobilierApiV1ImmobilierPaymentsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/payments?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/payments`
-}
-
-/**
- * Liste les paiements de loyer avec pagination
- * @summary List Payments
- */
-export const listPaymentsApiV1ImmobilierApiV1ImmobilierPaymentsGet = async (params?: ListPaymentsApiV1ImmobilierApiV1ImmobilierPaymentsGetParams, options?: RequestInit): Promise<PaginatedRentPaymentResponse> => {
-
-  const res = await fetch(getListPaymentsApiV1ImmobilierApiV1ImmobilierPaymentsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedRentPaymentResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetPaymentsStatsApiV1ImmobilierApiV1ImmobilierPaymentsStatsGetUrl = (params?: GetPaymentsStatsApiV1ImmobilierApiV1ImmobilierPaymentsStatsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/payments/stats?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/payments/stats`
-}
-
-/**
- * Statistiques des paiements de loyer
- * @summary Get Payments Stats
- */
-export const getPaymentsStatsApiV1ImmobilierApiV1ImmobilierPaymentsStatsGet = async (params?: GetPaymentsStatsApiV1ImmobilierApiV1ImmobilierPaymentsStatsGetParams, options?: RequestInit): Promise<RentPaymentStatsResponse> => {
-
-  const res = await fetch(getGetPaymentsStatsApiV1ImmobilierApiV1ImmobilierPaymentsStatsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: RentPaymentStatsResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdGetUrl = (paymentId: string,
-    params?: GetPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/payments/${paymentId}?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/payments/${paymentId}`
-}
-
-/**
- * Récupère un paiement par ID
- * @summary Get Payment
- */
-export const getPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdGet = async (paymentId: string,
-    params?: GetPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdGetParams, options?: RequestInit): Promise<RentPaymentResponse> => {
-
-  const res = await fetch(getGetPaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdGetUrl(paymentId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdatePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdPatchUrl = (paymentId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/payments/${paymentId}`
-}
-
-/**
- * Met à jour un paiement
- * @summary Update Payment
- */
-export const updatePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdPatch = async (paymentId: string,
-    rentPaymentUpdate: RentPaymentUpdate, options?: RequestInit): Promise<RentPaymentResponse> => {
-
-  const res = await fetch(getUpdatePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdPatchUrl(paymentId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(rentPaymentUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDeleteUrl = (paymentId: string,
-    params?: DeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDeleteParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/immobilier/api/v1/immobilier/payments/${paymentId}?${stringifiedParams}` : `/api/v1/immobilier/api/v1/immobilier/payments/${paymentId}`
-}
-
-/**
- * Supprime un paiement
- * @summary Delete Payment
- */
-export const deletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDelete = async (paymentId: string,
-    params?: DeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDeleteParams, options?: RequestInit): Promise<DeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDelete200> => {
-
-  const res = await fetch(getDeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDeleteUrl(paymentId,params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeletePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRestorePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdRestorePostUrl = (paymentId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/payments/${paymentId}/restore`
-}
-
-/**
- * Restaure un paiement archivé
- * @summary Restore Payment
- */
-export const restorePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdRestorePost = async (paymentId: string, options?: RequestInit): Promise<RentPaymentResponse> => {
-
-  const res = await fetch(getRestorePaymentApiV1ImmobilierApiV1ImmobilierPaymentsPaymentIdRestorePostUrl(paymentId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: RentPaymentResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getHealthCheckApiV1ImmobilierApiV1ImmobilierPaymentsHealthGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/payments/health`
-}
-
-/**
- * @summary Health Check
- */
-export const healthCheckApiV1ImmobilierApiV1ImmobilierPaymentsHealthGet = async ( options?: RequestInit): Promise<HealthCheckApiV1ImmobilierApiV1ImmobilierPaymentsHealthGet200> => {
-
-  const res = await fetch(getHealthCheckApiV1ImmobilierApiV1ImmobilierPaymentsHealthGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: HealthCheckApiV1ImmobilierApiV1ImmobilierPaymentsHealthGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListImmobilierApiV1ImmobilierApiV1ImmobilierGetUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier`
-}
-
-/**
- * @summary List Immobilier
- */
-export const listImmobilierApiV1ImmobilierApiV1ImmobilierGet = async ( options?: RequestInit): Promise<ImmobilierResponse[]> => {
-
-  const res = await fetch(getListImmobilierApiV1ImmobilierApiV1ImmobilierGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ImmobilierResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateImmobilierApiV1ImmobilierApiV1ImmobilierPostUrl = () => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier`
-}
-
-/**
- * @summary Create Immobilier
- */
-export const createImmobilierApiV1ImmobilierApiV1ImmobilierPost = async (immobilierCreateRequest: ImmobilierCreateRequest, options?: RequestInit): Promise<ImmobilierResponse> => {
-
-  const res = await fetch(getCreateImmobilierApiV1ImmobilierApiV1ImmobilierPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(immobilierCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ImmobilierResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatchUrl = (itemId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/${itemId}`
-}
-
-/**
- * @summary Update Immobilier
- */
-export const updateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatch = async (itemId: string,
-    updateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatchBody: UpdateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatchBody, options?: RequestInit): Promise<ImmobilierResponse> => {
-
-  const res = await fetch(getUpdateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatchUrl(itemId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(updateImmobilierApiV1ImmobilierApiV1ImmobilierItemIdPatchBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ImmobilierResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteImmobilierApiV1ImmobilierApiV1ImmobilierItemIdDeleteUrl = (itemId: string,) => {
-
-
-
-
-  return `/api/v1/immobilier/api/v1/immobilier/${itemId}`
-}
-
-/**
- * @summary Delete Immobilier
- */
-export const deleteImmobilierApiV1ImmobilierApiV1ImmobilierItemIdDelete = async (itemId: string, options?: RequestInit): Promise<DeleteImmobilierApiV1ImmobilierApiV1ImmobilierItemIdDelete200> => {
-
-  const res = await fetch(getDeleteImmobilierApiV1ImmobilierApiV1ImmobilierItemIdDeleteUrl(itemId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteImmobilierApiV1ImmobilierApiV1ImmobilierItemIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateVillageApiV1FoncierVillagesPostUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/villages`
-}
-
-/**
- * Crée un nouveau village
- * @summary Create Village
- */
-export const createVillageApiV1FoncierVillagesPost = async (villageCreate: VillageCreate, options?: RequestInit): Promise<VillageResponse> => {
-
-  const res = await fetch(getCreateVillageApiV1FoncierVillagesPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(villageCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: VillageResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListVillagesApiV1FoncierVillagesGetUrl = (params?: ListVillagesApiV1FoncierVillagesGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/villages?${stringifiedParams}` : `/api/v1/foncier/villages`
-}
-
-/**
- * Liste les villages
- * @summary List Villages
- */
-export const listVillagesApiV1FoncierVillagesGet = async (params?: ListVillagesApiV1FoncierVillagesGetParams, options?: RequestInit): Promise<VillageResponse[]> => {
-
-  const res = await fetch(getListVillagesApiV1FoncierVillagesGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: VillageResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListVillagesWithStatsApiV1FoncierVillagesWithStatsGetUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/villages/with-stats`
-}
-
-/**
- * Liste les villages avec leurs statistiques
- * @summary List Villages With Stats
- */
-export const listVillagesWithStatsApiV1FoncierVillagesWithStatsGet = async ( options?: RequestInit): Promise<VillageWithStats[]> => {
-
-  const res = await fetch(getListVillagesWithStatsApiV1FoncierVillagesWithStatsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: VillageWithStats[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetVillageApiV1FoncierVillagesVillageIdGetUrl = (villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/villages/${villageId}`
-}
-
-/**
- * Récupère un village par ID
- * @summary Get Village
- */
-export const getVillageApiV1FoncierVillagesVillageIdGet = async (villageId: string, options?: RequestInit): Promise<VillageResponse> => {
-
-  const res = await fetch(getGetVillageApiV1FoncierVillagesVillageIdGetUrl(villageId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: VillageResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateVillageApiV1FoncierVillagesVillageIdPatchUrl = (villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/villages/${villageId}`
-}
-
-/**
- * Met à jour un village
- * @summary Update Village
- */
-export const updateVillageApiV1FoncierVillagesVillageIdPatch = async (villageId: string,
-    villageUpdate: VillageUpdate, options?: RequestInit): Promise<VillageResponse> => {
-
-  const res = await fetch(getUpdateVillageApiV1FoncierVillagesVillageIdPatchUrl(villageId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(villageUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: VillageResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteVillageApiV1FoncierVillagesVillageIdDeleteUrl = (villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/villages/${villageId}`
-}
-
-/**
- * Supprime (archive) un village
- * @summary Delete Village
- */
-export const deleteVillageApiV1FoncierVillagesVillageIdDelete = async (villageId: string, options?: RequestInit): Promise<void> => {
-
-  const res = await fetch(getDeleteVillageApiV1FoncierVillagesVillageIdDeleteUrl(villageId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: void = body ? JSON.parse(body) : undefined
-  return data
-}
-
-
-
-export const getGetVillageWithStatsApiV1FoncierVillagesVillageIdWithStatsGetUrl = (villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/villages/${villageId}/with-stats`
-}
-
-/**
- * Récupère un village avec ses statistiques détaillées
- * @summary Get Village With Stats
- */
-export const getVillageWithStatsApiV1FoncierVillagesVillageIdWithStatsGet = async (villageId: string, options?: RequestInit): Promise<VillageWithStats> => {
-
-  const res = await fetch(getGetVillageWithStatsApiV1FoncierVillagesVillageIdWithStatsGetUrl(villageId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: VillageWithStats = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateLotissementApiV1FoncierVillagesVillageIdLotissementsPostUrl = (villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/villages/${villageId}/lotissements`
-}
-
-/**
- * Crée un lotissement dans un village
- * @summary Create Lotissement
- */
-export const createLotissementApiV1FoncierVillagesVillageIdLotissementsPost = async (villageId: string,
-    lotissementCreate: LotissementCreate, options?: RequestInit): Promise<LotissementResponse> => {
-
-  const res = await fetch(getCreateLotissementApiV1FoncierVillagesVillageIdLotissementsPostUrl(villageId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(lotissementCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotissementResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetUrl = (villageId: string,
-    params?: ListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/villages/${villageId}/lotissements?${stringifiedParams}` : `/api/v1/foncier/villages/${villageId}/lotissements`
-}
-
-/**
- * Liste les lotissements d'un village
- * @summary List Lotissements
- */
-export const listLotissementsApiV1FoncierVillagesVillageIdLotissementsGet = async (villageId: string,
-    params?: ListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetParams, options?: RequestInit): Promise<LotissementResponse[]> => {
-
-  const res = await fetch(getListLotissementsApiV1FoncierVillagesVillageIdLotissementsGetUrl(villageId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotissementResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetLotissementApiV1FoncierLotissementsLotissementIdGetUrl = (lotissementId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lotissements/${lotissementId}`
-}
-
-/**
- * Récupère un lotissement par ID
- * @summary Get Lotissement
- */
-export const getLotissementApiV1FoncierLotissementsLotissementIdGet = async (lotissementId: string, options?: RequestInit): Promise<LotissementResponse> => {
-
-  const res = await fetch(getGetLotissementApiV1FoncierLotissementsLotissementIdGetUrl(lotissementId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotissementResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateLotissementApiV1FoncierLotissementsLotissementIdPatchUrl = (lotissementId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lotissements/${lotissementId}`
-}
-
-/**
- * Met à jour un lotissement
- * @summary Update Lotissement
- */
-export const updateLotissementApiV1FoncierLotissementsLotissementIdPatch = async (lotissementId: string,
-    lotissementUpdate: LotissementUpdate, options?: RequestInit): Promise<LotissementResponse> => {
-
-  const res = await fetch(getUpdateLotissementApiV1FoncierLotissementsLotissementIdPatchUrl(lotissementId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(lotissementUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotissementResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteLotissementApiV1FoncierLotissementsLotissementIdDeleteUrl = (lotissementId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lotissements/${lotissementId}`
-}
-
-/**
- * Supprime un lotissement
- * @summary Delete Lotissement
- */
-export const deleteLotissementApiV1FoncierLotissementsLotissementIdDelete = async (lotissementId: string, options?: RequestInit): Promise<void> => {
-
-  const res = await fetch(getDeleteLotissementApiV1FoncierLotissementsLotissementIdDeleteUrl(lotissementId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: void = body ? JSON.parse(body) : undefined
-  return data
-}
-
-
-
-export const getCreateIlotApiV1FoncierLotissementsLotissementIdIlotsPostUrl = (lotissementId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lotissements/${lotissementId}/ilots`
-}
-
-/**
- * Crée un îlot dans un lotissement
- * @summary Create Ilot
- */
-export const createIlotApiV1FoncierLotissementsLotissementIdIlotsPost = async (lotissementId: string,
-    ilotCreate: IlotCreate, options?: RequestInit): Promise<IlotResponse> => {
-
-  const res = await fetch(getCreateIlotApiV1FoncierLotissementsLotissementIdIlotsPostUrl(lotissementId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(ilotCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: IlotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListIlotsApiV1FoncierLotissementsLotissementIdIlotsGetUrl = (lotissementId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lotissements/${lotissementId}/ilots`
-}
-
-/**
- * Liste les îlots d'un lotissement
- * @summary List Ilots
- */
-export const listIlotsApiV1FoncierLotissementsLotissementIdIlotsGet = async (lotissementId: string, options?: RequestInit): Promise<IlotResponse[]> => {
-
-  const res = await fetch(getListIlotsApiV1FoncierLotissementsLotissementIdIlotsGetUrl(lotissementId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: IlotResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetIlotApiV1FoncierIlotsIlotIdGetUrl = (ilotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/ilots/${ilotId}`
-}
-
-/**
- * Récupère un îlot par ID
- * @summary Get Ilot
- */
-export const getIlotApiV1FoncierIlotsIlotIdGet = async (ilotId: string, options?: RequestInit): Promise<IlotResponse> => {
-
-  const res = await fetch(getGetIlotApiV1FoncierIlotsIlotIdGetUrl(ilotId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: IlotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateIlotApiV1FoncierIlotsIlotIdPatchUrl = (ilotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/ilots/${ilotId}`
-}
-
-/**
- * Met à jour un îlot
- * @summary Update Ilot
- */
-export const updateIlotApiV1FoncierIlotsIlotIdPatch = async (ilotId: string,
-    ilotUpdate: IlotUpdate, options?: RequestInit): Promise<IlotResponse> => {
-
-  const res = await fetch(getUpdateIlotApiV1FoncierIlotsIlotIdPatchUrl(ilotId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(ilotUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: IlotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteIlotApiV1FoncierIlotsIlotIdDeleteUrl = (ilotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/ilots/${ilotId}`
-}
-
-/**
- * Supprime un îlot
- * @summary Delete Ilot
- */
-export const deleteIlotApiV1FoncierIlotsIlotIdDelete = async (ilotId: string, options?: RequestInit): Promise<void> => {
-
-  const res = await fetch(getDeleteIlotApiV1FoncierIlotsIlotIdDeleteUrl(ilotId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: void = body ? JSON.parse(body) : undefined
-  return data
-}
-
-
-
-export const getCreateLotApiV1FoncierIlotsIlotIdLotsPostUrl = (ilotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/ilots/${ilotId}/lots`
-}
-
-/**
- * Crée un lot dans un îlot
- * @summary Create Lot
- */
-export const createLotApiV1FoncierIlotsIlotIdLotsPost = async (ilotId: string,
-    lotCreate: LotCreate, options?: RequestInit): Promise<LotResponse> => {
-
-  const res = await fetch(getCreateLotApiV1FoncierIlotsIlotIdLotsPostUrl(ilotId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(lotCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetUrl = (ilotId: string,
-    params?: ListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/ilots/${ilotId}/lots?${stringifiedParams}` : `/api/v1/foncier/ilots/${ilotId}/lots`
-}
-
-/**
- * Liste les lots d'un îlot avec pagination
- * @summary List Lots By Ilot
- */
-export const listLotsByIlotApiV1FoncierIlotsIlotIdLotsGet = async (ilotId: string,
-    params?: ListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
-
-  const res = await fetch(getListLotsByIlotApiV1FoncierIlotsIlotIdLotsGetUrl(ilotId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchLotsApiV1FoncierLotsGetUrl = (params?: SearchLotsApiV1FoncierLotsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/lots?${stringifiedParams}` : `/api/v1/foncier/lots`
-}
-
-/**
- * Recherche avancée de lots
- * @summary Search Lots
- */
-export const searchLotsApiV1FoncierLotsGet = async (params?: SearchLotsApiV1FoncierLotsGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
-
-  const res = await fetch(getSearchLotsApiV1FoncierLotsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetLotApiV1FoncierLotsLotIdGetUrl = (lotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lots/${lotId}`
-}
-
-/**
- * Récupère un lot par ID avec hiérarchie
- * @summary Get Lot
- */
-export const getLotApiV1FoncierLotsLotIdGet = async (lotId: string, options?: RequestInit): Promise<LotResponse> => {
-
-  const res = await fetch(getGetLotApiV1FoncierLotsLotIdGetUrl(lotId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateLotApiV1FoncierLotsLotIdPatchUrl = (lotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lots/${lotId}`
-}
-
-/**
- * Met à jour un lot
- * @summary Update Lot
- */
-export const updateLotApiV1FoncierLotsLotIdPatch = async (lotId: string,
-    lotUpdate: LotUpdate, options?: RequestInit): Promise<LotResponse> => {
-
-  const res = await fetch(getUpdateLotApiV1FoncierLotsLotIdPatchUrl(lotId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(lotUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getArchiveLotApiV1FoncierLotsLotIdArchivePostUrl = (lotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lots/${lotId}/archive`
-}
-
-/**
- * Archive (soft delete) un lot
- * @summary Archive Lot
- */
-export const archiveLotApiV1FoncierLotsLotIdArchivePost = async (lotId: string,
-    lotArchiveRequest?: LotArchiveRequest, options?: RequestInit): Promise<LotResponse> => {
-
-  const res = await fetch(getArchiveLotApiV1FoncierLotsLotIdArchivePostUrl(lotId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(lotArchiveRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRestoreLotApiV1FoncierLotsLotIdRestorePostUrl = (lotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lots/${lotId}/restore`
-}
-
-/**
- * Restaure un lot archivé
- * @summary Restore Lot
- */
-export const restoreLotApiV1FoncierLotsLotIdRestorePost = async (lotId: string, options?: RequestInit): Promise<LotResponse> => {
-
-  const res = await fetch(getRestoreLotApiV1FoncierLotsLotIdRestorePostUrl(lotId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCheckDuplicateApiV1FoncierLotsCheckDuplicatePostUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/lots/check-duplicate`
-}
-
-/**
- * Vérifie si un lot existe déjà (doublon)
- * @summary Check Duplicate
- */
-export const checkDuplicateApiV1FoncierLotsCheckDuplicatePost = async (duplicateCheckParams: DuplicateCheckParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getCheckDuplicateApiV1FoncierLotsCheckDuplicatePostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(duplicateCheckParams)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCheckLotExistsApiV1FoncierLotsExistsGetUrl = (params?: CheckLotExistsApiV1FoncierLotsExistsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/lots/exists?${stringifiedParams}` : `/api/v1/foncier/lots/exists`
-}
-
-/**
- * Vérifie si un lot existe (par référence, numéro ou îlot)
- * @summary Check Lot Exists
- */
-export const checkLotExistsApiV1FoncierLotsExistsGet = async (params?: CheckLotExistsApiV1FoncierLotsExistsGetParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getCheckLotExistsApiV1FoncierLotsExistsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getImportLotsApiV1FoncierIlotsIlotIdLotsImportPostUrl = (ilotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/ilots/${ilotId}/lots/import`
-}
-
-/**
- * Import lots from CSV/Excel
- * @summary Import Lots
- */
-export const importLotsApiV1FoncierIlotsIlotIdLotsImportPost = async (ilotId: string,
-    bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost: BodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost, options?: RequestInit): Promise<unknown> => {
-    const formData = new FormData();
-formData.append(`file`, bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.file);
-if(bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.skip_header !== undefined) {
- formData.append(`skip_header`, bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.skip_header.toString())
- }
-if(bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.delimiter !== undefined) {
- formData.append(`delimiter`, bodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost.delimiter);
- }
-
-  const res = await fetch(getImportLotsApiV1FoncierIlotsIlotIdLotsImportPostUrl(ilotId),
-  {
-    ...options,
-    method: 'POST'
-    ,
-    body: formData
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getExportLotsApiV1FoncierLotsExportPostUrl = (params?: ExportLotsApiV1FoncierLotsExportPostParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/lots/export?${stringifiedParams}` : `/api/v1/foncier/lots/export`
-}
-
-/**
- * Export lots to CSV
- * @summary Export Lots
- */
-export const exportLotsApiV1FoncierLotsExportPost = async (params?: ExportLotsApiV1FoncierLotsExportPostParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getExportLotsApiV1FoncierLotsExportPostUrl(params),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateAttestationApiV1FoncierLotsLotIdAttestationsPostUrl = (lotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lots/${lotId}/attestations`
-}
-
-/**
- * Crée une attestation pour un lot
- * @summary Create Attestation
- */
-export const createAttestationApiV1FoncierLotsLotIdAttestationsPost = async (lotId: string,
-    attestationCreate: AttestationCreate, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getCreateAttestationApiV1FoncierLotsLotIdAttestationsPostUrl(lotId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(attestationCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListAttestationsByLotApiV1FoncierLotsLotIdAttestationsGetUrl = (lotId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/lots/${lotId}/attestations`
-}
-
-/**
- * Liste les attestations d'un lot
- * @summary List Attestations By Lot
- */
-export const listAttestationsByLotApiV1FoncierLotsLotIdAttestationsGet = async (lotId: string, options?: RequestInit): Promise<AttestationResponse[]> => {
-
-  const res = await fetch(getListAttestationsByLotApiV1FoncierLotsLotIdAttestationsGetUrl(lotId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchAttestationsApiV1FoncierAttestationsGetUrl = (params?: SearchAttestationsApiV1FoncierAttestationsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/attestations?${stringifiedParams}` : `/api/v1/foncier/attestations`
-}
-
-/**
- * Recherche d'attestations
- * @summary Search Attestations
- */
-export const searchAttestationsApiV1FoncierAttestationsGet = async (params?: SearchAttestationsApiV1FoncierAttestationsGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
-
-  const res = await fetch(getSearchAttestationsApiV1FoncierAttestationsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetAttestationApiV1FoncierAttestationsAttestationIdGetUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}`
-}
-
-/**
- * Récupère une attestation par ID avec relations
- * @summary Get Attestation
- */
-export const getAttestationApiV1FoncierAttestationsAttestationIdGet = async (attestationId: string, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getGetAttestationApiV1FoncierAttestationsAttestationIdGetUrl(attestationId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateAttestationApiV1FoncierAttestationsAttestationIdPatchUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}`
-}
-
-/**
- * Met à jour une attestation (mode brouillon seulement)
- * @summary Update Attestation
- */
-export const updateAttestationApiV1FoncierAttestationsAttestationIdPatch = async (attestationId: string,
-    attestationUpdate: AttestationUpdate, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getUpdateAttestationApiV1FoncierAttestationsAttestationIdPatchUrl(attestationId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(attestationUpdate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSubmitAttestationApiV1FoncierAttestationsAttestationIdSubmitPostUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}/submit`
-}
-
-/**
- * Soumet une attestation pour validation (brouillon -> soumis)
- * @summary Submit Attestation
- */
-export const submitAttestationApiV1FoncierAttestationsAttestationIdSubmitPost = async (attestationId: string,
-    attestationSubmitRequest: AttestationSubmitRequest, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getSubmitAttestationApiV1FoncierAttestationsAttestationIdSubmitPostUrl(attestationId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(attestationSubmitRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getValidateAttestationApiV1FoncierAttestationsAttestationIdValidatePostUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}/validate`
-}
-
-/**
- * Valide une attestation (soumis -> valide)
- * @summary Validate Attestation
- */
-export const validateAttestationApiV1FoncierAttestationsAttestationIdValidatePost = async (attestationId: string,
-    attestationValidateRequest: AttestationValidateRequest, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getValidateAttestationApiV1FoncierAttestationsAttestationIdValidatePostUrl(attestationId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(attestationValidateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getScanAttestationApiV1FoncierAttestationsAttestationIdScanPostUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}/scan`
-}
-
-/**
- * Archive le PDF scanné (valide -> archive)
- * @summary Scan Attestation
- */
-export const scanAttestationApiV1FoncierAttestationsAttestationIdScanPost = async (attestationId: string,
-    attestationScanRequest: AttestationScanRequest, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getScanAttestationApiV1FoncierAttestationsAttestationIdScanPostUrl(attestationId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(attestationScanRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostUrl = (attestationId: string,
-    params: RevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/attestations/${attestationId}/revoke?${stringifiedParams}` : `/api/v1/foncier/attestations/${attestationId}/revoke`
-}
-
-/**
- * Révoque une attestation
- * @summary Revoke Attestation
- */
-export const revokeAttestationApiV1FoncierAttestationsAttestationIdRevokePost = async (attestationId: string,
-    params: RevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostParams, options?: RequestInit): Promise<AttestationResponse> => {
-
-  const res = await fetch(getRevokeAttestationApiV1FoncierAttestationsAttestationIdRevokePostUrl(attestationId,params),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGenerateAttestationPdfApiV1FoncierAttestationsAttestationIdGeneratePdfPostUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}/generate-pdf`
-}
-
-/**
- * Génère le PDF + QR Code d'une attestation
- * @summary Generate Attestation Pdf
- */
-export const generateAttestationPdfApiV1FoncierAttestationsAttestationIdGeneratePdfPost = async (attestationId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGenerateAttestationPdfApiV1FoncierAttestationsAttestationIdGeneratePdfPostUrl(attestationId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDownloadAttestationPdfApiV1FoncierAttestationsAttestationIdPdfGetUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}/pdf`
-}
-
-/**
- * Télécharge le PDF d'une attestation
- * @summary Download Attestation Pdf
- */
-export const downloadAttestationPdfApiV1FoncierAttestationsAttestationIdPdfGet = async (attestationId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getDownloadAttestationPdfApiV1FoncierAttestationsAttestationIdPdfGetUrl(attestationId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getVerifyAttestationApiV1FoncierAttestationsVerifyReferenceGetUrl = (reference: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/verify/${reference}`
-}
-
-/**
- * Vérification publique d'une attestation par référence
- * @summary Verify Attestation
- */
-export const verifyAttestationApiV1FoncierAttestationsVerifyReferenceGet = async (reference: string, options?: RequestInit): Promise<AttestationVerificationResponse> => {
-
-  const res = await fetch(getVerifyAttestationApiV1FoncierAttestationsVerifyReferenceGetUrl(reference),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: AttestationVerificationResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetTimelineApiV1FoncierAuditTimelineEntityTypeEntityIdGetUrl = (entityType: string,
-    entityId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/audit/timeline/${entityType}/${entityId}`
-}
-
-/**
- * Récupère la timeline d'audit d'une entité
- * @summary Get Timeline
- */
-export const getTimelineApiV1FoncierAuditTimelineEntityTypeEntityIdGet = async (entityType: string,
-    entityId: string, options?: RequestInit): Promise<TimelineResponse> => {
-
-  const res = await fetch(getGetTimelineApiV1FoncierAuditTimelineEntityTypeEntityIdGetUrl(entityType,entityId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: TimelineResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchAuditApiV1FoncierAuditGetUrl = (params?: SearchAuditApiV1FoncierAuditGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/audit?${stringifiedParams}` : `/api/v1/foncier/audit`
-}
-
-/**
- * Recherche dans l'audit trail
- * @summary Search Audit
- */
-export const searchAuditApiV1FoncierAuditGet = async (params?: SearchAuditApiV1FoncierAuditGetParams, options?: RequestInit): Promise<PaginatedResponse> => {
-
-  const res = await fetch(getSearchAuditApiV1FoncierAuditGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getExportAuditPdfApiV1FoncierAuditExportPdfPostUrl = (params?: ExportAuditPdfApiV1FoncierAuditExportPdfPostParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/audit/export-pdf?${stringifiedParams}` : `/api/v1/foncier/audit/export-pdf`
-}
-
-/**
- * Export audit trail to PDF
- * @summary Export Audit Pdf
- */
-export const exportAuditPdfApiV1FoncierAuditExportPdfPost = async (params?: ExportAuditPdfApiV1FoncierAuditExportPdfPostParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getExportAuditPdfApiV1FoncierAuditExportPdfPostUrl(params),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getExportAuditCsvApiV1FoncierAuditExportCsvPostUrl = (params?: ExportAuditCsvApiV1FoncierAuditExportCsvPostParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/audit/export-csv?${stringifiedParams}` : `/api/v1/foncier/audit/export-csv`
-}
-
-/**
- * Export audit trail to CSV
- * @summary Export Audit Csv
- */
-export const exportAuditCsvApiV1FoncierAuditExportCsvPost = async (params?: ExportAuditCsvApiV1FoncierAuditExportCsvPostParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getExportAuditCsvApiV1FoncierAuditExportCsvPostUrl(params),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostUrl = (userId: string,
-    villageId: string,
-    params: GrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/access/${userId}/villages/${villageId}?${stringifiedParams}` : `/api/v1/foncier/access/${userId}/villages/${villageId}`
-}
-
-/**
- * Accorde un accès village à un utilisateur
- * @summary Grant Village Access
- */
-export const grantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPost = async (userId: string,
-    villageId: string,
-    params: GrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGrantVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdPostUrl(userId,villageId,params),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRevokeVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdDeleteUrl = (userId: string,
-    villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/access/${userId}/villages/${villageId}`
-}
-
-/**
- * Révoque un accès village
- * @summary Revoke Village Access
- */
-export const revokeVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdDelete = async (userId: string,
-    villageId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getRevokeVillageAccessApiV1FoncierAccessUserIdVillagesVillageIdDeleteUrl(userId,villageId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetMyVillagesApiV1FoncierAccessMeVillagesGetUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/access/me/villages`
-}
-
-/**
- * Récupère les villages accessibles par l'utilisateur courant
- * @summary Get My Villages
- */
-export const getMyVillagesApiV1FoncierAccessMeVillagesGet = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetMyVillagesApiV1FoncierAccessMeVillagesGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetVillageUsersApiV1FoncierVillagesVillageIdUsersGetUrl = (villageId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/villages/${villageId}/users`
-}
-
-/**
- * Liste les utilisateurs ayant accès à un village
- * @summary Get Village Users
- */
-export const getVillageUsersApiV1FoncierVillagesVillageIdUsersGet = async (villageId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetVillageUsersApiV1FoncierVillagesVillageIdUsersGetUrl(villageId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetSyncStatusApiV1FoncierSyncStatusGetUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/sync/status`
-}
-
-/**
- * Statut de la synchronisation offline
- * @summary Get Sync Status
- */
-export const getSyncStatusApiV1FoncierSyncStatusGet = async ( options?: RequestInit): Promise<SyncStatusResponse> => {
-
-  const res = await fetch(getGetSyncStatusApiV1FoncierSyncStatusGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SyncStatusResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getTriggerSyncApiV1FoncierSyncTriggerPostUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/sync/trigger`
-}
-
-/**
- * Déclenche une synchronisation
- * @summary Trigger Sync
- */
-export const triggerSyncApiV1FoncierSyncTriggerPost = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getTriggerSyncApiV1FoncierSyncTriggerPostUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetSyncQueueApiV1FoncierSyncQueueGetUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/sync/queue`
-}
-
-/**
- * Récupère la file d'attente de sync
- * @summary Get Sync Queue
- */
-export const getSyncQueueApiV1FoncierSyncQueueGet = async ( options?: RequestInit): Promise<SyncQueueItem[]> => {
-
-  const res = await fetch(getGetSyncQueueApiV1FoncierSyncQueueGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: SyncQueueItem[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getResolveSyncConflictApiV1FoncierSyncQueueQueueItemIdResolvePostUrl = (queueItemId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/sync/queue/${queueItemId}/resolve`
-}
-
-/**
- * Résout un conflit de sync
- * @summary Resolve Sync Conflict
- */
-export const resolveSyncConflictApiV1FoncierSyncQueueQueueItemIdResolvePost = async (queueItemId: string,
-    conflictResolutionRequest: ConflictResolutionRequest, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getResolveSyncConflictApiV1FoncierSyncQueueQueueItemIdResolvePostUrl(queueItemId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(conflictResolutionRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCleanupSyncApiV1FoncierSyncCleanupPostUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/sync/cleanup`
-}
-
-/**
- * Nettoie la queue de sync
- * @summary Cleanup Sync
- */
-export const cleanupSyncApiV1FoncierSyncCleanupPost = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getCleanupSyncApiV1FoncierSyncCleanupPostUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetDashboardStatsApiV1FoncierDashboardStatsGetUrl = (params?: GetDashboardStatsApiV1FoncierDashboardStatsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/dashboard/stats?${stringifiedParams}` : `/api/v1/foncier/dashboard/stats`
-}
-
-/**
- * Statistiques pour le dashboard
- * @summary Get Dashboard Stats
- */
-export const getDashboardStatsApiV1FoncierDashboardStatsGet = async (params?: GetDashboardStatsApiV1FoncierDashboardStatsGetParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetDashboardStatsApiV1FoncierDashboardStatsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListAllLotissementsApiV1FoncierLotissementsGetUrl = (params?: ListAllLotissementsApiV1FoncierLotissementsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/lotissements?${stringifiedParams}` : `/api/v1/foncier/lotissements`
-}
-
-/**
- * Liste tous les lotissements (endpoint plat pour compatibilité frontend)
- * @summary List All Lotissements
- */
-export const listAllLotissementsApiV1FoncierLotissementsGet = async (params?: ListAllLotissementsApiV1FoncierLotissementsGetParams, options?: RequestInit): Promise<LotissementResponse[]> => {
-
-  const res = await fetch(getListAllLotissementsApiV1FoncierLotissementsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LotissementResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListAllIlotsApiV1FoncierIlotsGetUrl = (params?: ListAllIlotsApiV1FoncierIlotsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/ilots?${stringifiedParams}` : `/api/v1/foncier/ilots`
-}
-
-/**
- * Liste tous les îlots (endpoint plat pour compatibilité frontend)
- * @summary List All Ilots
- */
-export const listAllIlotsApiV1FoncierIlotsGet = async (params?: ListAllIlotsApiV1FoncierIlotsGetParams, options?: RequestInit): Promise<IlotResponse[]> => {
-
-  const res = await fetch(getListAllIlotsApiV1FoncierIlotsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: IlotResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetAssemblyApiV1FoncierAssemblyGetUrl = (params?: GetAssemblyApiV1FoncierAssemblyGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/foncier/assembly?${stringifiedParams}` : `/api/v1/foncier/assembly`
-}
-
-/**
- * Récupère l'assemblage hiérarchique (village -> lotissement -> ilot -> lots) pour compatibilité frontend
- * @summary Get Assembly
- */
-export const getAssemblyApiV1FoncierAssemblyGet = async (params?: GetAssemblyApiV1FoncierAssemblyGetParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetAssemblyApiV1FoncierAssemblyGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetVillageNamesApiV1FoncierVillagesNamesGetUrl = () => {
-
-
-
-
-  return `/api/v1/foncier/villages/names`
-}
-
-/**
- * Récupère la liste des noms de villages pour compatibilité frontend
- * @summary Get Village Names
- */
-export const getVillageNamesApiV1FoncierVillagesNamesGet = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetVillageNamesApiV1FoncierVillagesNamesGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSignAttestationApiV1FoncierAttestationsAttestationIdSignPostUrl = (attestationId: string,) => {
-
-
-
-
-  return `/api/v1/foncier/attestations/${attestationId}/sign`
-}
-
-/**
- * Signe une attestation (ajoute signature numérique)
- * @summary Sign Attestation
- */
-export const signAttestationApiV1FoncierAttestationsAttestationIdSignPost = async (attestationId: string,
-    signAttestationApiV1FoncierAttestationsAttestationIdSignPostBody: SignAttestationApiV1FoncierAttestationsAttestationIdSignPostBody, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getSignAttestationApiV1FoncierAttestationsAttestationIdSignPostUrl(attestationId),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(signAttestationApiV1FoncierAttestationsAttestationIdSignPostBody)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getEvaluateLeadAutomationApiV1LeadsLeadIdEvaluateAutomationPostUrl = (leadId: string,) => {
-
-
-
-
-  return `/api/v1/leads/${leadId}/evaluate-automation`
-}
-
-/**
- * Evaluate automation rules for a specific lead
- * @summary Evaluate Lead Automation
- */
-export const evaluateLeadAutomationApiV1LeadsLeadIdEvaluateAutomationPost = async (leadId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getEvaluateLeadAutomationApiV1LeadsLeadIdEvaluateAutomationPostUrl(leadId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetAutomationRulesApiV1LeadsAutomationRulesGetUrl = () => {
-
-
-
-
-  return `/api/v1/leads/automation/rules`
-}
-
-/**
- * Get all automation rules
- * @summary Get Automation Rules
- */
-export const getAutomationRulesApiV1LeadsAutomationRulesGet = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetAutomationRulesApiV1LeadsAutomationRulesGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getToggleAutomationRuleApiV1LeadsAutomationRulesRuleIdTogglePostUrl = (ruleId: string,) => {
-
-
-
-
-  return `/api/v1/leads/automation/rules/${ruleId}/toggle`
-}
-
-/**
- * Toggle an automation rule on/off
- * @summary Toggle Automation Rule
- */
-export const toggleAutomationRuleApiV1LeadsAutomationRulesRuleIdTogglePost = async (ruleId: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getToggleAutomationRuleApiV1LeadsAutomationRulesRuleIdTogglePostUrl(ruleId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateCampaignApiV1LeadsCampaignsPostUrl = () => {
-
-
-
-
-  return `/api/v1/leads/campaigns`
-}
-
-/**
- * Create a new lead campaign
- * @summary Create Campaign
- */
-export const createCampaignApiV1LeadsCampaignsPost = async (campaignCreateRequest: CampaignCreateRequest, options?: RequestInit): Promise<CreateCampaignApiV1LeadsCampaignsPost201> => {
-
-  const res = await fetch(getCreateCampaignApiV1LeadsCampaignsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(campaignCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: CreateCampaignApiV1LeadsCampaignsPost201 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListCampaignsApiV1LeadsCampaignsGetUrl = (params?: ListCampaignsApiV1LeadsCampaignsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/leads/campaigns?${stringifiedParams}` : `/api/v1/leads/campaigns`
-}
-
-/**
- * List all lead campaigns
- * @summary List Campaigns
- */
-export const listCampaignsApiV1LeadsCampaignsGet = async (params?: ListCampaignsApiV1LeadsCampaignsGetParams, options?: RequestInit): Promise<ListCampaignsApiV1LeadsCampaignsGet200> => {
-
-  const res = await fetch(getListCampaignsApiV1LeadsCampaignsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ListCampaignsApiV1LeadsCampaignsGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetCampaignApiV1LeadsCampaignsCampaignIdGetUrl = (campaignId: string,) => {
-
-
-
-
-  return `/api/v1/leads/campaigns/${campaignId}`
-}
-
-/**
- * Get a campaign by ID
- * @summary Get Campaign
- */
-export const getCampaignApiV1LeadsCampaignsCampaignIdGet = async (campaignId: string, options?: RequestInit): Promise<GetCampaignApiV1LeadsCampaignsCampaignIdGet200> => {
-
-  const res = await fetch(getGetCampaignApiV1LeadsCampaignsCampaignIdGetUrl(campaignId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: GetCampaignApiV1LeadsCampaignsCampaignIdGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateCampaignApiV1LeadsCampaignsCampaignIdPatchUrl = (campaignId: string,) => {
-
-
-
-
-  return `/api/v1/leads/campaigns/${campaignId}`
-}
-
-/**
- * Update a campaign
- * @summary Update Campaign
- */
-export const updateCampaignApiV1LeadsCampaignsCampaignIdPatch = async (campaignId: string,
-    campaignUpdateRequest: CampaignUpdateRequest, options?: RequestInit): Promise<UpdateCampaignApiV1LeadsCampaignsCampaignIdPatch200> => {
-
-  const res = await fetch(getUpdateCampaignApiV1LeadsCampaignsCampaignIdPatchUrl(campaignId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(campaignUpdateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: UpdateCampaignApiV1LeadsCampaignsCampaignIdPatch200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteCampaignApiV1LeadsCampaignsCampaignIdDeleteUrl = (campaignId: string,) => {
-
-
-
-
-  return `/api/v1/leads/campaigns/${campaignId}`
-}
-
-/**
- * Delete a campaign
- * @summary Delete Campaign
- */
-export const deleteCampaignApiV1LeadsCampaignsCampaignIdDelete = async (campaignId: string, options?: RequestInit): Promise<DeleteCampaignApiV1LeadsCampaignsCampaignIdDelete200> => {
-
-  const res = await fetch(getDeleteCampaignApiV1LeadsCampaignsCampaignIdDeleteUrl(campaignId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteCampaignApiV1LeadsCampaignsCampaignIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPostUrl = (campaignId: string,) => {
-
-
-
-
-  return `/api/v1/leads/campaigns/${campaignId}/process`
-}
-
-/**
- * Process a campaign (send messages to leads)
- * This runs as a background task
- * @summary Process Campaign
- */
-export const processCampaignApiV1LeadsCampaignsCampaignIdProcessPost = async (campaignId: string, options?: RequestInit): Promise<ProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPost200> => {
-
-  const res = await fetch(getProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPostUrl(campaignId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ProcessCampaignApiV1LeadsCampaignsCampaignIdProcessPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGetUrl = (campaignId: string,) => {
-
-
-
-
-  return `/api/v1/leads/campaigns/${campaignId}/stats`
-}
-
-/**
- * Get campaign processing statistics
- * @summary Get Campaign Stats
- */
-export const getCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet = async (campaignId: string, options?: RequestInit): Promise<GetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet200> => {
-
-  const res = await fetch(getGetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGetUrl(campaignId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: GetCampaignStatsApiV1LeadsCampaignsCampaignIdStatsGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getPreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPostUrl = (campaignId: string,) => {
-
-
-
-
-  return `/api/v1/leads/campaigns/${campaignId}/preview`
-}
-
-/**
- * Preview leads that would be targeted by the campaign
- * @summary Preview Campaign Leads
- */
-export const previewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost = async (campaignId: string, options?: RequestInit): Promise<PreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost200> => {
-
-  const res = await fetch(getPreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPostUrl(campaignId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PreviewCampaignLeadsApiV1LeadsCampaignsCampaignIdPreviewPost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListLeadsApiV1LeadsGetUrl = (params?: ListLeadsApiV1LeadsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/leads?${stringifiedParams}` : `/api/v1/leads`
-}
-
-/**
- * Liste les leads (entités de type lead)
- * @summary List Leads
- */
-export const listLeadsApiV1LeadsGet = async (params?: ListLeadsApiV1LeadsGetParams, options?: RequestInit): Promise<LeadResponse[]> => {
-
-  const res = await fetch(getListLeadsApiV1LeadsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeadResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateLeadApiV1LeadsPostUrl = () => {
-
-
-
-
-  return `/api/v1/leads`
-}
-
-/**
- * Create a new lead
- * @summary Create Lead
- */
-export const createLeadApiV1LeadsPost = async (leadCreateRequest: LeadCreateRequest, options?: RequestInit): Promise<LeadResponse> => {
-
-  const res = await fetch(getCreateLeadApiV1LeadsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(leadCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeadResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetLeadApiV1LeadsLeadIdGetUrl = (leadId: string,) => {
-
-
-
-
-  return `/api/v1/leads/${leadId}`
-}
-
-/**
- * Retrieve a lead by ID
- * @summary Get Lead
- */
-export const getLeadApiV1LeadsLeadIdGet = async (leadId: string, options?: RequestInit): Promise<LeadResponse> => {
-
-  const res = await fetch(getGetLeadApiV1LeadsLeadIdGetUrl(leadId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeadResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateLeadApiV1LeadsLeadIdPatchUrl = (leadId: string,) => {
-
-
-
-
-  return `/api/v1/leads/${leadId}`
-}
-
-/**
- * Update a lead
- * @summary Update Lead
- */
-export const updateLeadApiV1LeadsLeadIdPatch = async (leadId: string,
-    leadUpdateRequest: LeadUpdateRequest, options?: RequestInit): Promise<LeadResponse> => {
-
-  const res = await fetch(getUpdateLeadApiV1LeadsLeadIdPatchUrl(leadId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(leadUpdateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeadResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteLeadApiV1LeadsLeadIdDeleteUrl = (leadId: string,) => {
-
-
-
-
-  return `/api/v1/leads/${leadId}`
-}
-
-/**
- * Delete a lead (soft delete)
- * @summary Delete Lead
- */
-export const deleteLeadApiV1LeadsLeadIdDelete = async (leadId: string, options?: RequestInit): Promise<DeleteLeadApiV1LeadsLeadIdDelete200> => {
-
-  const res = await fetch(getDeleteLeadApiV1LeadsLeadIdDeleteUrl(leadId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteLeadApiV1LeadsLeadIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCaptureLeadApiV1LeadsCapturePostUrl = () => {
-
-
-
-
-  return `/api/v1/site/lead-capture`
-}
-
-/**
- * Capture a lead (from web form)
- * @summary Capture Lead
- */
-export const captureLeadApiV1LeadsCapturePost = async (leadCaptureRequest: LeadCaptureRequest, options?: RequestInit): Promise<CaptureLeadApiV1LeadsCapturePost200> => {
-
-  const res = await fetch(getCaptureLeadApiV1LeadsCapturePostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(leadCaptureRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: CaptureLeadApiV1LeadsCapturePost200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchLeadsSuggestApiV1LeadsSearchSuggestGetUrl = (params: SearchLeadsSuggestApiV1LeadsSearchSuggestGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/leads/search/suggest?${stringifiedParams}` : `/api/v1/leads/search/suggest`
-}
-
-/**
- * Suggested search for lead autocompletion
- * @summary Search Leads Suggest
- */
-export const searchLeadsSuggestApiV1LeadsSearchSuggestGet = async (params: SearchLeadsSuggestApiV1LeadsSearchSuggestGetParams, options?: RequestInit): Promise<LeadResponse[]> => {
-
-  const res = await fetch(getSearchLeadsSuggestApiV1LeadsSearchSuggestGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: LeadResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getInvokeRpcApiV1RpcNamePostUrl = (name: string,) => {
-
-
-
-
-  return `/api/v1/rpc/${name}`
-}
-
-/**
- * @summary Invoke Rpc
- */
-export const invokeRpcApiV1RpcNamePost = async (name: string, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getInvokeRpcApiV1RpcNamePostUrl(name),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListRowsApiV1TablesTableGetUrl = (table: string,) => {
-
-
-
-
-  return `/api/v1/tables/${table}`
+  return stringifiedParams.length > 0 ? `/api/v1/tables/${table}?${stringifiedParams}` : `/api/v1/tables/${table}`
 }
 
 /**
  * @summary List Rows
  */
-export const listRowsApiV1TablesTableGet = async (table: string, options?: RequestInit): Promise<ListRowsApiV1TablesTableGet200Item[]> => {
+export const listRowsApiV1TablesTableGet = async (table: string,
+    params?: ListRowsApiV1TablesTableGetParams, options?: RequestInit): Promise<ListRowsApiV1TablesTableGet200Item[]> => {
 
-  const res = await fetch(getListRowsApiV1TablesTableGetUrl(table),
+  const res = await fetch(getListRowsApiV1TablesTableGetUrl(table,params),
   {
     ...options,
     method: 'GET'
@@ -6472,39 +8322,6 @@ export const createRowApiV1TablesTablePost = async (table: string, options?: Req
 
 
 
-export const getUpdateRowApiV1TablesTableRowIdPatchUrl = (table: string,
-    rowId: string,) => {
-
-
-
-
-  return `/api/v1/tables/${table}/${rowId}`
-}
-
-/**
- * @summary Update Row
- */
-export const updateRowApiV1TablesTableRowIdPatch = async (table: string,
-    rowId: string, options?: RequestInit): Promise<UpdateRowApiV1TablesTableRowIdPatch200> => {
-
-  const res = await fetch(getUpdateRowApiV1TablesTableRowIdPatchUrl(table,rowId),
-  {
-    ...options,
-    method: 'PATCH'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: UpdateRowApiV1TablesTableRowIdPatch200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
 export const getDeleteRowApiV1TablesTableRowIdDeleteUrl = (table: string,
     rowId: string,) => {
 
@@ -6538,24 +8355,25 @@ export const deleteRowApiV1TablesTableRowIdDelete = async (table: string,
 
 
 
-export const getGetDashboardApiV1DashboardGetUrl = () => {
+export const getUpdateRowApiV1TablesTableRowIdPatchUrl = (table: string,
+    rowId: string,) => {
 
 
 
 
-  return `/api/v1/dashboard`
+  return `/api/v1/tables/${table}/${rowId}`
 }
 
 /**
- * Get dashboard statistics (alias for /stats)
- * @summary Get Dashboard
+ * @summary Update Row
  */
-export const getDashboardApiV1DashboardGet = async ( options?: RequestInit): Promise<unknown> => {
+export const updateRowApiV1TablesTableRowIdPatch = async (table: string,
+    rowId: string, options?: RequestInit): Promise<UpdateRowApiV1TablesTableRowIdPatch200> => {
 
-  const res = await fetch(getGetDashboardApiV1DashboardGetUrl(),
+  const res = await fetch(getUpdateRowApiV1TablesTableRowIdPatchUrl(table,rowId),
   {
     ...options,
-    method: 'GET'
+    method: 'PATCH'
 
 
   }
@@ -6564,349 +8382,7 @@ export const getDashboardApiV1DashboardGet = async ( options?: RequestInit): Pro
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetDashboardStatsApiV1DashboardStatsGetUrl = () => {
-
-
-
-
-  return `/api/v1/dashboard/stats`
-}
-
-/**
- * Get dashboard statistics
- * @summary Get Dashboard Stats
- */
-export const getDashboardStatsApiV1DashboardStatsGet = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetDashboardStatsApiV1DashboardStatsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetLogsApiV1DashboardLogsGetUrl = (params?: GetLogsApiV1DashboardLogsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/dashboard/logs?${stringifiedParams}` : `/api/v1/dashboard/logs`
-}
-
-/**
- * Get application logs (last N lines)
- * @summary Get Logs
- */
-export const getLogsApiV1DashboardLogsGet = async (params?: GetLogsApiV1DashboardLogsGetParams, options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetLogsApiV1DashboardLogsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetReportApiV1DashboardReportGetUrl = () => {
-
-
-
-
-  return `/api/v1/dashboard/report`
-}
-
-/**
- * Generate a CSV report of financial transactions for the current month.
- * @summary Get Report
- */
-export const getReportApiV1DashboardReportGet = async ( options?: RequestInit): Promise<unknown> => {
-
-  const res = await fetch(getGetReportApiV1DashboardReportGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: unknown = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListClientsApiV1ClientsGetUrl = (params?: ListClientsApiV1ClientsGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/clients?${stringifiedParams}` : `/api/v1/clients`
-}
-
-/**
- * Liste les clients (entités de type client)
- * @summary List Clients
- */
-export const listClientsApiV1ClientsGet = async (params?: ListClientsApiV1ClientsGetParams, options?: RequestInit): Promise<ClientResponse[]> => {
-
-  const res = await fetch(getListClientsApiV1ClientsGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClientResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateClientApiV1ClientsPostUrl = () => {
-
-
-
-
-  return `/api/v1/clients`
-}
-
-/**
- * Crée un nouveau client (entité de type client)
- * @summary Create Client
- */
-export const createClientApiV1ClientsPost = async (clientCreateRequest: ClientCreateRequest, options?: RequestInit): Promise<ClientResponse> => {
-
-  const res = await fetch(getCreateClientApiV1ClientsPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(clientCreateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClientResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetClientApiV1ClientsClientIdGetUrl = (clientId: string,) => {
-
-
-
-
-  return `/api/v1/clients/${clientId}`
-}
-
-/**
- * Récupère un client par ID
- * @summary Get Client
- */
-export const getClientApiV1ClientsClientIdGet = async (clientId: string, options?: RequestInit): Promise<ClientResponse> => {
-
-  const res = await fetch(getGetClientApiV1ClientsClientIdGetUrl(clientId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClientResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateClientApiV1ClientsClientIdPatchUrl = (clientId: string,) => {
-
-
-
-
-  return `/api/v1/clients/${clientId}`
-}
-
-/**
- * Met à jour un client
- * @summary Update Client
- */
-export const updateClientApiV1ClientsClientIdPatch = async (clientId: string,
-    clientUpdateRequest: ClientUpdateRequest, options?: RequestInit): Promise<ClientResponse> => {
-
-  const res = await fetch(getUpdateClientApiV1ClientsClientIdPatchUrl(clientId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(clientUpdateRequest)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClientResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteClientApiV1ClientsClientIdDeleteUrl = (clientId: string,) => {
-
-
-
-
-  return `/api/v1/clients/${clientId}`
-}
-
-/**
- * Supprime (soft delete = inactive) un client
- * @summary Delete Client
- */
-export const deleteClientApiV1ClientsClientIdDelete = async (clientId: string, options?: RequestInit): Promise<DeleteClientApiV1ClientsClientIdDelete200> => {
-
-  const res = await fetch(getDeleteClientApiV1ClientsClientIdDeleteUrl(clientId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteClientApiV1ClientsClientIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getActivateClientApiV1ClientsClientIdActivatePostUrl = (clientId: string,) => {
-
-
-
-
-  return `/api/v1/clients/${clientId}/activate`
-}
-
-/**
- * Réactive un client
- * @summary Activate Client
- */
-export const activateClientApiV1ClientsClientIdActivatePost = async (clientId: string, options?: RequestInit): Promise<ClientResponse> => {
-
-  const res = await fetch(getActivateClientApiV1ClientsClientIdActivatePostUrl(clientId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClientResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchClientsSuggestApiV1ClientsSearchSuggestGetUrl = (params: SearchClientsSuggestApiV1ClientsSearchSuggestGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/clients/search/suggest?${stringifiedParams}` : `/api/v1/clients/search/suggest`
-}
-
-/**
- * Recherche suggérée pour autocomplétion clients
- * @summary Search Clients Suggest
- */
-export const searchClientsSuggestApiV1ClientsSearchSuggestGet = async (params: SearchClientsSuggestApiV1ClientsSearchSuggestGetParams, options?: RequestInit): Promise<ClientResponse[]> => {
-
-  const res = await fetch(getSearchClientsSuggestApiV1ClientsSearchSuggestGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: ClientResponse[] = body ? JSON.parse(body) : {}
+  const data: UpdateRowApiV1TablesTableRowIdPatch200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -6983,6 +8459,38 @@ export const createTaskApiV1TasksPost = async (taskCreateRequest: TaskCreateRequ
 
 
 
+export const getDeleteTaskApiV1TasksTaskIdDeleteUrl = (taskId: string,) => {
+
+
+
+
+  return `/api/v1/tasks/${taskId}`
+}
+
+/**
+ * Physical task deletion is prohibited; a reasoned archive route is needed.
+ * @summary Delete Task
+ */
+export const deleteTaskApiV1TasksTaskIdDelete = async (taskId: string, options?: RequestInit): Promise<DeleteTaskApiV1TasksTaskIdDelete200> => {
+
+  const res = await fetch(getDeleteTaskApiV1TasksTaskIdDeleteUrl(taskId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteTaskApiV1TasksTaskIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
 export const getGetTaskApiV1TasksTaskIdGetUrl = (taskId: string,) => {
 
 
@@ -7043,38 +8551,6 @@ export const updateTaskApiV1TasksTaskIdPatch = async (taskId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
   const data: TaskResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteTaskApiV1TasksTaskIdDeleteUrl = (taskId: string,) => {
-
-
-
-
-  return `/api/v1/tasks/${taskId}`
-}
-
-/**
- * Supprime une tâche
- * @summary Delete Task
- */
-export const deleteTaskApiV1TasksTaskIdDelete = async (taskId: string, options?: RequestInit): Promise<DeleteTaskApiV1TasksTaskIdDelete200> => {
-
-  const res = await fetch(getDeleteTaskApiV1TasksTaskIdDeleteUrl(taskId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteTaskApiV1TasksTaskIdDelete200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -7151,6 +8627,77 @@ export const createTenantApiV1TenantsPost = async (tenantCreateRequest: TenantCr
 
 
 
+export const getSearchTenantsSuggestApiV1TenantsSearchSuggestGetUrl = (params: SearchTenantsSuggestApiV1TenantsSearchSuggestGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/search/suggest?${stringifiedParams}` : `/api/v1/tenants/search/suggest`
+}
+
+/**
+ * Recherche suggérée pour autocomplétion locataires
+ * @summary Search Tenants Suggest
+ */
+export const searchTenantsSuggestApiV1TenantsSearchSuggestGet = async (params: SearchTenantsSuggestApiV1TenantsSearchSuggestGetParams, options?: RequestInit): Promise<TenantResponse[]> => {
+
+  const res = await fetch(getSearchTenantsSuggestApiV1TenantsSearchSuggestGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: TenantResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteTenantApiV1TenantsTenantIdDeleteUrl = (tenantId: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${tenantId}`
+}
+
+/**
+ * Retire le rôle locataire (ne supprime pas l'entité, juste la liaison)
+ * @summary Delete Tenant
+ */
+export const deleteTenantApiV1TenantsTenantIdDelete = async (tenantId: string, options?: RequestInit): Promise<DeleteTenantApiV1TenantsTenantIdDelete200> => {
+
+  const res = await fetch(getDeleteTenantApiV1TenantsTenantIdDeleteUrl(tenantId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: DeleteTenantApiV1TenantsTenantIdDelete200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
 export const getGetTenantApiV1TenantsTenantIdGetUrl = (tenantId: string,) => {
 
 
@@ -7216,21 +8763,91 @@ export const updateTenantApiV1TenantsTenantIdPatch = async (tenantId: string,
 
 
 
-export const getDeleteTenantApiV1TenantsTenantIdDeleteUrl = (tenantId: string,) => {
+export const getListUsersApiV1UsersGetUrl = () => {
 
 
 
 
-  return `/api/v1/tenants/${tenantId}`
+  return `/api/v1/users`
 }
 
 /**
- * Retire le rôle locataire (ne supprime pas l'entité, juste la liaison)
- * @summary Delete Tenant
+ * @summary List Users
  */
-export const deleteTenantApiV1TenantsTenantIdDelete = async (tenantId: string, options?: RequestInit): Promise<DeleteTenantApiV1TenantsTenantIdDelete200> => {
+export const listUsersApiV1UsersGet = async ( options?: RequestInit): Promise<UserResponse[]> => {
 
-  const res = await fetch(getDeleteTenantApiV1TenantsTenantIdDeleteUrl(tenantId),
+  const res = await fetch(getListUsersApiV1UsersGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: UserResponse[] = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getCreateUserApiV1UsersPostUrl = () => {
+
+
+
+
+  return `/api/v1/users`
+}
+
+/**
+ * @summary Create User
+ */
+export const createUserApiV1UsersPost = async (createUserRequest: CreateUserRequest, options?: RequestInit): Promise<UserResponse> => {
+
+  const res = await fetch(getCreateUserApiV1UsersPostUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(createUserRequest)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: UserResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getDeleteUserApiV1UsersUserIdDeleteUrl = (userId: string,
+    params?: DeleteUserApiV1UsersUserIdDeleteParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/users/${userId}?${stringifiedParams}` : `/api/v1/users/${userId}`
+}
+
+/**
+ * @summary Delete User
+ */
+export const deleteUserApiV1UsersUserIdDelete = async (userId: string,
+    params?: DeleteUserApiV1UsersUserIdDeleteParams, options?: RequestInit): Promise<DeleteUserApiV1UsersUserIdDelete200> => {
+
+  const res = await fetch(getDeleteUserApiV1UsersUserIdDeleteUrl(userId,params),
   {
     ...options,
     method: 'DELETE'
@@ -7242,532 +8859,39 @@ export const deleteTenantApiV1TenantsTenantIdDelete = async (tenantId: string, o
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: DeleteTenantApiV1TenantsTenantIdDelete200 = body ? JSON.parse(body) : {}
+  const data: DeleteUserApiV1UsersUserIdDelete200 = body ? JSON.parse(body) : {}
   return data
 }
 
 
 
-export const getSearchTenantsSuggestApiV1TenantsSearchSuggestGetUrl = (params: SearchTenantsSuggestApiV1TenantsSearchSuggestGetParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getUpdateUserApiV1UsersUserIdPatchUrl = (userId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/tenants/search/suggest?${stringifiedParams}` : `/api/v1/tenants/search/suggest`
+  return `/api/v1/users/${userId}`
 }
 
 /**
- * Recherche suggérée pour autocomplétion locataires
- * @summary Search Tenants Suggest
+ * @summary Update User
  */
-export const searchTenantsSuggestApiV1TenantsSearchSuggestGet = async (params: SearchTenantsSuggestApiV1TenantsSearchSuggestGetParams, options?: RequestInit): Promise<TenantResponse[]> => {
+export const updateUserApiV1UsersUserIdPatch = async (userId: string,
+    updateUserRequest: UpdateUserRequest, options?: RequestInit): Promise<UserResponse> => {
 
-  const res = await fetch(getSearchTenantsSuggestApiV1TenantsSearchSuggestGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: TenantResponse[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getListEntitiesApiV1EntitiesGetUrl = (params?: ListEntitiesApiV1EntitiesGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/entities?${stringifiedParams}` : `/api/v1/entities`
-}
-
-/**
- * Liste paginée des entités avec filtres et recherche
- * @summary List Entities
- */
-export const listEntitiesApiV1EntitiesGet = async (params?: ListEntitiesApiV1EntitiesGetParams, options?: RequestInit): Promise<PaginatedEntityResponse> => {
-
-  const res = await fetch(getListEntitiesApiV1EntitiesGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: PaginatedEntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCreateEntityApiV1EntitiesPostUrl = () => {
-
-
-
-
-  return `/api/v1/entities`
-}
-
-/**
- * Crée une nouvelle entité avec détection de doublons
- * @summary Create Entity
- */
-export const createEntityApiV1EntitiesPost = async (entityCreate: EntityCreate, options?: RequestInit): Promise<EntityResponse> => {
-
-  const res = await fetch(getCreateEntityApiV1EntitiesPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(entityCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetEntityTypeStatsApiV1EntitiesTypesStatsGetUrl = () => {
-
-
-
-
-  return `/api/v1/entities/types/stats`
-}
-
-/**
- * Retourne le comptage d'entités par type et statut
- * @summary Get Entity Type Stats
- */
-export const getEntityTypeStatsApiV1EntitiesTypesStatsGet = async ( options?: RequestInit): Promise<GetEntityTypeStatsApiV1EntitiesTypesStatsGet200> => {
-
-  const res = await fetch(getGetEntityTypeStatsApiV1EntitiesTypesStatsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: GetEntityTypeStatsApiV1EntitiesTypesStatsGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getSearchEntitiesSuggestApiV1EntitiesSearchSuggestGetUrl = (params: SearchEntitiesSuggestApiV1EntitiesSearchSuggestGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/entities/search/suggest?${stringifiedParams}` : `/api/v1/entities/search/suggest`
-}
-
-/**
- * Recherche suggérée pour autocomplétion (retour léger)
- * @summary Search Entities Suggest
- */
-export const searchEntitiesSuggestApiV1EntitiesSearchSuggestGet = async (params: SearchEntitiesSuggestApiV1EntitiesSearchSuggestGetParams, options?: RequestInit): Promise<EntitySummary[]> => {
-
-  const res = await fetch(getSearchEntitiesSuggestApiV1EntitiesSearchSuggestGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EntitySummary[] = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getCheckDuplicateApiV1EntitiesCheckDuplicateGetUrl = (params?: CheckDuplicateApiV1EntitiesCheckDuplicateGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/entities/check-duplicate?${stringifiedParams}` : `/api/v1/entities/check-duplicate`
-}
-
-/**
- * Vérifie les doublons potentiels avant création
- * @summary Check Duplicate
- */
-export const checkDuplicateApiV1EntitiesCheckDuplicateGet = async (params?: CheckDuplicateApiV1EntitiesCheckDuplicateGetParams, options?: RequestInit): Promise<CheckDuplicateApiV1EntitiesCheckDuplicateGet200> => {
-
-  const res = await fetch(getCheckDuplicateApiV1EntitiesCheckDuplicateGetUrl(params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: CheckDuplicateApiV1EntitiesCheckDuplicateGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getResolveEntityApiV1EntitiesResolveEntityIdGetUrl = (entityId: string,
-    params?: ResolveEntityApiV1EntitiesResolveEntityIdGetParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/entities/resolve/${entityId}?${stringifiedParams}` : `/api/v1/entities/resolve/${entityId}`
-}
-
-/**
- * Résout une entité par son ID avec toutes les infos utiles
- * @summary Resolve Entity
- */
-export const resolveEntityApiV1EntitiesResolveEntityIdGet = async (entityId: string,
-    params?: ResolveEntityApiV1EntitiesResolveEntityIdGetParams, options?: RequestInit): Promise<EntityResponse> => {
-
-  const res = await fetch(getResolveEntityApiV1EntitiesResolveEntityIdGetUrl(entityId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getGetEntityApiV1EntitiesEntityIdGetUrl = (entityId: string,) => {
-
-
-
-
-  return `/api/v1/entities/${entityId}`
-}
-
-/**
- * Récupère une entité par ID
- * @summary Get Entity
- */
-export const getEntityApiV1EntitiesEntityIdGet = async (entityId: string, options?: RequestInit): Promise<EntityResponse> => {
-
-  const res = await fetch(getGetEntityApiV1EntitiesEntityIdGetUrl(entityId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getUpdateEntityApiV1EntitiesEntityIdPatchUrl = (entityId: string,) => {
-
-
-
-
-  return `/api/v1/entities/${entityId}`
-}
-
-/**
- * Met à jour une entité
- * @summary Update Entity
- */
-export const updateEntityApiV1EntitiesEntityIdPatch = async (entityId: string,
-    entityUpdate: EntityUpdate, options?: RequestInit): Promise<EntityResponse> => {
-
-  const res = await fetch(getUpdateEntityApiV1EntitiesEntityIdPatchUrl(entityId),
+  const res = await fetch(getUpdateUserApiV1UsersUserIdPatchUrl(userId),
   {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(entityUpdate)
+    body: JSON.stringify(updateUserRequest)
   }
 )
 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: EntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getDeleteEntityApiV1EntitiesEntityIdDeleteUrl = (entityId: string,
-    params?: DeleteEntityApiV1EntitiesEntityIdDeleteParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/entities/${entityId}?${stringifiedParams}` : `/api/v1/entities/${entityId}`
-}
-
-/**
- * Supprime une entité (soft delete par défaut)
- * @summary Delete Entity
- */
-export const deleteEntityApiV1EntitiesEntityIdDelete = async (entityId: string,
-    params?: DeleteEntityApiV1EntitiesEntityIdDeleteParams, options?: RequestInit): Promise<DeleteEntityApiV1EntitiesEntityIdDelete200> => {
-
-  const res = await fetch(getDeleteEntityApiV1EntitiesEntityIdDeleteUrl(entityId,params),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: DeleteEntityApiV1EntitiesEntityIdDelete200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getBulkCreateEntitiesApiV1EntitiesBulkPostUrl = () => {
-
-
-
-
-  return `/api/v1/entities/bulk`
-}
-
-/**
- * Création d'entités en lot
- * @summary Bulk Create Entities
- */
-export const bulkCreateEntitiesApiV1EntitiesBulkPost = async (entityBulkCreate: EntityBulkCreate, options?: RequestInit): Promise<BulkCreateEntitiesApiV1EntitiesBulkPost201> => {
-
-  const res = await fetch(getBulkCreateEntitiesApiV1EntitiesBulkPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(entityBulkCreate)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: BulkCreateEntitiesApiV1EntitiesBulkPost201 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getRestoreEntityApiV1EntitiesEntityIdRestorePostUrl = (entityId: string,) => {
-
-
-
-
-  return `/api/v1/entities/${entityId}/restore`
-}
-
-/**
- * Restaure une entité soft-deleted
- * @summary Restore Entity
- */
-export const restoreEntityApiV1EntitiesEntityIdRestorePost = async (entityId: string, options?: RequestInit): Promise<EntityResponse> => {
-
-  const res = await fetch(getRestoreEntityApiV1EntitiesEntityIdRestorePostUrl(entityId),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getMigratePartyToEntityApiV1EntitiesMigratePartyPostUrl = () => {
-
-
-
-
-  return `/api/v1/entities/migrate/party`
-}
-
-/**
- * Migre une partie vers une entité (conserve le même UUID)
- * @summary Migrate Party To Entity
- */
-export const migratePartyToEntityApiV1EntitiesMigratePartyPost = async (partyToEntityMapping: PartyToEntityMapping, options?: RequestInit): Promise<EntityResponse> => {
-
-  const res = await fetch(getMigratePartyToEntityApiV1EntitiesMigratePartyPostUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(partyToEntityMapping)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: EntityResponse = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getHealthHealthGetUrl = () => {
-
-
-
-
-  return `/health`
-}
-
-/**
- * @summary Health
- */
-export const healthHealthGet = async ( options?: RequestInit): Promise<HealthHealthGet200> => {
-
-  const res = await fetch(getHealthHealthGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: HealthHealthGet200 = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-export const getHealthV1ApiV1HealthGetUrl = () => {
-
-
-
-
-  return `/api/v1/health`
-}
-
-/**
- * @summary Health V1
- */
-export const healthV1ApiV1HealthGet = async ( options?: RequestInit): Promise<HealthV1ApiV1HealthGet200> => {
-
-  const res = await fetch(getHealthV1ApiV1HealthGetUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: HealthV1ApiV1HealthGet200 = body ? JSON.parse(body) : {}
+  const data: UserResponse = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -7804,27 +8928,20 @@ export const versionInfoApiV1VersionGet = async ( options?: RequestInit): Promis
 
 
 
-export const getVerifyAttestationApiAttestationsVerifyGetUrl = (params?: VerifyAttestationApiAttestationsVerifyGetParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getHealthHealthGetUrl = () => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/attestations/verify?${stringifiedParams}` : `/api/attestations/verify`
+  return `/health`
 }
 
 /**
- * @summary Verify Attestation
+ * @summary Health
  */
-export const verifyAttestationApiAttestationsVerifyGet = async (params?: VerifyAttestationApiAttestationsVerifyGetParams, options?: RequestInit): Promise<VerifyAttestationApiAttestationsVerifyGet200> => {
+export const healthHealthGet = async ( options?: RequestInit): Promise<HealthHealthGet200> => {
 
-  const res = await fetch(getVerifyAttestationApiAttestationsVerifyGetUrl(params),
+  const res = await fetch(getHealthHealthGetUrl(),
   {
     ...options,
     method: 'GET'
@@ -7836,6 +8953,68 @@ export const verifyAttestationApiAttestationsVerifyGet = async (params?: VerifyA
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: VerifyAttestationApiAttestationsVerifyGet200 = body ? JSON.parse(body) : {}
+  const data: HealthHealthGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getReadinessReadyGetUrl = () => {
+
+
+
+
+  return `/ready`
+}
+
+/**
+ * @summary Readiness
+ */
+export const readinessReadyGet = async ( options?: RequestInit): Promise<ReadinessReadyGet200> => {
+
+  const res = await fetch(getReadinessReadyGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ReadinessReadyGet200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+export const getServeStorageFileStorageStorageKeyGetUrl = (storageKey: string,) => {
+
+
+
+
+  return `/storage/${storageKey}`
+}
+
+/**
+ * @summary Serve Storage File
+ */
+export const serveStorageFileStorageStorageKeyGet = async (storageKey: string, options?: RequestInit): Promise<unknown> => {
+
+  const res = await fetch(getServeStorageFileStorageStorageKeyGetUrl(storageKey),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: unknown = body ? JSON.parse(body) : {}
   return data
 }

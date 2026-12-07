@@ -6,11 +6,11 @@
  */
 
 export interface UpdateUserRequest {
-  full_name?: string | null;
-  role?: string | null;
   access_level?: string | null;
-  poste?: string | null;
-  department?: string | null;
-  phone?: string | null;
   avatar_url?: string | null;
+  department?: string | null;
+  full_name?: string | null;
+  phone?: string | null;
+  poste?: string | null;
+  role?: string | null;
 }

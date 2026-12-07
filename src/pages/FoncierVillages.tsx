@@ -20,7 +20,7 @@ export default function FoncierVillages() {
     setError(null);
     const { data, error: fetchError } = await foncierRepository.getAllVillagesWithStats();
     if (fetchError) {
-      setError(fetchError.message);
+      setError(fetchError);
       setVillages([]);
     } else {
       setVillages(data ?? []);
@@ -51,7 +51,7 @@ export default function FoncierVillages() {
     if (!confirm(`Désactiver "${v.nom}" ? Il restera consultable mais n'apparaîtra plus dans les listes actives.`)) return;
     const { error: err } = await foncierRepository.updateVillage(v.id, { actif: false });
     if (err) {
-      alert(`Erreur : ${err.message}`);
+      alert(`Erreur : ${err}`);
     } else {
       await loadVillages();
     }
@@ -60,7 +60,7 @@ export default function FoncierVillages() {
   const handleReactivate = async (v: VillageWithStats) => {
     const { error: err } = await foncierRepository.updateVillage(v.id, { actif: true });
     if (err) {
-      alert(`Erreur : ${err.message}`);
+      alert(`Erreur : ${err}`);
     } else {
       await loadVillages();
     }

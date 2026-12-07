@@ -8,7 +8,6 @@ import type { UserResponse } from './userResponse';
 
 export interface AuthTokenResponse {
   access_token: string;
-  refresh_token: string;
   token_type?: string;
   user: UserResponse;
 }

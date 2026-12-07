@@ -7,9 +7,9 @@
 import type { EntityResponse } from './entityResponse';
 
 export interface PaginatedEntityResponse {
+  has_more: boolean;
   items: EntityResponse[];
-  total: number;
   limit: number;
   offset: number;
-  has_more: boolean;
+  total: number;
 }

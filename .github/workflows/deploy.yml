@@ -11,9 +11,9 @@ permissions:
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, main-next]
   pull_request:
-    branches: [main, master]
+    branches: [main, master, main-next]
   workflow_dispatch:
     inputs:
       publish_frontend:
@@ -124,6 +124,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://egs_ci:egs_ci_nonprod@localhost:5432/egs_test
+      EGS_ALLOW_FONCIER_INTEGRATION: "1"
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_USER: egs_ci
+      DB_PASSWORD: egs_ci_nonprod
+      DB_NAME: egs_test
     services:
       postgres:
         image: postgres:16
@@ -159,9 +165,6 @@ jobs:
       - name: Compile backend and migration sources
         run: python -m compileall -q backend/app backend/alembic backend/tests
 
-      - name: Run backend tests
-        run: pytest -c backend/pytest.ini -q --tb=line backend/tests
-
       - name: Verify Alembic migration chain
         working-directory: backend
         run: |
@@ -179,6 +182,9 @@ jobs:
           python -m app.core.alembic_version_capacity --apply
           python -m alembic upgrade head
           python -m alembic check
+
+      - name: Run backend tests on PostgreSQL
+        run: pytest -c backend/pytest.ini -q --tb=line backend/tests
 
   container-validation:
     name: Build container images and validate Compose

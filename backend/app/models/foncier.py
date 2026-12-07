@@ -62,12 +62,12 @@ class FoncierVillage(Base):
     
     # Branding
     logo_media_id = Column(UUIDAsText(), nullable=True)
-    primary_color = Column(String(7), default="#1e3a5f")
-    secondary_color = Column(String(7), default="#d4a843")
-    layout_preference = Column(String(50), default="standard")
-    config_jsonb = Column(JSON, default={})
+    primary_color = Column(String(7), default="#1e3a5f", nullable=False)
+    secondary_color = Column(String(7), default="#d4a843", nullable=False)
+    layout_preference = Column(String(50), default="standard", nullable=False)
+    config_jsonb = Column(JSON, default={}, nullable=False)
     
-    actif = Column(Boolean, default=True)
+    actif = Column(Boolean, default=True, nullable=False)
 
     __table_args__ = (
         Index("uq_foncier_villages_nom_actif", "nom", unique=True, postgresql_where=text("actif = true")),
@@ -153,7 +153,7 @@ class FoncierLot(Base):
     code_barre = Column(String(64), nullable=False, unique=True)
     
     superficie = Column(Numeric(10, 2), nullable=False)
-    prix = Column(Numeric(12, 2))
+    prix_catalogue = Column("prix_catalogue", Numeric(12, 2), nullable=True)
     
     statut = Column(String(20), nullable=False, default="actif")
     
@@ -178,7 +178,7 @@ class FoncierLot(Base):
     gps_precision = Column(Numeric(5, 2))
     
     # GPS Bornage 4 points (JSONB)
-    gps_bornage = Column(JSON, default={})
+    gps_bornage = Column(JSON, default={}, nullable=False)
     
     # Administratif
     chef_village = Column(String(255))
@@ -186,13 +186,13 @@ class FoncierLot(Base):
     arrete_date = Column(Date)
     
     # Transaction
-    publier_sur_vitrine = Column(Boolean, default=False)
+    publier_sur_vitrine = Column(Boolean, default=False, nullable=False)
     date_cession = Column(Date)
     prix_cession = Column(Numeric(12, 2))
     notes = Column(Text)
     
     # Audit & Sync
-    row_version = Column(Integer, default=1)
+    row_version = Column(Integer, default=1, nullable=False)
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     deleted_at = Column(DateTime(timezone=True))

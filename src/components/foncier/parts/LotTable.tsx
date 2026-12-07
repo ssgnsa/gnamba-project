@@ -13,11 +13,11 @@ import {
   ChevronRight,
 } from "lucide-react";
 import Badge from "@/components/ui/Badge";
-import { FoncierLot } from "@/types";
+import type { FoncierLotWithHierarchy } from "@/types";
 import { formatMontant } from "@/utils/reference";
 
 interface LotTableProps {
-  lots: FoncierLot[];
+  lots: FoncierLotWithHierarchy[];
   loading: boolean;
   totalCount: number;
   page: number;
@@ -32,21 +32,20 @@ interface LotTableProps {
   showArchived: boolean;
   setShowArchived: (show: boolean) => void;
   setPage: (page: number) => void;
-  debouncedSearch: string;
   villageOptions: string[];
   villageStats: Record<string, { total: number; count: number }>;
   isOnline: boolean;
   canManage: boolean;
   settings: { primary_color?: string | null };
   onOpenAdd: () => void;
-  onOpenAttestation: (lot: FoncierLot) => void;
+  onOpenAttestation: (lot: FoncierLotWithHierarchy) => void;
   onOpenWorkflow: (lotId: string) => void;
-  onPrintAttestation: (lot: FoncierLot) => void;
-  onPrintAttestationAnnex: (lot: FoncierLot) => void;
-  onOpenAttestationHistory: (lot: FoncierLot) => void;
-  onOpenEdit: (lot: FoncierLot) => void;
-  onHandleArchive: (lot: FoncierLot) => void;
-  onHandleRestore: (lot: FoncierLot) => void;
+  onPrintAttestation: (lot: FoncierLotWithHierarchy) => void;
+  onPrintAttestationAnnex: (lot: FoncierLotWithHierarchy) => void;
+  onOpenAttestationHistory: (lot: FoncierLotWithHierarchy) => void;
+  onOpenEdit: (lot: FoncierLotWithHierarchy) => void;
+  onHandleArchive: (lot: FoncierLotWithHierarchy) => void;
+  onHandleRestore: (lot: FoncierLotWithHierarchy) => void;
   searchInputRef: React.RefObject<HTMLInputElement>;
   profile?: { role?: string; access_level?: string | number | null } | null;
   accessLevel?: string;
@@ -78,7 +77,6 @@ export function LotTable({
   showArchived,
   setShowArchived,
   setPage,
-  debouncedSearch,
   villageOptions,
   villageStats,
   isOnline,
@@ -94,6 +92,7 @@ export function LotTable({
   onHandleArchive,
   onHandleRestore,
   searchInputRef,
+  accessLevel,
   // Hiérarchie
   selectedVillage,
   selectedLotissement,
@@ -103,7 +102,8 @@ export function LotTable({
   lotissementOptions,
   ilotOptions,
 }: LotTableProps) {
-  const statutConfig = {
+  const canGenerateDraftPdf = ["admin", "gerant", "gestionnaire"].includes(accessLevel || "");
+  const statutConfig: Record<string, { label: string; color: "green" | "blue" | "red" | "orange" | "gray" }> = {
     actif: { label: "Actif", color: "green" as const },
     vendu: { label: "Vendu", color: "blue" as const },
     litige: { label: "Litige", color: "red" as const },
@@ -111,7 +111,7 @@ export function LotTable({
     annule: { label: "Annulé", color: "gray" as const },
   };
 
-  const getPrixM2 = (lot: FoncierLot) => {
+  const getPrixM2 = (lot: FoncierLotWithHierarchy) => {
     if (lot.prix_cession && lot.superficie) {
       return formatMontant(lot.prix_cession / lot.superficie) + "/m²";
     }
@@ -369,9 +369,10 @@ export function LotTable({
                       </button>
                       <button
                         onClick={() => onPrintAttestation(lot)}
-                        title="Imprimer attestation officielle"
-                        aria-label="Imprimer attestation officielle"
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 transition-colors"
+                        disabled={!canGenerateDraftPdf || !isOnline}
+                        title={canGenerateDraftPdf ? "Ouvrir le projet PDF non officiel" : "Réservé aux administrateurs et gestionnaires"}
+                        aria-label="Ouvrir le projet PDF non officiel"
+                        className={`p-1.5 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 transition-colors ${disabledButtonClass}`}
                       >
                         <Printer size={15} />
                       </button>

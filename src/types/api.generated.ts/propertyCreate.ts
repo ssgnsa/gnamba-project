@@ -6,16 +6,22 @@
  */
 
 export interface PropertyCreate {
-  /** @pattern ^(studio|chambre|chambre-salon|appartement|terrain|magasin|bureau|villa)$ */
-  type_bien: string;
-  adresse?: string | null;
-  ville?: string | null;
-  commune?: string | null;
-  proprietaire_entity_id?: string | null;
-  valeur?: number | null;
-  loyer_mensuel?: number | null;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  adresse: string;
   charges_mensuelles?: number | null;
-  statut?: string | null;
-  description?: string | null;
+  commune?: string | null;
   cover_image_url?: string | null;
+  description?: string | null;
+  id?: string | null;
+  loyer_mensuel?: number | null;
+  proprietaire_entity_id?: string | null;
+  /** @pattern ^(disponible|en_travaux)$ */
+  statut?: string;
+  /** @pattern ^(studio|chambre|chambre-salon|appartement|terrain|magasin|bureau|villa|maison|duplex|triplex|loft|local_commercial|entrepot|garage|parking|autre)$ */
+  type_bien: string;
+  valeur?: number | null;
+  ville?: string | null;
 }

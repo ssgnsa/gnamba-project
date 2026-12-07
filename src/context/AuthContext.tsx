@@ -37,6 +37,7 @@ const ACCESS_LEVEL_MODULES: Record<AccessLevel, string[]> = {
     "projets",
     "immobilier",
     "foncier",
+    "villages",
     "catalogue-lots",
     "fournitures",
     "finances",
@@ -60,6 +61,7 @@ const ACCESS_LEVEL_MODULES: Record<AccessLevel, string[]> = {
     "registre",
     "immobilier",
     "foncier",
+    "villages",
     "catalogue-lots",
   ],
   ouvrier: ["dashboard", "projets", "taches", "documents", "media", "registre"],
@@ -70,6 +72,7 @@ const ACCESS_LEVEL_MODULES: Record<AccessLevel, string[]> = {
     "projets",
     "immobilier",
     "foncier",
+    "villages",
     "catalogue-lots",
     "fournitures",
     "finances",
@@ -95,6 +98,7 @@ interface AuthContextType {
   signIn: (
     email: string,
     password: string,
+    turnstileToken?: string,
   ) => Promise<{ error: string | null; code: string | null }>;
   verifyMfa: (code: string) => Promise<{ error: string | null; code: string | null }>;
   signOut: () => Promise<void>;
@@ -111,7 +115,7 @@ const AuthContext = createContext<AuthContextType>({
   session: null,
   profile: null,
   loading: true,
-  signIn: async () => ({ error: null, code: null }),
+  signIn: async (_email, _password, _turnstileToken) => ({ error: null, code: null }),
   verifyMfa: async () => ({ error: null, code: null }),
   signOut: async () => {},
   refreshProfile: async () => {},

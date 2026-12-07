@@ -1,10 +1,11 @@
 import { FC, useState, useEffect, useCallback } from "react";
-import { FileText, Printer, ExternalLink, Download } from "lucide-react";
+import { FileText, ExternalLink, Download } from "lucide-react";
 import { attestationsApi } from "@/api/foncier";
 import Badge from "@/components/ui/Badge";
 import { formatDateLong } from "@/utils/reference";
-import { printAttestationCoutumiere, printAttestationAnnex } from "@/utils/print";
+import { printAttestationAnnex } from "@/utils/print";
 import type { AttestationFull } from "../FoncierConstants";
+import type { FoncierLotWithHierarchy } from "@/types";
 import { getAttestationStatusInfo, buildAttestationVerificationUrl } from "../FoncierConstants";
 import { getUsageForSlot } from "@/lib/mediaUtils";
 import { StorageLink } from "@/components/media/StorageImage";
@@ -12,14 +13,7 @@ import { StorageLink } from "@/components/media/StorageImage";
 interface AttestationHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lot: {
-    id: string;
-    reference: string;
-    numero_lot: string;
-    village: string;
-    statut?: string | null;
-    deleted_at?: string | null;
-  } | null;
+  lot: FoncierLotWithHierarchy | null;
   isLoading?: boolean;
   profile?: { id?: string | null; full_name?: string | null } | null;
   accessLevel?: string;
@@ -36,9 +30,8 @@ export const AttestationHistoryModal: FC<AttestationHistoryModalProps> = ({
   isOpen,
   onClose,
   lot,
-  profile,
-  _profile,
   isLoading,
+  _accessLevel,
 }) => {
   const [records, setRecords] = useState<AttestationFull[]>([]);
   const [loading, setLoading] = useState(false);
@@ -93,51 +86,6 @@ export const AttestationHistoryModal: FC<AttestationHistoryModalProps> = ({
       setScans({});
     }
   }, [isOpen, lot, fetchHistory]);
-
-  const handlePrint = async (record: AttestationFull) => {
-    const currentProfile = profile ?? _profile;
-    if (!lot || !currentProfile) return;
-    try {
-      // Build data for printing
-      const attestationData = {
-        reference: record.reference,
-        numero_enregistrement: record.numero_enregistrement,
-        date_etablissement: record.date_etablissement,
-        original: record.original,
-        statut: record.statut,
-        mode_acquisition: record.mode_acquisition,
-        historique_possession: record.historique_possession,
-        domicile: record.domicile,
-        limites_nord: record.limites_nord,
-        limites_sud: record.limites_sud,
-        limites_est: record.limites_est,
-        limites_ouest: record.limites_ouest,
-        gps_lat: record.gps_lat,
-        gps_lng: record.gps_lng,
-        gps_precision: record.gps_precision,
-        gps_points: record.gps_points,
-        registre_volume: record.registre_volume,
-        registre_page: record.registre_page,
-        registre_ligne: record.registre_ligne,
-        control_number: record.control_number,
-        qr_payload: record.qr_payload,
-        hash_sha256: record.hash_sha256,
-        validation_agent_nom: record.validation_agent_nom,
-        validation_chef_nom: record.validation_chef_nom,
-        type: record.type,
-        chef_empreinte_url: record.chef_empreinte_url,
-        cedant_nom: record.cedant_nom,
-        cedant_prenom: record.cedant_prenom,
-        cedant_cni_numero: record.cedant_cni_numero,
-        cedant_telephone: record.cedant_telephone,
-        cedant_domicile: record.cedant_domicile,
-      };
-      
-      await printAttestationCoutumiere({ ...attestationData, lot: lot as any, config: {} as any, temoins: record.foncier_attestation_temoins || [], signatureUrl: undefined, cachetUrl: [], logoUrl: "" } as unknown as import("@/utils/print").AttestationCoutumiereData);
-    } catch (err) {
-      console.error("Print error:", err);
-    }
-  };
 
   const handlePrintAnnex = async (record: AttestationFull) => {
     if (!lot) return;
@@ -198,6 +146,8 @@ export const AttestationHistoryModal: FC<AttestationHistoryModalProps> = ({
       alert("Impossible de télécharger le PDF de l'attestation.");
     }
   };
+
+  const canGenerateDraftPdf = ["admin", "gerant", "gestionnaire"].includes(_accessLevel || "");
 
   if (!isOpen) return null;
 
@@ -278,27 +228,21 @@ export const AttestationHistoryModal: FC<AttestationHistoryModalProps> = ({
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-1 justify-end">
-                              <button
-                                onClick={() => handlePrint(record)}
-                                title="Imprimer attestation"
-                                className="p-1.5 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 transition-colors"
-                              >
-                                <Printer size={15} />
-                              </button>
-                              <button
+                              {canGenerateDraftPdf && <button
                                 onClick={() => handleDownloadPdf(record)}
-                                title="Télécharger le PDF"
+                                title="Télécharger le projet PDF non officiel"
+                                aria-label="Télécharger le projet PDF non officiel"
                                 className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
                               >
                                 <Download size={15} />
-                              </button>
-                              <button
+                              </button>}
+                              {canGenerateDraftPdf && <button
                                 onClick={() => handlePrintAnnex(record)}
                                 title="Imprimer annexe technique"
                                 className="p-1.5 rounded-lg text-gray-400 hover:text-purple-600 hover:bg-purple-50 transition-colors"
                               >
                                 <FileText size={15} />
-                              </button>
+                              </button>}
                               <a
                                 href={buildAttestationVerificationUrl({
                                   reference: record.reference,

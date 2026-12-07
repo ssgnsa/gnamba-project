@@ -18,6 +18,8 @@ depends_on = None
 
 
 def upgrade() -> None:
+    op.execute('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"')
+
     # FONCIER_VILLAGES
     op.create_table(
         'foncier_villages',
@@ -236,6 +238,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # Keep uuid-ossp installed: it may be shared and defaults may depend on it.
     op.drop_constraint('uq_user_village', 'user_village_access', type_='unique')
     op.drop_constraint('ck_access_level', 'user_village_access', type_='check')
     op.drop_index('idx_user_village_village', table_name='user_village_access')

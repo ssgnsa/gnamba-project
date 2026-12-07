@@ -8,6 +8,8 @@
 export type SearchLotsApiV1FoncierLotsGetParams = {
 search?: string | null;
 statut?: string | null;
+village?: string | null;
+lotissement?: string | null;
 village_id?: string | null;
 lotissement_id?: string | null;
 ilot_id?: string | null;
@@ -20,4 +22,8 @@ page?: number;
  * @maximum 200
  */
 page_size?: number;
+limit?: number | null;
+include_archived?: boolean;
+sort?: string;
+dir?: string;
 };

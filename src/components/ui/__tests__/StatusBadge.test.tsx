@@ -80,8 +80,8 @@ describe("StatusBadge", () => {
     expect(badge).toBeInTheDocument();
   });
 
-  it("renders with sm size", () => {
-    render(<StatusBadge status="actif" size="sm" />);
-    expect(screen.getByText("Actif")).toBeInTheDocument();
+  it("renders with the default size", () => {
+    render(<StatusBadge status="actif" />);
+    expect(screen.getByText("Actif")).toHaveClass("px-2.5", "py-1");
   });
 });

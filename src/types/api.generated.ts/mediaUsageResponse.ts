@@ -6,11 +6,11 @@
  */
 
 export interface MediaUsageResponse {
-  id: string;
-  media_id: string;
-  entity_type: string;
-  entity_id?: string | null;
-  usage_type: string;
-  label?: string;
   created_at?: unknown | null;
+  entity_id?: string | null;
+  entity_type: string;
+  id: string;
+  label?: string;
+  media_id: string;
+  usage_type: string;
 }

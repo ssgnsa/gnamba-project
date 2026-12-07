@@ -5,12 +5,16 @@ from app.core import migration_runner
 
 
 class _Result:
+    def __init__(self, revision):
+        self.revision = revision
+
     def scalar_one(self):
-        return "040_villages_partial_unique"
+        return self.revision
 
 
 class _DatabaseSession:
-    def __init__(self):
+    def __init__(self, revision=""):
+        self.revision = revision
         self.closed = False
 
     def __enter__(self):
@@ -20,14 +24,15 @@ class _DatabaseSession:
         self.close()
 
     def execute(self, _statement):
-        return _Result()
+        return _Result(self.revision)
 
     def close(self):
         self.closed = True
 
 
 def test_readiness_requires_an_alembic_revision(monkeypatch):
-    session = _DatabaseSession()
+    revision = main._get_alembic_head()
+    session = _DatabaseSession(revision)
     monkeypatch.setattr(main, "SessionLocal", lambda: session)
 
     assert main.readiness() == {"status": "ready", "service": "egs-local-api"}

@@ -15,6 +15,7 @@ from app.api.v1.foncier.router import (
     resolve_sync_conflict,
     _apply_payload,
     _ALLOWED_LOT_FIELDS,
+    _validate_lot_field,
 )
 from app.models.foncier import SyncQueueItem, UUIDAsText, gen_uuid
 from app.schemas.foncier import ConflictResolutionRequest
@@ -79,7 +80,7 @@ def _make_session() -> sessionmaker:
         Column("reference", String(100), nullable=False, unique=True),
         Column("code_barre", String(64), nullable=False, unique=True),
         Column("superficie", Numeric(10, 2), nullable=False),
-        Column("prix", Numeric(12, 2)),
+        Column("prix_catalogue", Numeric(12, 2)),
         Column("statut", String(20), nullable=False, default="actif"),
         Column("proprietaire_client_id", String(), nullable=True),
         Column("proprietaire_nom", String(255)),
@@ -156,7 +157,7 @@ def _insert_lot(session, lot_id=LOT_ID, **overrides):
         "reference": "REF-001",
         "code_barre": "CB-001",
         "superficie": 100.0,
-        "prix": 5000000.0,
+        "prix_catalogue": 5000000.0,
         "statut": "actif",
         "proprietaire_client_id": None,
         "proprietaire_nom": "Kouassi",
@@ -195,7 +196,7 @@ def _insert_lot(session, lot_id=LOT_ID, **overrides):
     data.update(overrides)
     session.execute(
         text(
-            "INSERT INTO foncier_lots (id, ilot_id, numero_lot, reference, code_barre, superficie, prix, statut, proprietaire_client_id, proprietaire_nom, proprietaire_prenom, proprietaire_naissance_date, proprietaire_naissance_lieu, proprietaire_cni_numero, proprietaire_cni_date, proprietaire_cni_lieu, proprietaire_profession, proprietaire_telephone, proprietaire_email, gps_lat, gps_lng, gps_precision, gps_bornage, chef_village, arrete_prefectoral, arrete_date, publier_sur_vitrine, date_cession, prix_cession, notes, row_version, created_at, updated_at, deleted_at, deleted_by, deleted_reason, client_updated_at, last_modified_device_id, retention_until, created_by, updated_by) VALUES (:id, :ilot_id, :numero_lot, :reference, :code_barre, :superficie, :prix, :statut, :proprietaire_client_id, :proprietaire_nom, :proprietaire_prenom, :proprietaire_naissance_date, :proprietaire_naissance_lieu, :proprietaire_cni_numero, :proprietaire_cni_date, :proprietaire_cni_lieu, :proprietaire_profession, :proprietaire_telephone, :proprietaire_email, :gps_lat, :gps_lng, :gps_precision, :gps_bornage, :chef_village, :arrete_prefectoral, :arrete_date, :publier_sur_vitrine, :date_cession, :prix_cession, :notes, :row_version, :created_at, :updated_at, :deleted_at, :deleted_by, :deleted_reason, :client_updated_at, :last_modified_device_id, :retention_until, :created_by, :updated_by)"
+            "INSERT INTO foncier_lots (id, ilot_id, numero_lot, reference, code_barre, superficie, prix_catalogue, statut, proprietaire_client_id, proprietaire_nom, proprietaire_prenom, proprietaire_naissance_date, proprietaire_naissance_lieu, proprietaire_cni_numero, proprietaire_cni_date, proprietaire_cni_lieu, proprietaire_profession, proprietaire_telephone, proprietaire_email, gps_lat, gps_lng, gps_precision, gps_bornage, chef_village, arrete_prefectoral, arrete_date, publier_sur_vitrine, date_cession, prix_cession, notes, row_version, created_at, updated_at, deleted_at, deleted_by, deleted_reason, client_updated_at, last_modified_device_id, retention_until, created_by, updated_by) VALUES (:id, :ilot_id, :numero_lot, :reference, :code_barre, :superficie, :prix_catalogue, :statut, :proprietaire_client_id, :proprietaire_nom, :proprietaire_prenom, :proprietaire_naissance_date, :proprietaire_naissance_lieu, :proprietaire_cni_numero, :proprietaire_cni_date, :proprietaire_cni_lieu, :proprietaire_profession, :proprietaire_telephone, :proprietaire_email, :gps_lat, :gps_lng, :gps_precision, :gps_bornage, :chef_village, :arrete_prefectoral, :arrete_date, :publier_sur_vitrine, :date_cession, :prix_cession, :notes, :row_version, :created_at, :updated_at, :deleted_at, :deleted_by, :deleted_reason, :client_updated_at, :last_modified_device_id, :retention_until, :created_by, :updated_by)"
         ),
         data,
     )
@@ -333,7 +334,26 @@ def _call_resolve(
 ):
     """Call resolve_sync_conflict directly with a real session."""
     if current_user is None:
-        current_user = {"id": str(user_id), "role": "agent"}
+        current_user = {"id": str(user_id), "role": "admin", "mfa_verified": True}
+    # Les scénarios admin ont besoin d'une hiérarchie réelle, car le routeur
+    # vérifie désormais le village du lot avant toute résolution.
+    if current_user.get("role") == "admin":
+        lot = session.execute(
+            text("SELECT ilot_id FROM foncier_lots WHERE id = :id"),
+            {"id": str(LOT_ID)},
+        ).mappings().first()
+        if lot and not session.execute(
+            text("SELECT id FROM foncier_ilots WHERE id = :id"),
+            {"id": lot["ilot_id"]},
+        ).first():
+            village_id = _insert_village(session)
+            lotissement_id = _insert_lotissement(session, village_id=village_id)
+            ilot_id = _insert_ilot(session, lotissement_id=lotissement_id)
+            session.execute(
+                text("UPDATE foncier_lots SET ilot_id = :ilot_id WHERE id = :id"),
+                {"ilot_id": str(ilot_id), "id": str(LOT_ID)},
+            )
+            session.commit()
     data = ConflictResolutionRequest(
         resolution=resolution,
         merged_data=merged_data,
@@ -549,7 +569,11 @@ def test_resolve_already_resolved_raises():
         _insert_queue_item(session, status="resolved", resolution="server")
 
         with pytest.raises(HTTPException) as exc:
-            _call_resolve(session, resolution="local")
+            _call_resolve(
+                session,
+                resolution="local",
+                current_user={"id": str(USER_ID), "role": "gestionnaire"},
+            )
         assert exc.value.status_code == 409
 
 
@@ -576,7 +600,7 @@ def test_resolve_local_on_missing_lot_raises_404():
 
 def test_allowlist_contains_expected_fields():
     expected = {
-        "numero_lot", "reference", "superficie", "prix", "statut",
+        "numero_lot", "reference", "superficie", "prix_catalogue", "statut",
         "proprietaire_client_id", "proprietaire_nom", "proprietaire_prenom",
         "gps_lat", "gps_lng", "gps_precision", "gps_bornage",
         "chef_village", "arrete_prefectoral", "arrete_date",
@@ -602,7 +626,11 @@ def test_resolve_territorial_403():
         # Aucun UserVillageAccess pour USER_ID sur ce village → refus territorial.
 
         with pytest.raises(HTTPException) as exc:
-            _call_resolve(session, resolution="local")
+            _call_resolve(
+                session,
+                resolution="local",
+                current_user={"id": str(USER_ID), "role": "gestionnaire"},
+            )
         assert exc.value.status_code == 403
         assert "territoriale" in exc.value.detail
 
@@ -670,3 +698,10 @@ def test_apply_payload_invalid_field_422():
             _apply_payload(session, item)
         assert exc.value.status_code == 422
         assert "statut" in exc.value.detail
+
+
+@pytest.mark.parametrize("value", [0, -1, "nan", "inf"])
+def test_superficie_rejects_non_positive_or_non_finite_values(value):
+    with pytest.raises(HTTPException) as exc:
+        _validate_lot_field("superficie", value)
+    assert exc.value.status_code == 422

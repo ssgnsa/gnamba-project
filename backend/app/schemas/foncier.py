@@ -3,8 +3,18 @@
 
 from datetime import date, datetime
 from typing import Optional, List, Dict, Any, Union
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from uuid import UUID
+
+
+class _Unset:
+    """Falsey marker for omitted fields in partial-update schemas."""
+
+    def __bool__(self) -> bool:
+        return False
+
+
+UNSET = _Unset()
 
 # ============================================
 # BASE SCHEMAS
@@ -37,8 +47,8 @@ class VillageBase(FoncierBase):
     arrete_date: Optional[date] = None
     lieu_signature: Optional[str] = None
     nom_signataire: Optional[str] = None
-    primary_color: Optional[str] = Field(default="#1e3a5f", pattern=r"^#[0-9a-fA-F]{6}$")
-    secondary_color: Optional[str] = Field(default="#d4a843", pattern=r"^#[0-9a-fA-F]{6}$")
+    primary_color: str = Field(default="#1e3a5f", pattern=r"^#[0-9a-fA-F]{6}$")
+    secondary_color: str = Field(default="#d4a843", pattern=r"^#[0-9a-fA-F]{6}$")
     layout_preference: str = Field(default="standard", pattern=r"^(standard|compact|detailed)$")
     config_jsonb: Dict[str, Any] = Field(default_factory=dict)
     actif: bool = True
@@ -47,8 +57,8 @@ class VillageCreate(VillageBase):
     pass
 
 class VillageUpdate(BaseModel):
-    nom: Optional[str] = Field(None, min_length=2, max_length=255)
-    code: Optional[str] = Field(None, min_length=2, max_length=10, pattern=r"^[A-Z0-9]+$")
+    nom: str = Field(default=UNSET, min_length=2, max_length=255)
+    code: str = Field(default=UNSET, min_length=2, max_length=10, pattern=r"^[A-Z0-9]+$")
     region: Optional[str] = None
     departement: Optional[str] = None
     commune: Optional[str] = None
@@ -59,11 +69,11 @@ class VillageUpdate(BaseModel):
     arrete_date: Optional[date] = None
     lieu_signature: Optional[str] = None
     nom_signataire: Optional[str] = None
-    primary_color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
-    secondary_color: Optional[str] = Field(None, pattern=r"^#[0-9a-fA-F]{6}$")
-    layout_preference: Optional[str] = Field(None, pattern=r"^(standard|compact|detailed)$")
-    config_jsonb: Optional[Dict[str, Any]] = None
-    actif: Optional[bool] = None
+    primary_color: str = Field(default=UNSET, pattern=r"^#[0-9a-fA-F]{6}$")
+    secondary_color: str = Field(default=UNSET, pattern=r"^#[0-9a-fA-F]{6}$")
+    layout_preference: str = Field(default=UNSET, pattern=r"^(standard|compact|detailed)$")
+    config_jsonb: Dict[str, Any] = Field(default=UNSET)
+    actif: bool = Field(default=UNSET)
 
 class VillageResponse(VillageBase):
     id: UUID
@@ -107,10 +117,10 @@ class LotissementBase(FoncierBase):
     arrete_date: Optional[date] = None
 
 class LotissementCreate(LotissementBase):
-    village_id: UUID | None = None
+    pass
 
 class LotissementUpdate(BaseModel):
-    nom: Optional[str] = Field(None, min_length=2, max_length=255)
+    nom: str = Field(default=UNSET, min_length=2, max_length=255)
     code: Optional[str] = Field(None, max_length=20, pattern=r"^[A-Z0-9]+$")
     description: Optional[str] = None
     superficie_totale: Optional[float] = None
@@ -136,10 +146,10 @@ class IlotBase(FoncierBase):
     superficie_totale: Optional[float] = None
 
 class IlotCreate(IlotBase):
-    lotissement_id: UUID | None = None
+    pass
 
 class IlotUpdate(BaseModel):
-    numero: Optional[str] = Field(None, min_length=1, max_length=50)
+    numero: str = Field(default=UNSET, min_length=1, max_length=50)
     description: Optional[str] = None
     superficie_totale: Optional[float] = None
 
@@ -158,7 +168,7 @@ class IlotResponse(IlotBase):
 class LotBase(FoncierBase):
     numero_lot: str = Field(..., min_length=1, max_length=50)
     superficie: float = Field(..., gt=0)
-    prix: Optional[float] = Field(None, ge=0)
+    prix_catalogue: Optional[float] = Field(None, ge=0)
     statut: str = Field(default="actif", pattern=r"^(actif|vendu|litige|reserve|annule|archive)$")
     
     # Propriétaire client (FK parties)
@@ -196,13 +206,15 @@ class LotBase(FoncierBase):
     notes: Optional[str] = None
 
 class LotCreate(LotBase):
-    ilot_id: UUID | None = None
+    pass
 
 class LotUpdate(BaseModel):
-    numero_lot: Optional[str] = Field(None, min_length=1, max_length=50)
-    superficie: Optional[float] = Field(None, gt=0)
-    prix: Optional[float] = Field(None, ge=0)
-    statut: Optional[str] = Field(None, pattern=r"^(actif|vendu|litige|reserve|annule|archive)$")
+    model_config = ConfigDict(extra="forbid")
+
+    numero_lot: str = Field(default=UNSET, min_length=1, max_length=50)
+    superficie: float = Field(default=UNSET, gt=0)
+    prix_catalogue: Optional[float] = Field(None, ge=0)
+    statut: str = Field(default=UNSET, pattern=r"^(actif|vendu|litige|reserve|annule|archive)$")
     proprietaire_client_id: Optional[UUID] = None
     proprietaire_nom: Optional[str] = None
     proprietaire_prenom: Optional[str] = None
@@ -217,11 +229,11 @@ class LotUpdate(BaseModel):
     gps_lat: Optional[float] = Field(None, ge=-90, le=90)
     gps_lng: Optional[float] = Field(None, ge=-180, le=180)
     gps_precision: Optional[float] = Field(None, ge=0)
-    gps_bornage: Optional[Dict[str, Dict[str, float]]] = None
+    gps_bornage: Dict[str, Dict[str, float]] = Field(default=UNSET)
     chef_village: Optional[str] = None
     arrete_prefectoral: Optional[str] = None
     arrete_date: Optional[date] = None
-    publier_sur_vitrine: Optional[bool] = None
+    publier_sur_vitrine: bool = Field(default=UNSET)
     date_cession: Optional[date] = None
     prix_cession: Optional[float] = Field(None, ge=0)
     notes: Optional[str] = None
@@ -230,6 +242,8 @@ class LotResponse(LotBase):
     id: UUID
     ilot_id: UUID
     reference: str
+    code_barre: str
+    statut: str = Field(..., pattern=r"^(actif|vendu|litige|reserve|annule|archive)$")
     row_version: int
     created_at: datetime
     updated_at: datetime

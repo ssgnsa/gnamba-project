@@ -6,19 +6,19 @@
  */
 
 export interface RentPaymentCreate {
-  locataire_id: string;
-  property_id: string;
   contract_id: string;
-  /** @minimum 0 */
-  montant: number;
-  date_paiement: string;
   date_echeance?: string | null;
-  mois_concerne: string;
-  mode_paiement?: string | null;
-  statut?: string | null;
-  notes?: string | null;
-  reference?: string | null;
-  last_document_type?: string | null;
+  date_paiement: string;
   last_document_at?: string | null;
   last_document_by?: string | null;
+  last_document_type?: string | null;
+  locataire_entity_id: string;
+  mode_paiement?: string | null;
+  mois_concerne: string;
+  /** @minimum 0 */
+  montant: number;
+  notes?: string | null;
+  property_id: string;
+  reference?: string | null;
+  statut?: string | null;
 }

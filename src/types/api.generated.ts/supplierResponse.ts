@@ -6,14 +6,14 @@
  */
 
 export interface SupplierResponse {
+  adresse?: string | null;
+  created_at?: string | null;
+  email?: string | null;
   id: string;
   nom: string;
-  email?: string | null;
-  telephone?: string | null;
-  adresse?: string | null;
+  notes?: string | null;
   produits_fournis?: string | null;
   statut?: string;
-  notes?: string | null;
-  created_at?: string | null;
+  telephone?: string | null;
   updated_at?: string | null;
 }

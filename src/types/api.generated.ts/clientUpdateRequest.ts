@@ -6,18 +6,21 @@
  */
 
 export interface ClientUpdateRequest {
-  type_client?: string | null;
-  nom?: string | null;
-  prenom?: string | null;
-  telephone?: string | null;
-  email?: string | null;
+  actif?: boolean | null;
   adresse?: string | null;
-  notes?: string | null;
-  nom_entreprise?: string | null;
-  profession?: string | null;
+  cni_date?: string | null;
+  cni_lieu?: string | null;
+  cni_numero?: string | null;
+  email?: string | null;
   employeur?: string | null;
   naissance_date?: string | null;
   naissance_lieu?: string | null;
   nationalite?: string | null;
-  actif?: boolean | null;
+  nom?: string | null;
+  nom_entreprise?: string | null;
+  notes?: string | null;
+  prenom?: string | null;
+  profession?: string | null;
+  telephone?: string | null;
+  type_client?: string | null;
 }

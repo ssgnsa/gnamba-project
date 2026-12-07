@@ -6,16 +6,16 @@
  */
 
 export interface LeaseContractUpdate {
-  property_id?: string | null;
-  locataire_id?: string | null;
+  charges_mensuelles?: number | null;
+  commission_rate?: number | null;
   date_debut?: string | null;
   date_fin?: string | null;
-  loyer_mensuel?: number | null;
-  charges_mensuelles?: number | null;
   depot_garantie?: number | null;
-  statut?: string | null;
-  reference?: string | null;
-  notes?: string | null;
-  commission_rate?: number | null;
   jour_echeance?: number | null;
+  locataire_entity_id?: string | null;
+  loyer_mensuel?: number | null;
+  notes?: string | null;
+  property_id?: string | null;
+  reference?: string | null;
+  statut?: string | null;
 }

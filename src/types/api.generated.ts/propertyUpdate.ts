@@ -6,13 +6,14 @@
  */
 
 export interface PropertyUpdate {
-  type_bien?: string | null;
   adresse?: string | null;
-  proprietaire_name?: string | null;
-  valeur?: number | null;
-  loyer_mensuel?: number | null;
   charges_mensuelles?: number | null;
-  statut?: string | null;
-  description?: string | null;
+  commune?: string | null;
   cover_image_url?: string | null;
+  description?: string | null;
+  loyer_mensuel?: number | null;
+  proprietaire_entity_id?: string | null;
+  type_bien?: string | null;
+  valeur?: number | null;
+  ville?: string | null;
 }

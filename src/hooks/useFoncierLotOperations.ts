@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import type { FoncierLot } from '@/types';
+import type { FoncierLotWithHierarchy } from '@/types';
 
-export const useFoncierLotOperations = (lots: FoncierLot[]) => {
+export const useFoncierLotOperations = (lots: FoncierLotWithHierarchy[]) => {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -24,7 +24,7 @@ export const useFoncierLotOperations = (lots: FoncierLot[]) => {
     return () => clearTimeout(timeout);
   }, [search]);
 
-  const applyLocalFilters = (rows: FoncierLot[]) => {
+  const applyLocalFilters = (rows: FoncierLotWithHierarchy[]) => {
     let filtered = [...rows];
 
     if (!showArchived) {

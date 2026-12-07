@@ -7,29 +7,29 @@
 import type { SiteRealisationRowMetadataJson } from './siteRealisationRowMetadataJson';
 
 export interface SiteRealisationRow {
-  id?: string | null;
-  reference?: string | null;
-  titre?: string | null;
-  description?: string | null;
-  description_courte?: string | null;
-  type_realisation?: string | null;
-  statut?: string | null;
-  localisation?: string | null;
-  ville?: string | null;
-  surface?: number | null;
   budget_previsionnel?: number | null;
   budget_reel?: number | null;
+  chef_projet_id?: string | null;
+  created_at?: string | null;
   date_debut?: string | null;
   date_fin_prevue?: string | null;
   date_fin_reelle?: string | null;
-  chef_projet_id?: string | null;
-  equipe?: unknown[] | null;
-  photos?: unknown[] | null;
+  description?: string | null;
+  description_courte?: string | null;
   documents?: unknown[] | null;
-  publier_vitrine?: boolean;
-  ordre_affichage?: number;
-  tags?: string[] | null;
+  equipe?: unknown[] | null;
+  id?: string | null;
+  localisation?: string | null;
   metadata_json?: SiteRealisationRowMetadataJson;
-  created_at?: string | null;
+  ordre_affichage?: number;
+  photos?: unknown[] | null;
+  publier_vitrine?: boolean;
+  reference?: string | null;
+  statut?: string | null;
+  surface?: number | null;
+  tags?: string[] | null;
+  titre?: string | null;
+  type_realisation?: string | null;
   updated_at?: string | null;
+  ville?: string | null;
 }

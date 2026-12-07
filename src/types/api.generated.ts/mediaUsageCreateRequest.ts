@@ -6,9 +6,9 @@
  */
 
 export interface MediaUsageCreateRequest {
-  media_id: string;
-  entity_type: string;
   entity_id?: string | null;
-  usage_type: string;
+  entity_type: string;
   label?: string;
+  media_id: string;
+  usage_type: string;
 }

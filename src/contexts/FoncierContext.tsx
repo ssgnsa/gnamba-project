@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from "react";
 import { foncierRepository } from "@/data/foncier.repository";
 import { useFoncierState } from "@/hooks/foncier";
+import type { VillageWithStats } from "@/types/api.generated.ts/villageWithStats";
 
 // ─────────────────────────────────────────────────────────────
 // Types
@@ -9,6 +10,7 @@ import { useFoncierState } from "@/hooks/foncier";
 interface VillageRef {
   id: string;
   nom: string;
+  code: string;
   chef_nom?: string | null;
   arrete_prefectoral?: string | null;
   arrete_date?: string | null;
@@ -17,22 +19,7 @@ interface VillageRef {
   commune?: string | null;
 }
 interface LotissementRef { id: string; nom: string; village_id: string }
-interface IlotRef { id: string; nom: string; lotissement_id: string }
-interface VillageWithStats {
-  id: string;
-  nom: string;
-  code: string;
-  region?: string | null;
-  departement?: string | null;
-  commune?: string | null;
-  chef_nom?: string | null;
-  arrete_prefectoral?: string | null;
-  arrete_date?: string | null;
-  primary_color?: string | null;
-  secondary_color?: string | null;
-  logo_url?: string | null;
-  config_jsonb?: Record<string, unknown> | null;
-}
+interface IlotRef { id: string; numero: string; lotissement_id: string }
 
 interface FoncierContextValue {
   // Données cascade (filtrées automatiquement)
@@ -115,17 +102,14 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
   const [selectedLotissement, setSelectedLotissement] = useState<string | null>(null);
   const [selectedIlot, setSelectedIlot] = useState<string | null>(null);
 
-  const [villageFull, setVillageFull] = useState<VillageWithStats | null>(null);
-  const [villageFullLoading, setVillageFullLoading] = useState(false);
+  const [villageFull] = useState<VillageWithStats | null>(null);
+  const [villageFullLoading] = useState(false);
 
   // Nouvel : état de chargement hiérarchie (global, mount seulement)
   const [loadingHierarchy, setLoadingHierarchy] = useState(false);
 
   // Nouvel : mécanisme d'événements inter-formulaires
   const { publishEvent, on } = useEventListeners();
-
-  // Nouvel : stockage des abonnements (pour cleanup)
-  const eventListeners = useRef<Map<string, ((payload: any) => void)[]>>(new Map());
 
   // ─── Load hierarchy centralisée (mount initial) ───
   useEffect(() => {
@@ -137,9 +121,10 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
         const villagesRes = await foncierRepository.getVillagesList();
         if (!villagesRes.error && villagesRes.data) {
           setVillages(
-          villagesRes.data.map((v: any) => ({
+          villagesRes.data.map((v) => ({
             id: v.id,
             nom: v.nom,
+            code: v.code,
             chef_nom: v.chef_nom ?? null,
             arrete_prefectoral: v.arrete_prefectoral ?? null,
             arrete_date: v.arrete_date ?? null,
@@ -156,7 +141,7 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
         if (!lotissementsRes.error && lotissementsRes.data && effectiveVillage) {
           setLotissements(
             lotissementsRes.data
-              .filter((l: any) => l.village_id === effectiveVillage)
+              .filter((l) => l.village_id === effectiveVillage)
               .map((l: any) => ({ id: l.id, nom: l.nom, village_id: l.village_id }))
           );
         } else {
@@ -169,10 +154,10 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
         if (!ilotsRes.error && ilotsRes.data && effectiveLotissement) {
           setIlots(
             ilotsRes.data
-              .filter((i: any) => i.lotissement_id === effectiveLotissement)
-              .map((i: any) => ({
+              .filter((i) => i.lotissement_id === effectiveLotissement)
+              .map((i) => ({
                 id: i.id,
-                nom: i.numero || i.nom,
+                numero: i.numero,
                 lotissement_id: i.lotissement_id,
               }))
           );
@@ -218,9 +203,10 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
     const res = await foncierRepository.getVillagesList();
     if (!res.error && res.data) {
       setVillages(
-        res.data.map((v: any) => ({
+        res.data.map((v) => ({
           id: v.id,
           nom: v.nom,
+          code: v.code,
           chef_nom: v.chef_nom ?? null,
           arrete_prefectoral: v.arrete_prefectoral ?? null,
           arrete_date: v.arrete_date ?? null,
@@ -238,7 +224,7 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
     if (!res.error && res.data && effectiveVillage) {
       setLotissements(
         res.data
-          .filter((l: any) => l.village_id === effectiveVillage)
+          .filter((l) => l.village_id === effectiveVillage)
           .map((l: any) => ({ id: l.id, nom: l.nom, village_id: l.village_id }))
       );
     } else {
@@ -252,10 +238,10 @@ export function FoncierProvider({ children }: { children: ReactNode }) {
     if (!res.error && res.data && effectiveLotissement) {
       setIlots(
         res.data
-          .filter((i: any) => i.lotissement_id === effectiveLotissement)
-          .map((i: any) => ({
+          .filter((i) => i.lotissement_id === effectiveLotissement)
+          .map((i) => ({
             id: i.id,
-            nom: i.numero || i.nom,
+            numero: i.numero,
             lotissement_id: i.lotissement_id,
           }))
       );

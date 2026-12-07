@@ -7,38 +7,38 @@
 import type { VillageResponseConfigJsonb } from './villageResponseConfigJsonb';
 
 export interface VillageResponse {
-  /**
-     * @minLength 2
-     * @maxLength 255
-     */
-  nom: string;
+  actif?: boolean;
+  arrete_date?: string | null;
+  arrete_prefectoral?: string | null;
+  chef_email?: string | null;
+  chef_nom?: string | null;
+  chef_telephone?: string | null;
   /**
      * @minLength 2
      * @maxLength 10
      * @pattern ^[A-Z0-9]+$
      */
   code: string;
-  region?: string | null;
-  departement?: string | null;
   commune?: string | null;
-  chef_nom?: string | null;
-  chef_telephone?: string | null;
-  chef_email?: string | null;
-  arrete_prefectoral?: string | null;
-  arrete_date?: string | null;
+  config_jsonb?: VillageResponseConfigJsonb;
+  created_at: string;
+  created_by?: string | null;
+  departement?: string | null;
+  id: string;
+  /** @pattern ^(standard|compact|detailed)$ */
+  layout_preference?: string;
   lieu_signature?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 255
+     */
+  nom: string;
   nom_signataire?: string | null;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   primary_color?: string;
+  region?: string | null;
   /** @pattern ^#[0-9a-fA-F]{6}$ */
   secondary_color?: string;
-  /** @pattern ^(standard|compact|detailed)$ */
-  layout_preference?: string;
-  config_jsonb?: VillageResponseConfigJsonb;
-  actif?: boolean;
-  id: string;
-  created_at: string;
   updated_at: string;
-  created_by?: string | null;
   updated_by?: string | null;
 }

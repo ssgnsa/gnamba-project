@@ -337,7 +337,7 @@ export default function PublicVerification({
                           authenticity ? "text-emerald-950" : "text-amber-950"
                         }`}
                       >
-                        {authenticity ? "Document authentique" : "Authenticité à confirmer"}
+                        {authenticity ? "Entrée active dans le registre EGS" : "Statut non confirmé par le registre EGS"}
                       </CardTitle>
                       <CardDescription
                         className={`text-sm leading-6 ${
@@ -347,30 +347,15 @@ export default function PublicVerification({
                         }`}
                       >
                         {authenticity
-                          ? "Les éléments de sécurité du document correspondent aux données enregistrées."
-                          : "Le document existe mais la preuve cryptographique ou la signature n'a pas pu être validée complètement."}
+                          ? "Le statut enregistré est délivré et non expiré. Cette vérification interne ne confirme ni une signature ni une valeur juridique."
+                          : "Le statut ou la date d'expiration ne permet pas de confirmer une entrée active dans le registre interne."}
                       </CardDescription>
                     </Flex>
 
-                    <Flex wrap gap="2" className="text-sm">
-                      <Badge
-                        variant={data.signature_valid ? "success" : "outline"}
-                        size="sm"
-                        className="gap-1.5"
-                      >
-                        <ShieldCheck size={12} />
-                        Signature {data.signature_valid ? "vérifiée" : "non vérifiée"}
-                      </Badge>
-                      <Badge
-                        variant={data.hash_valid ? "success" : "outline"}
-                        size="sm"
-                        className="gap-1.5"
-                      >
-                        <Hash size={12} />
-                        Hash {data.hash_valid ? "vérifié" : "non vérifié"}
-                      </Badge>
-                    </Flex>
                   </Flex>
+                  <p className="mt-4 border-t border-amber-300 pt-3 text-sm font-semibold text-amber-950">
+                    La présence dans EGS ne certifie pas un droit foncier et ne remplace pas une décision de l’autorité compétente ou du CVGFR.
+                  </p>
                 </Card>
 
                 {/* Key Stats Grid */}

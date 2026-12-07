@@ -7,12 +7,13 @@ import { useVillages } from "./useVillages";
 import { useFoncierSync } from "./useFoncierSync";
 import { useFoncierAudit } from "./useFoncierAudit";
 import { useFoncierLogic } from "./useFoncierLogic";
-import { printAttestationAnnex, printAttestationCoutumiere } from "../utils/print";
-import type { FoncierLot } from "../types";
+import { printAttestationAnnex } from "../utils/print";
+import { attestationsApi } from "../api/foncier";
+import type { FoncierLotWithHierarchy } from "../types";
 import type { FoncierConfigMap } from "../components/foncier/FoncierConstants";
 
 interface UseFoncierStateReturn {
-  lots: FoncierLot[];
+  lots: FoncierLotWithHierarchy[];
   totalCount: number;
   villageStats: Record<string, { total: number; count: number }>;
   villageOptions: string[];
@@ -88,8 +89,8 @@ interface UseFoncierStateReturn {
   setModalError: (error: string | null) => void;
   attestationModalOpen: boolean;
   setAttestationModalOpen: (open: boolean) => void;
-  attestationLot: FoncierLot | null;
-  setAttestationLot: (lot: FoncierLot | null) => void;
+  attestationLot: FoncierLotWithHierarchy | null;
+  setAttestationLot: (lot: FoncierLotWithHierarchy | null) => void;
   attestationForm: any;
   setAttestationForm: (form: any) => void;
   attestationSaving: boolean;
@@ -102,8 +103,8 @@ interface UseFoncierStateReturn {
   setWorkflowSelectedLot: (id: string | null) => void;
   attestationHistoryOpen: boolean;
   setAttestationHistoryOpen: (open: boolean) => void;
-  attestationHistoryLot: FoncierLot | null;
-  setAttestationHistoryLot: (lot: FoncierLot | null) => void;
+  attestationHistoryLot: FoncierLotWithHierarchy | null;
+  setAttestationHistoryLot: (lot: FoncierLotWithHierarchy | null) => void;
   attestationHistoryRecords: any[];
   setAttestationHistoryRecords: (records: any[]) => void;
   attestationHistoryScans: Record<string, any>;
@@ -115,16 +116,16 @@ interface UseFoncierStateReturn {
   profile: any;
   searchInputRef: React.RefObject<HTMLInputElement>;
   openAdd: () => Promise<void>;
-  openEdit: (lot: FoncierLot) => void;
-  openAttestation: (lot: FoncierLot) => void;
+  openEdit: (lot: FoncierLotWithHierarchy) => void;
+  openAttestation: (lot: FoncierLotWithHierarchy) => void;
   openWorkflow: (lotId: string) => void;
-  openAttestationHistory: (lot: FoncierLot) => void;
+  openAttestationHistory: (lot: FoncierLotWithHierarchy) => void;
   openConfig: (village: string) => void;
   openAudit: () => void;
-  handleArchive: (lot: FoncierLot) => Promise<void>;
-  handleRestore: (lot: FoncierLot) => Promise<void>;
-  handlePrintAttestation: (lot: FoncierLot) => Promise<void>;
-  handlePrintAttestationAnnex: (lot: FoncierLot) => Promise<void>;
+  handleArchive: (lot: FoncierLotWithHierarchy) => Promise<void>;
+  handleRestore: (lot: FoncierLotWithHierarchy) => Promise<void>;
+  handlePrintAttestation: (lot: FoncierLotWithHierarchy) => Promise<void>;
+  handlePrintAttestationAnnex: (lot: FoncierLotWithHierarchy) => Promise<void>;
   handleGenerateAttestation: () => Promise<void>;
 }
 
@@ -244,14 +245,18 @@ export function useFoncierState(): UseFoncierStateReturn {
     }
   }, [auditHook.auditModalOpen, auditHook.auditPage, auditHook.auditActionFilter, fetchAudit]);
 
-  const openEdit = useCallback((lot: FoncierLot) => {
+  const openEdit = useCallback((lot: FoncierLotWithHierarchy) => {
     logicHook.setEditingId(lot.id);
-    logicHook.setForm(lot);
+    logicHook.setForm({
+      ...lot,
+      latitude: typeof lot.gps_lat === "number" ? String(lot.gps_lat) : undefined,
+      longitude: typeof lot.gps_lng === "number" ? String(lot.gps_lng) : undefined,
+    });
     logicHook.setModalOpen(true);
     logicHook.setModalError(null);
   }, [logicHook]);
 
-  const openAttestation = useCallback((lot: FoncierLot) => {
+  const openAttestation = useCallback((lot: FoncierLotWithHierarchy) => {
     logicHook.setAttestationLot(lot);
     logicHook.setAttestationForm({});
     logicHook.setAttestationModalOpen(true);
@@ -263,7 +268,7 @@ export function useFoncierState(): UseFoncierStateReturn {
     logicHook.setWorkflowModalOpen(true);
   }, [logicHook]);
 
-  const openAttestationHistory = useCallback(async (lot: FoncierLot) => {
+  const openAttestationHistory = useCallback(async (lot: FoncierLotWithHierarchy) => {
     logicHook.setAttestationHistoryLot(lot);
     logicHook.setAttestationHistoryOpen(true);
     logicHook.setAttestationHistoryRecords([]);
@@ -283,7 +288,7 @@ export function useFoncierState(): UseFoncierStateReturn {
     logicHook.setAuditError(null);
   }, [logicHook]);
 
-  const handleArchive = useCallback(async (lot: FoncierLot) => {
+  const handleArchive = useCallback(async (lot: FoncierLotWithHierarchy) => {
     if (!confirm(`Archiver le lot ${lot.reference} ?`)) return;
     logicHook.setPageError(null);
     try {
@@ -294,7 +299,7 @@ export function useFoncierState(): UseFoncierStateReturn {
     }
   }, [lotsHook, logicHook]);
 
-  const handleRestore = useCallback(async (lot: FoncierLot) => {
+  const handleRestore = useCallback(async (lot: FoncierLotWithHierarchy) => {
     if (!confirm(`Restaurer le lot ${lot.reference} ?`)) return;
     logicHook.setPageError(null);
     try {
@@ -305,7 +310,11 @@ export function useFoncierState(): UseFoncierStateReturn {
     }
   }, [lotsHook, logicHook]);
 
-  const handlePrintAttestation = useCallback(async (lot: FoncierLot) => {
+  const handlePrintAttestation = useCallback(async (lot: FoncierLotWithHierarchy) => {
+    if (!("admin" === accessLevel || "gerant" === accessLevel || "gestionnaire" === accessLevel)) {
+      alert("Le projet PDF est réservé aux administrateurs et gestionnaires.");
+      return;
+    }
     const printWindow = window.open("", "_blank", "width=900,height=700");
     if (!printWindow) {
       alert("Veuillez autoriser les fenêtres popup pour imprimer.");
@@ -324,91 +333,18 @@ export function useFoncierState(): UseFoncierStateReturn {
         alert("Aucune attestation disponible pour ce lot.");
         return;
       }
-      if (record.statut !== "valide" || !record.reference || !record.date_etablissement) {
-        printWindow.close();
-        alert("Seule une attestation validée avec référence et date peut être imprimée.");
-        return;
-      }
-
-      const payload = {
-        reference: record.reference,
-        numero_enregistrement: record.numero_enregistrement ?? "",
-        date_etablissement: record.date_etablissement,
-        original: Boolean(record.original),
-        statut: record.statut,
-        mode_acquisition: record.mode_acquisition ?? "",
-        historique_possession: record.historique_possession ?? "",
-        domicile: record.domicile ?? "",
-        limites_nord: record.limites_nord ?? "",
-        limites_sud: record.limites_sud ?? "",
-        limites_est: record.limites_est ?? "",
-        limites_ouest: record.limites_ouest ?? "",
-        coordonnees_gps: record.coordonnees_gps ?? {
-          lat: Number(record.gps_lat ?? lot.gps_lat ?? 0),
-          lng: Number(record.gps_lng ?? lot.gps_lng ?? 0),
-          precision: Number(record.gps_precision ?? lot.gps_precision ?? 0),
-        },
-        gps_points: record.gps_points ?? [],
-        registre_volume: record.registre_volume ?? "",
-        registre_page: record.registre_page ?? null,
-        registre_ligne: record.registre_ligne ?? null,
-        control_number: record.control_number ?? "",
-        hash_sha256: record.hash_sha256 ?? "",
-        validation_agent_nom: record.validation_agent_nom ?? "",
-        validation_chef_nom: record.validation_chef_nom ?? "",
-        attestation_type: record.type ?? record.attestation_type ?? "standard",
-        village: lot.village ?? record.village ?? "",
-        quartier: lot.quartier ?? record.quartier ?? "",
-        lotissement: lot.nom_lotissement ?? record.lotissement ?? "",
-        numero_lot: lot.numero_lot ?? record.numero_lot ?? "",
-        superficie_m2: Number(record.superficie_m2 ?? lot.superficie ?? 0),
-        cedant_nom: record.cedant_nom ?? "",
-        cedant_prenom: record.cedant_prenom ?? "",
-        cedant_cni_numero: record.cedant_cni_numero ?? "",
-        cedant_telephone: record.cedant_telephone ?? "",
-        cedant_domicile: record.cedant_domicile ?? "",
-        date_cession: record.date_cession ?? "",
-        proprietaire_nom: lot.proprietaire_nom ?? record.proprietaire_nom ?? "",
-        proprietaire_prenom: lot.proprietaire_prenom ?? record.proprietaire_prenom ?? "",
-        proprietaire_naissance_date: record.proprietaire_naissance_date ?? "",
-        proprietaire_naissance_lieu: record.proprietaire_naissance_lieu ?? "",
-        proprietaire_domicile: record.proprietaire_domicile ?? "",
-        proprietaire_profession: record.proprietaire_profession ?? "",
-        proprietaire_cni_numero: record.proprietaire_cni_numero ?? "",
-        proprietaire_cni_date: record.proprietaire_cni_date ?? "",
-        proprietaire_cni_lieu: record.proprietaire_cni_lieu ?? "",
-        proprietaire_telephone: record.proprietaire_telephone ?? "",
-        chef_village: record.chef_village ?? "",
-        chef_nom: record.chef_nom ?? record.validation_chef_nom ?? "",
-        lieu_signature: record.lieu_signature ?? lot.village ?? "",
-        village_logo_url: record.village_logo_url ?? "",
-        logoUrl: record.logo_url ?? settings.logo_url ?? "",
-        qrDataUrl: record.qr_data_url ?? record.qrDataUrl ?? "",
-        code_barre: record.code_barre ?? "",
-        lot: {
-          id: lot.id,
-          reference: lot.reference,
-          numero_lot: lot.numero_lot,
-          village: lot.village,
-          quartier: lot.quartier,
-          lotissement: lot.nom_lotissement,
-          superficie_m2: lot.superficie ?? 0,
-          gps_lat: lot.gps_lat,
-          gps_lng: lot.gps_lng,
-          gps_precision: lot.gps_precision,
-        },
-        temoins: record.foncier_attestation_temoins ?? [],
-      } as any;
-
-      await printAttestationCoutumiere(payload, printWindow);
+      const pdf = await attestationsApi.downloadPdf(record.id);
+      const pdfUrl = URL.createObjectURL(pdf);
+      printWindow.location.href = pdfUrl;
+      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60_000);
     } catch (err) {
       console.error("Print error:", err);
       if (!printWindow.closed) printWindow.close();
       alert("Impossible d’imprimer l’attestation.");
     }
-  }, [attestationsHook, settings.logo_url]);
+  }, [accessLevel, attestationsHook]);
 
-  const handlePrintAttestationAnnex = useCallback(async (lot: FoncierLot) => {
+  const handlePrintAttestationAnnex = useCallback(async (lot: FoncierLotWithHierarchy) => {
     try {
       await attestationsHook.getLatestAttestation(lot.id);
       const record = attestationsHook.latestAttestation;

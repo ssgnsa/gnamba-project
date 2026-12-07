@@ -1,14 +1,28 @@
 import { FC, useState, useMemo, useEffect } from 'react';
 import { foncierRepository } from '../lib/dbClient.service';
-import type { FoncierLot } from '../types';
+import type { FoncierLotWithHierarchy } from '../types';
 import { LotFormModal } from './foncier/parts/LotFormModal';
+import type { FoncierLotFormInput } from '../lib/foncierValidation';
+
+const toFormStatus = (status: string): FoncierLotFormInput["statut"] => {
+  switch (status) {
+    case "vendu":
+    case "litige":
+    case "reserve":
+    case "annule":
+    case "actif":
+      return status;
+    default:
+      return "actif";
+  }
+};
 
 export const FoncierContainer: FC = () => {
-  const [lots, setLots] = useState<FoncierLot[]>([]);
+  const [lots, setLots] = useState<FoncierLotWithHierarchy[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [editingLot, setEditingLot] = useState<FoncierLot | null>(null);
+  const [editingLot, setEditingLot] = useState<FoncierLotWithHierarchy | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -31,7 +45,7 @@ export const FoncierContainer: FC = () => {
           return;
         }
 
-        setLots((result.data ?? []) as FoncierLot[]);
+        setLots(result.data ?? []);
       } catch (err) {
         if (!active) return;
         setError(err instanceof Error ? err.message : 'Erreur inconnue');
@@ -52,7 +66,7 @@ export const FoncierContainer: FC = () => {
     return { actifs, vendus, total: lots.length };
   }, [lots]);
 
-  const handleOpenForm = (lot?: FoncierLot) => {
+  const handleOpenForm = (lot?: FoncierLotWithHierarchy) => {
     setEditingLot(lot || null);
     setShowForm(true);
   };
@@ -84,7 +98,7 @@ export const FoncierContainer: FC = () => {
           return;
         }
 
-        setLots((result.data ?? []) as FoncierLot[]);
+        setLots(result.data ?? []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erreur inconnue');
       } finally {
@@ -166,43 +180,35 @@ export const FoncierContainer: FC = () => {
               numero_ilot: editingLot.numero_ilot || '',
               nom_lotissement: editingLot.nom_lotissement || '',
               village: editingLot.village || '',
-              quartier: editingLot.quartier,
-              commune: editingLot.commune,
-              departement: editingLot.departement,
-              region: editingLot.region,
-              ilot_id: editingLot.ilot_id,
-              village_id: editingLot.village_id,
-              lotissement_id: editingLot.lotissement_id,
-              proprietaire_client_id: editingLot.proprietaire_client_id,
+              quartier: editingLot.quartier ?? undefined,
+              commune: editingLot.commune ?? undefined,
+              departement: editingLot.departement ?? undefined,
+              region: editingLot.region ?? undefined,
+              ilot_id: editingLot.ilot_id ?? undefined,
+              village_id: editingLot.village_id ?? undefined,
+              lotissement_id: editingLot.lotissement_id ?? undefined,
+              proprietaire_client_id: editingLot.proprietaire_client_id ?? undefined,
               superficie: editingLot.superficie, // Keep as number, don't convert to string
               proprietaire_nom: editingLot.proprietaire_nom || '',
-              proprietaire_prenom: editingLot.proprietaire_prenom,
-              proprietaire_naissance_date: editingLot.proprietaire_naissance_date, // Keep as ISO string
-              proprietaire_naissance_lieu: editingLot.proprietaire_naissance_lieu,
-              proprietaire_cni_numero: editingLot.proprietaire_cni_numero,
-              proprietaire_cni_date: editingLot.proprietaire_cni_date, // Keep as ISO string
-              proprietaire_cni_lieu: editingLot.proprietaire_cni_lieu,
-              proprietaire_profession: editingLot.proprietaire_profession,
-              proprietaire_telephone: editingLot.proprietaire_telephone,
-              chef_village: editingLot.chef_village,
-              arrete_prefectoral: editingLot.arrete_prefectoral,
-              arrete_date: editingLot.arrete_date, // Keep as ISO string
-              statut: editingLot.statut,
-              date_cession: editingLot.date_cession, // Keep as ISO string
-              prix_cession: editingLot.prix_cession, // Keep as number or undefined, don't convert to string
-              latitude: typeof editingLot.latitude === 'number' ? String(editingLot.latitude) : undefined,
-              longitude: typeof editingLot.longitude === 'number' ? String(editingLot.longitude) : undefined,
+              proprietaire_prenom: editingLot.proprietaire_prenom ?? undefined,
+              proprietaire_naissance_date: editingLot.proprietaire_naissance_date ?? undefined,
+              proprietaire_naissance_lieu: editingLot.proprietaire_naissance_lieu ?? undefined,
+              proprietaire_cni_numero: editingLot.proprietaire_cni_numero ?? undefined,
+              proprietaire_cni_date: editingLot.proprietaire_cni_date ?? undefined,
+              proprietaire_cni_lieu: editingLot.proprietaire_cni_lieu ?? undefined,
+              proprietaire_profession: editingLot.proprietaire_profession ?? undefined,
+              proprietaire_telephone: editingLot.proprietaire_telephone ?? undefined,
+              chef_village: editingLot.chef_village ?? undefined,
+              arrete_prefectoral: editingLot.arrete_prefectoral ?? undefined,
+              arrete_date: editingLot.arrete_date ?? undefined,
+              statut: toFormStatus(editingLot.statut),
+              date_cession: editingLot.date_cession ?? undefined,
+              prix_cession: editingLot.prix_cession ?? undefined,
+              latitude: typeof editingLot.gps_lat === 'number' ? String(editingLot.gps_lat) : undefined,
+              longitude: typeof editingLot.gps_lng === 'number' ? String(editingLot.gps_lng) : undefined,
               gps_precision: typeof editingLot.gps_precision === 'number' ? String(editingLot.gps_precision) : undefined,
-              limite_nord_lat: typeof editingLot.limite_nord_lat === 'number' ? String(editingLot.limite_nord_lat) : undefined,
-              limite_nord_lng: typeof editingLot.limite_nord_lng === 'number' ? String(editingLot.limite_nord_lng) : undefined,
-              limite_sud_lat: typeof editingLot.limite_sud_lat === 'number' ? String(editingLot.limite_sud_lat) : undefined,
-              limite_sud_lng: typeof editingLot.limite_sud_lng === 'number' ? String(editingLot.limite_sud_lng) : undefined,
-              limite_est_lat: typeof editingLot.limite_est_lat === 'number' ? String(editingLot.limite_est_lat) : undefined,
-              limite_est_lng: typeof editingLot.limite_est_lng === 'number' ? String(editingLot.limite_est_lng) : undefined,
-              limite_ouest_lat: typeof editingLot.limite_ouest_lat === 'number' ? String(editingLot.limite_ouest_lat) : undefined,
-              limite_ouest_lng: typeof editingLot.limite_ouest_lng === 'number' ? String(editingLot.limite_ouest_lng) : undefined,
-              code_barre: editingLot.code_barre,
-              notes: editingLot.notes,
+              code_barre: editingLot.code_barre ?? undefined,
+              notes: editingLot.notes ?? undefined,
             } : undefined
           }
         />

@@ -11,6 +11,11 @@ import type {
   EntityCreate,
   EntityUpdate
 } from "./entity";
+import type { LotResponse } from "./api.generated.ts/lotResponse";
+import type { VillageResponse } from "./api.generated.ts/villageResponse";
+import type { LotissementResponse } from "./api.generated.ts/lotissementResponse";
+import type { IlotResponse } from "./api.generated.ts/ilotResponse";
+import type { LotCreate } from "./api.generated.ts/lotCreate";
 
 export type {
   EntityResponse,
@@ -342,62 +347,35 @@ export interface Task {
   projects?: Pick<Project, "nom">;
 }
 
-export interface FoncierLot {
-  id: string;
-  reference: string;
-  numero_lot: string;
-  numero_ilot: string;
-  ilot?: string | null; // Code court îlot
-  nom_lotissement: string;
-  quartier: string;
-  village: string;
+export type FoncierLot = Omit<LotResponse, "hierarchy" | "proprietaire_client" | "attestations">;
+
+export type FoncierLotWithHierarchy = FoncierLot & {
+  numero_ilot?: string | null;
+  nom_lotissement?: string | null;
+  village?: string | null;
+  quartier?: string | null;
+  commune?: string | null;
+  departement?: string | null;
+  region?: string | null;
   village_id?: string | null;
   lotissement_id?: string | null;
-  ilot_id?: string | null;
-  commune: string;
-  departement: string;
-  region: string;
-  superficie: number;
-  code_barre: string;
-  // Coordonnées GPS (ajoutées migration 20260324)
-  latitude?: number | null;
-  longitude?: number | null;
-  // Noms exposés par l’API Foncier actuelle.
-  gps_lat?: number | null;
-  gps_lng?: number | null;
-  gps_precision?: number | null;
-  limite_nord_lat?: number | null;
-  limite_nord_lng?: number | null;
-  limite_sud_lat?: number | null;
-  limite_sud_lng?: number | null;
-  limite_est_lat?: number | null;
-  limite_est_lng?: number | null;
-  limite_ouest_lat?: number | null;
-  limite_ouest_lng?: number | null;
-  // Propriétaire
-  proprietaire_nom: string;
-  proprietaire_prenom: string;
-  proprietaire_naissance_date: string;
-  proprietaire_naissance_lieu: string;
-  proprietaire_cni_numero: string;
-  proprietaire_cni_date: string;
-  proprietaire_cni_lieu: string;
-  proprietaire_client_id?: string | null;
-  proprietaire_profession: string;
-  proprietaire_telephone: string;
-  // Administratif
-  chef_village: string;
-  arrete_prefectoral: string;
-  arrete_date: string;
-  // Transaction
-  statut: "actif" | "vendu" | "litige" | "reserve" | "annule";
-  publier_sur_vitrine?: boolean | null;
-  date_cession: string; // Format ISO "YYYY-MM-DD"
-  prix_cession: number;
-  notes: string;
-  // Audit & synchronisation
-  created_at: string;
-  updated_at: string;
+  ilot?: string | null;
+  total_count?: number;
+};
+
+export type FoncierLotWrite = Partial<LotCreate> & {
+  id?: string;
+  reference?: string;
+  ilot_id?: string;
+  village?: string | null;
+  nom_lotissement?: string | null;
+  numero_ilot?: string | null;
+  commune?: string | null;
+  departement?: string | null;
+  region?: string | null;
+  quartier?: string | null;
+  created_at?: string;
+  updated_at?: string;
   deleted_at?: string | null;
   deleted_by?: string | null;
   deleted_reason?: string | null;
@@ -405,8 +383,7 @@ export interface FoncierLot {
   last_modified_device_id?: string | null;
   row_version?: number | null;
   retention_until?: string | null;
-  total_count?: number;
-}
+};
 
 export interface VitrineLot {
   id: string;
@@ -725,34 +702,11 @@ export interface FoncierConfig {
   value: string;
 }
 
-export interface FoncierVillage {
-  id: string;
-  nom: string;
-  code: string;
-  region: string;
-  departement: string;
-  commune: string;
-}
+export type FoncierVillage = VillageResponse;
 
-export interface FoncierLotissement {
-  id: string;
-  nom: string;
-  code: string;
-  village_id: string;
-  village?: string;
-  created_at: string;
-  updated_at: string;
-}
+export type FoncierLotissement = LotissementResponse & { village?: string | null };
 
-export interface FoncierIlot {
-  id: string;
-  nom: string;
-  code: string;
-  lotissement_id: string;
-  lotissement?: string;
-  created_at: string;
-  updated_at: string;
-}
+export type FoncierIlot = IlotResponse & { lotissement?: string | null };
 
 // Page type for navigation
 export type Page =
@@ -764,6 +718,7 @@ export type Page =
   | 'fournisseurs'
   | 'fournitures'
   | 'foncier'
+  | 'villages'
   | 'immobilier'
   | 'documents'
   | 'media'

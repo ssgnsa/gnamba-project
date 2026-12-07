@@ -5,4 +5,4 @@
  * OpenAPI spec version: 0.2.0
  */
 
-export type LotUpdateGpsBornage = {[key: string]: {[key: string]: number}} | null;
+export type LotUpdateGpsBornage = {[key: string]: {[key: string]: number}};

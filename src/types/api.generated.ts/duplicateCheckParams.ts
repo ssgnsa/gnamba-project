@@ -6,9 +6,9 @@
  */
 
 export interface DuplicateCheckParams {
-  village_id: string;
-  lotissement_id: string;
-  ilot_id: string;
-  numero_lot: string;
   exclude_lot_id?: string | null;
+  ilot_id: string;
+  lotissement_id: string;
+  numero_lot: string;
+  village_id: string;
 }

@@ -7,37 +7,36 @@
 import type { LotCreateGpsBornage } from './lotCreateGpsBornage';
 
 export interface LotCreate {
+  arrete_date?: string | null;
+  arrete_prefectoral?: string | null;
+  chef_village?: string | null;
+  date_cession?: string | null;
+  gps_bornage?: LotCreateGpsBornage;
+  gps_lat?: number | null;
+  gps_lng?: number | null;
+  gps_precision?: number | null;
+  notes?: string | null;
   /**
      * @minLength 1
      * @maxLength 50
      */
   numero_lot: string;
-  /** @exclusiveMinimum 0 */
-  superficie: number;
-  prix?: number | null;
-  /** @pattern ^(actif|vendu|litige|reserve|annule|archive)$ */
-  statut?: string;
+  prix_catalogue?: number | null;
+  prix_cession?: number | null;
   proprietaire_client_id?: string | null;
-  proprietaire_nom?: string | null;
-  proprietaire_prenom?: string | null;
-  proprietaire_naissance_date?: string | null;
-  proprietaire_naissance_lieu?: string | null;
-  proprietaire_cni_numero?: string | null;
   proprietaire_cni_date?: string | null;
   proprietaire_cni_lieu?: string | null;
+  proprietaire_cni_numero?: string | null;
+  proprietaire_email?: string | null;
+  proprietaire_naissance_date?: string | null;
+  proprietaire_naissance_lieu?: string | null;
+  proprietaire_nom?: string | null;
+  proprietaire_prenom?: string | null;
   proprietaire_profession?: string | null;
   proprietaire_telephone?: string | null;
-  proprietaire_email?: string | null;
-  gps_lat?: number | null;
-  gps_lng?: number | null;
-  gps_precision?: number | null;
-  gps_bornage?: LotCreateGpsBornage;
-  chef_village?: string | null;
-  arrete_prefectoral?: string | null;
-  arrete_date?: string | null;
   publier_sur_vitrine?: boolean;
-  date_cession?: string | null;
-  prix_cession?: number | null;
-  notes?: string | null;
-  ilot_id?: string | null;
+  /** @pattern ^(actif|vendu|litige|reserve|annule|archive)$ */
+  statut?: string;
+  /** @exclusiveMinimum 0 */
+  superficie: number;
 }

@@ -7,21 +7,33 @@
 import type { VillageUpdateConfigJsonb } from './villageUpdateConfigJsonb';
 
 export interface VillageUpdate {
-  nom?: string | null;
-  code?: string | null;
-  region?: string | null;
-  departement?: string | null;
-  commune?: string | null;
+  actif?: boolean;
+  arrete_date?: string | null;
+  arrete_prefectoral?: string | null;
+  chef_email?: string | null;
   chef_nom?: string | null;
   chef_telephone?: string | null;
-  chef_email?: string | null;
-  arrete_prefectoral?: string | null;
-  arrete_date?: string | null;
-  lieu_signature?: string | null;
-  nom_signataire?: string | null;
-  primary_color?: string | null;
-  secondary_color?: string | null;
-  layout_preference?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 10
+     * @pattern ^[A-Z0-9]+$
+     */
+  code?: string;
+  commune?: string | null;
   config_jsonb?: VillageUpdateConfigJsonb;
-  actif?: boolean | null;
+  departement?: string | null;
+  /** @pattern ^(standard|compact|detailed)$ */
+  layout_preference?: string;
+  lieu_signature?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 255
+     */
+  nom?: string;
+  nom_signataire?: string | null;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  primary_color?: string;
+  region?: string | null;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  secondary_color?: string;
 }

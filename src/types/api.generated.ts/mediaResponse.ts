@@ -6,25 +6,27 @@
  */
 
 export interface MediaResponse {
-  id: string;
-  filename: string;
-  original_name: string;
-  url: string;
-  thumbnail_url?: string | null;
-  category: string;
-  uploaded_by?: string | null;
-  upload_date?: unknown | null;
-  size: number;
-  type: string;
   alt_text: string;
-  description: string;
-  tags: string[];
-  is_brand_asset: boolean;
   brand_asset_type?: string | null;
+  category: string;
+  content_hash?: string | null;
   created_at?: unknown | null;
-  updated_at?: unknown | null;
   deleted_at?: unknown | null;
   deleted_by?: string | null;
-  width?: number | null;
+  description: string;
+  filename: string;
   height?: number | null;
+  id: string;
+  is_brand_asset: boolean;
+  original_name: string;
+  size: number;
+  tags: string[];
+  taxonomy_id?: string | null;
+  thumbnail_url?: string | null;
+  type: string;
+  updated_at?: unknown | null;
+  upload_date?: unknown | null;
+  uploaded_by?: string | null;
+  url: string;
+  width?: number | null;
 }

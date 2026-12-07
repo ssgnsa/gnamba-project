@@ -122,11 +122,6 @@ function normalizeFacebookPageUrl(value: string): string {
   }
 }
 
-function buildFacebookPagePluginUrl(pageUrl: string): string {
-  const source = normalizeFacebookPageUrl(pageUrl);
-  return `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(source)}&tabs=timeline&width=500&height=760&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false&lazy=true`;
-}
-
 function getYouTubeVideoId(value: string): string | null {
   const source = normalizeUrl(value);
   if (!source) return null;

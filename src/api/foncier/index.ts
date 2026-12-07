@@ -7,12 +7,16 @@
 import { apiClient, type ApiResult } from "@/api/client";
 import type {
   FoncierLot,
+  FoncierLotWithHierarchy,
   FoncierAttestation,
   FoncierVillage,
   FoncierLotissement,
   FoncierIlot,
   ActivityLog,
 } from "@/types";
+import type { LotCreate, LotResponse, LotUpdate } from "@/types/api.generated";
+import type { VillageCreate, VillageResponse, VillageUpdate } from "@/types/api.generated";
+import type { VillageWithStats } from "@/types/api.generated.ts/villageWithStats";
 
 // ============================================
 // VILLAGES
@@ -26,7 +30,7 @@ export const villagesApi = {
     }),
 
   // Liste villages avec stats (dashboard)
-  listWithStats: (): Promise<ApiResult<(FoncierVillage & { stats: any })[]>> =>
+  listWithStats: (): Promise<ApiResult<VillageWithStats[]>> =>
     apiClient.request("/foncier/villages/with-stats", {
       method: "GET",
     }),
@@ -38,32 +42,14 @@ export const villagesApi = {
     }),
 
   // Créer village (avec accès auto)
-  create: (data: {
-    nom: string;
-    code: string;
-    region?: string;
-    departement?: string;
-    commune?: string;
-    chef_nom?: string;
-    chef_telephone?: string;
-    chef_email?: string;
-    arrete_prefectoral?: string;
-    arrete_date?: string;
-    lieu_signature?: string;
-    nom_signataire?: string;
-    primary_color?: string;
-    secondary_color?: string;
-    layout_preference?: string;
-    config_jsonb?: Record<string, any>;
-    actif?: boolean;
-  }): Promise<ApiResult<FoncierVillage>> =>
+  create: (data: VillageCreate): Promise<ApiResult<VillageResponse>> =>
     apiClient.request("/foncier/villages", {
       method: "POST",
       body: JSON.stringify(data),
     }),
 
   // Modifier village
-  update: (id: string, data: Partial<FoncierVillage>): Promise<ApiResult<FoncierVillage>> =>
+  update: (id: string, data: VillageUpdate): Promise<ApiResult<VillageResponse>> =>
     apiClient.request(`/foncier/villages/${id}`, {
       method: "PATCH",
       body: JSON.stringify(data),
@@ -158,7 +144,7 @@ export const lotsApi = {
     page?: number;
     page_size?: number;
   }): Promise<ApiResult<{
-    items: FoncierLot[];
+    items: FoncierLotWithHierarchy[];
     total: number;
     page: number;
     page_size: number;
@@ -181,62 +167,31 @@ export const lotsApi = {
     }),
 
   // Détail lot complet (avec hiérarchie + proprio client + attestations)
-  get: (id: string): Promise<ApiResult<FoncierLot & {
-    hierarchy: { village: FoncierVillage; lotissement: FoncierLotissement; ilot: FoncierIlot };
-    proprietaire_client: any;
-    attestations: FoncierAttestation[];
-  }>> =>
+  get: (id: string): Promise<ApiResult<LotResponse>> =>
     apiClient.request(`/foncier/lots/${id}`, {
       method: "GET",
     }),
 
   // Créer lot (avec génération référence auto)
-  create: (data: {
-    ilot_id: string;
-    numero_lot: string;
-    superficie: number;
-    prix?: number;
-    proprietaire_client_id?: string;
-    proprietaire_nom?: string;
-    proprietaire_prenom?: string;
-    proprietaire_naissance_date?: string;
-    proprietaire_naissance_lieu?: string;
-    proprietaire_cni_numero?: string;
-    proprietaire_cni_date?: string;
-    proprietaire_cni_lieu?: string;
-    proprietaire_profession?: string;
-    proprietaire_telephone?: string;
-    proprietaire_email?: string;
-    gps_lat?: number;
-    gps_lng?: number;
-    gps_precision?: number;
-    gps_bornage?: Record<string, { lat: number; lng: number }>;
-    chef_village?: string;
-    arrete_prefectoral?: string;
-    arrete_date?: string;
-    publier_sur_vitrine?: boolean;
-    date_cession?: string;
-    prix_cession?: number;
-    notes?: string;
-  }): Promise<ApiResult<FoncierLot>> =>
+  create: (data: LotCreate & { ilot_id: string }): Promise<ApiResult<LotResponse>> =>
     apiClient.request("/foncier/ilots/" + data.ilot_id + "/lots", {
       method: "POST",
       body: JSON.stringify(data),
     }),
 
   // Modifier lot
-  update: (id: string, data: Partial<FoncierLot>): Promise<ApiResult<FoncierLot>> =>
+  update: (id: string, data: LotUpdate): Promise<ApiResult<LotResponse>> =>
     apiClient.request(`/foncier/lots/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
 
   // Archiver (soft delete)
-  archive: (id: string, reason?: string): Promise<ApiResult<FoncierLot>> =>
+  archive: (id: string, reason?: string): Promise<ApiResult<LotResponse>> =>
     apiClient.request(`/foncier/lots/${id}/archive`, {
       method: "POST",
       body: JSON.stringify({ reason: reason || "archivage" }),
     }),
 
   // Restaurer
-  restore: (id: string): Promise<ApiResult<FoncierLot>> =>
+  restore: (id: string): Promise<ApiResult<LotResponse>> =>
     apiClient.request(`/foncier/lots/${id}/restore`, { method: "POST" }),
 
   // Vérifier doublon
@@ -376,14 +331,14 @@ export const attestationsApi = {
     }),
 
   // Générer PDF + QR Code
-  generatePdf: (id: string): Promise<ApiResult<{ pdf_url: string; qr_payload: string; control_number: string }>> =>
-    apiClient.request(`/foncier/attestations/${id}/generate-pdf`, {
+  generatePdf: (id: string): Promise<Blob> =>
+    apiClient.requestBlob(`/foncier/attestations/${id}/generate-pdf`, {
       method: "POST",
     }),
 
   // Télécharger PDF
-  downloadPdf: (id: string): Promise<ApiResult<Blob>> =>
-    apiClient.request(`/foncier/attestations/${id}/pdf`, { method: "GET" }).then(({ data }) => data),
+  downloadPdf: (id: string): Promise<Blob> =>
+    apiClient.requestBlob(`/foncier/attestations/${id}/pdf`, { method: "GET" }),
 
   // Révoquer
   revoke: (id: string, reason: string): Promise<ApiResult<FoncierAttestation>> =>

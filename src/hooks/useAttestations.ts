@@ -5,7 +5,7 @@ import dbClient from "../lib/dbClient.service";
 import { buildAttestationRpcParams } from "../lib/foncierAttestation";
 import { logFoncierAudit } from "../lib/foncierAudit";
 import { generateFoncierReference, generateUUID } from "../utils/reference";
-import type { FoncierLot } from "../types";
+import type { FoncierLotWithHierarchy } from "../types";
 import type { AttestationForm } from "../components/foncier/FoncierConstants";
 
 interface UseAttestationsOptions {
@@ -42,7 +42,7 @@ interface UseAttestationsReturn {
   // Generate attestation
   createAttestation: (params: {
     attestationForm: AttestationForm;
-    lot: FoncierLot;
+    lot: FoncierLotWithHierarchy;
     villageConfig: Record<string, string>;
     isOnline: boolean;
   }) => Promise<any>;
@@ -74,7 +74,7 @@ export function useAttestations({ deviceId, profile }: UseAttestationsOptions): 
 
   const getLatestAttestation = useCallback(async (lotId: string) => {
     try {
-      const result = await foncierRepository.getLatestAttestation(lotId, false);
+      const result = await foncierRepository.getLatestAttestationForLot(lotId, false);
       if (result.error) throw result.error;
       const attestation = result.data || null;
       setLatestAttestation(attestation);
@@ -139,7 +139,7 @@ export function useAttestations({ deviceId, profile }: UseAttestationsOptions): 
 
   const createAttestation = useCallback(async (params: {
     attestationForm: AttestationForm;
-    lot: FoncierLot;
+    lot: FoncierLotWithHierarchy;
     villageConfig: Record<string, string>;
     isOnline: boolean;
   }) => {

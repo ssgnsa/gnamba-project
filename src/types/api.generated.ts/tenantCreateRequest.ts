@@ -6,7 +6,7 @@
  */
 
 export interface TenantCreateRequest {
+  contract_id?: string | null;
   entity_id: string;
   property_id?: string | null;
-  contract_id?: string | null;
 }

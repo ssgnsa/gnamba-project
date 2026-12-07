@@ -15,6 +15,7 @@ const pageTitles: Record<Page, string> = {
   projets: "Projets BTP",
   immobilier: "Gestion Immobilière",
   foncier: "Dossiers Fonciers",
+  villages: "Gestion des villages",
   "catalogue-lots": "Catalogue Commercial",
   fournitures: "Gestion des Fournitures",
   finances: "Gestion Financière",

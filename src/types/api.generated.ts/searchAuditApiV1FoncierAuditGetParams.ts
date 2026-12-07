@@ -6,7 +6,7 @@
  */
 
 export type SearchAuditApiV1FoncierAuditGetParams = {
-entity_type?: string | null;
+entity_type?: string[] | null;
 entity_id?: string | null;
 action?: string | null;
 user_id?: string | null;

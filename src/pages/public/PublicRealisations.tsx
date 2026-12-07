@@ -3,6 +3,7 @@ import {
   HardHat,
   Building2,
   Map,
+  HelpCircle,
   Package,
   MapPin,
   Calendar,
@@ -34,7 +35,8 @@ interface Realisation {
   id: string;
   title: string;
   description: string;
-  category: string;
+  category: "btp" | "immobilier" | "foncier" | "fournitures" | "autre";
+  sourceCategory: string | null;
   year: number;
   location: string;
   featured: boolean;
@@ -50,12 +52,21 @@ const normalizeRealisation = (
   );
   const date = row.date_debut ?? row.created_at;
   const year = date ? Number(date.slice(0, 4)) : 0;
+  const rawCategory = row.type_realisation?.trim().toLocaleLowerCase("fr-FR");
+  const category =
+    rawCategory === "btp" ||
+    rawCategory === "immobilier" ||
+    rawCategory === "foncier" ||
+    rawCategory === "fournitures"
+      ? rawCategory
+      : "autre";
 
   return {
     id: row.id || row.reference || `realisation-${index}`,
     title: row.titre?.trim() || "Réalisation sans titre",
     description: row.description_courte?.trim() || row.description?.trim() || "",
-    category: row.type_realisation?.trim().toLocaleLowerCase("fr-FR") || "btp",
+    category,
+    sourceCategory: row.type_realisation ?? null,
     year: Number.isFinite(year) ? year : 0,
     location: row.localisation?.trim() || row.ville?.trim() || "",
     featured: false,
@@ -73,13 +84,14 @@ const categories = [
 
 // Memoized category icons to prevent object creation on every render
 const categoryIcons: Record<
-  string,
+  Realisation["category"],
   ComponentType<{ size?: number | string; className?: string }>
 > = {
   btp: HardHat,
   immobilier: Building2,
   foncier: Map,
   fournitures: Package,
+  autre: HelpCircle,
 };
 
 export default function PublicRealisations() {
@@ -138,10 +150,11 @@ export default function PublicRealisations() {
     immobilier: { bg: 'bg-sky-100', text: 'text-sky-700', light: 'bg-sky-50', icon: 'text-sky-600' },
     foncier: { bg: 'bg-emerald-100', text: 'text-emerald-700', light: 'bg-emerald-50', icon: 'text-emerald-600' },
     fournitures: { bg: 'bg-amber-100', text: 'text-amber-700', light: 'bg-amber-50', icon: 'text-amber-600' },
+    autre: { bg: 'bg-gray-100', text: 'text-gray-700', light: 'bg-gray-50', icon: 'text-gray-500' },
   };
 
-  const getCategoryStyles = (category: string) => {
-    return categoryStyles[category] || categoryStyles.btp;
+  const getCategoryStyles = (category: Realisation["category"]) => {
+    return categoryStyles[category];
   };
 
   return (
@@ -247,7 +260,8 @@ export default function PublicRealisations() {
               <Grid cols={{ base: 1, sm: 2, lg: 3 }} gap="lg">
                 {filtered.map((r) => {
                   const c = getCategoryStyles(r.category);
-                  const Icon = categoryIcons[r.category] || HardHat;
+                  const Icon = categoryIcons[r.category];
+                  const categoryLabel = r.category === "autre" ? "Autre" : r.category.toUpperCase();
 
                   return (
                     <Card
@@ -276,7 +290,7 @@ export default function PublicRealisations() {
                         )}
                         <div className="absolute top-3 right-3 z-10">
                           <Badge size="sm" variant="primary" className={c.bg + ' ' + c.text}>
-                            {r.category.toUpperCase()}
+                            {categoryLabel}
                           </Badge>
                         </div>
                       </div>

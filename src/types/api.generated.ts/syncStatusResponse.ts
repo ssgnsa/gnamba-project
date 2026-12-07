@@ -6,8 +6,8 @@
  */
 
 export interface SyncStatusResponse {
-  pending: number;
-  last_sync?: string | null;
   last_error?: string | null;
+  last_sync?: string | null;
+  pending: number;
   queue_size: number;
 }

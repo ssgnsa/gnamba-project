@@ -6,12 +6,11 @@
  */
 
 export interface IlotCreate {
+  description?: string | null;
   /**
      * @minLength 1
      * @maxLength 50
      */
   numero: string;
-  description?: string | null;
   superficie_totale?: number | null;
-  lotissement_id?: string | null;
 }

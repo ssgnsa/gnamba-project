@@ -6,6 +6,6 @@
  */
 
 export interface TenantUpdateRequest {
-  property_id?: string | null;
   contract_id?: string | null;
+  property_id?: string | null;
 }

@@ -6,9 +6,9 @@
  */
 
 export interface EntitySummary {
-  id: string;
   display_name: string;
-  type: string;
-  subtype?: string | null;
+  id: string;
   status: string;
+  subtype?: string | null;
+  type: string;
 }

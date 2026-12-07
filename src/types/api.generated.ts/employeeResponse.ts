@@ -6,18 +6,18 @@
  */
 
 export interface EmployeeResponse {
+  created_at?: string | null;
+  date_embauche?: string | null;
+  department?: string | null;
+  email?: string | null;
   id: string;
   nom: string;
-  prenom: string;
-  poste?: string | null;
-  email?: string | null;
-  department?: string | null;
-  telephone?: string | null;
-  salaire?: number | null;
-  date_embauche?: string | null;
-  statut?: string;
   notes?: string | null;
   photo_url?: string | null;
-  created_at?: string | null;
+  poste?: string | null;
+  prenom: string;
+  salaire?: number | null;
+  statut?: string;
+  telephone?: string | null;
   updated_at?: string | null;
 }

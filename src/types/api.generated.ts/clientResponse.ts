@@ -6,15 +6,15 @@
  */
 
 export interface ClientResponse {
+  adresse?: string | null;
+  created_at: string;
+  email?: string | null;
   id: string;
   nom: string;
+  notes?: string | null;
   prenom: string;
   telephone?: string | null;
-  email?: string | null;
-  adresse?: string | null;
   /** @pattern ^(particulier|entreprise|promoteur_immobilier|institution)$ */
   type_client: string;
-  notes?: string | null;
-  created_at: string;
   updated_at: string;
 }

@@ -295,7 +295,7 @@ const buildItfBarcodeSvg = (value: string) => {
 };
 
 // ============================================================================
-// buildAttestationCoutumiereHTML — Document officiel propre
+// buildAttestationCoutumiereHTML — Projet interne, sans valeur officielle
 // NE contient PAS : GPS, limites, témoins (réservés pour l'annexe technique)
 // ============================================================================
 function buildAttestationCoutumiereHTML(
@@ -346,8 +346,8 @@ function buildAttestationCoutumiereHTML(
   const cedantDomicile = safeText(data.cedant_domicile || "");
   const dateCession = safeText(data.date_cession || "");
   const documentTitle = isCession
-    ? "ATTESTATION DE CESSION DE DROITS COUTUMIERS"
-    : "ATTESTATION DE PROPRIÉTÉ VILLAGEOISE";
+    ? "PROJET INTERNE — CESSION COUTUMIÈRE"
+    : "PROJET INTERNE — FONCIER VILLAGEOIS";
   // Security elements
   const barcodeSvg = data.code_barre
     ? buildItfBarcodeSvg(
@@ -449,6 +449,16 @@ function buildAttestationCoutumiereHTML(
       border: 0.5px solid rgba(197,164,103,0.3);
       margin-bottom: 6px;
       flex-shrink: 0;
+    }
+    .draft-warning {
+      border: 2px solid #a40000;
+      color: #8b0000;
+      background: #fff1f1;
+      padding: 8px 10px;
+      margin: 0 0 8px;
+      text-align: center;
+      font: bold 9pt Arial, sans-serif;
+      text-transform: uppercase;
     }
 
     /* ══ EN-TÊTE : grille 3 col → 4 | 2.5 | 4 ══ */
@@ -823,6 +833,10 @@ function buildAttestationCoutumiereHTML(
 
     <!-- Bande tricolore Côte d'Ivoire -->
     <div class="tricolor-bar"></div>
+    <div class="draft-warning">
+      Brouillon interne — document non officiel — ne vaut pas certificat foncier<br>
+      Ne constitue pas une délibération du CVGFR
+    </div>
 
     <!-- ══ EN-TÊTE COMMUN : institution | logo | informations documentaires ══ -->
     <div class="header">
@@ -850,7 +864,7 @@ function buildAttestationCoutumiereHTML(
 
       <!-- Col droite : nature et références -->
       <div class="hdr-col hdr-right">
-        <strong>${isCession ? "CESSION COUTUMIÈRE" : "PROPRIÉTÉ VILLAGEOISE"}</strong><br>
+        <strong>${isCession ? "PROJET DE CESSION COUTUMIÈRE" : "PROJET FONCIER VILLAGEOIS"}</strong><br>
         <span class="document-reference">Réf. ${documentReference || "—"}</span><br>
         <span style="font-size:7.5pt;color:#444;">${dateEtablissement ? `Établie le ${dateEtablissement}` : ""}</span>
       </div>
@@ -858,7 +872,7 @@ function buildAttestationCoutumiereHTML(
 
     <!-- ══ TITRE CENTRAL ══ -->
     <div class="title-frame">
-      <span class="doc-title">${isCession ? "ATTESTATION DE CESSION" : "ATTESTATION DE PROPRIÉTÉ"}</span>
+      <span class="doc-title">${isCession ? "PROJET DE CESSION" : "PROJET D'ATTESTATION"}</span>
       <span class="doc-title-sub">${isCession ? "DE DROITS COUTUMIERS" : "VILLAGEOISE"}</span>
     </div>
 
@@ -873,15 +887,12 @@ function buildAttestationCoutumiereHTML(
 
     <!-- ══ BASE LÉGALE ══ -->
     <div class="legal-base">
-      Loi n° 98-750 du 23 décembre 1998 relative au domaine foncier rural &mdash;
-      Décret n° 2019-361 du 15 mai 2019 relatif à la constatation des droits fonciers coutumiers
+      BROUILLON INTERNE GNAMBA — AUCUNE VALEUR OFFICIELLE — NE VAUT PAS CERTIFICAT FONCIER
     </div>
 
     <!-- ══ DÉCLARATION SOLENNELLE ══ -->
     <div class="declaration">
-      ${isCession
-        ? `La présente attestation constate la cession de droits coutumiers relatifs à la parcelle désignée ci-après, entre <strong>${cedantPrenom} ${cedantNom}</strong>, cédant, et <strong>${proprietairePrenom} ${proprietaireNom}</strong>, acquéreur.`
-        : `Nous, soussigné, <strong>${chefNom}</strong>, Chef Coutumier du Village de <strong>${villageNom.toUpperCase()}</strong>, attestons solennellement que les droits fonciers coutumiers afférents à la parcelle désignée ci-après appartiennent de plein droit coutumier à <strong>${proprietairePrenom} ${proprietaireNom}</strong>, en vertu d'une possession paisible, publique et ininterrompue, reconnue par les autorités villageoises compétentes.`}
+      Les informations sont présentées à titre de projet interne uniquement. Elles ne constatent ni cession ni attribution de droits, ne valent pas certificat foncier et ne représentent pas une délibération du CVGFR.
     </div>
 
     <!-- ══ SECTIONS DONNÉES : grille 12 colonnes, remplissage vertical ══ -->
@@ -972,20 +983,20 @@ function buildAttestationCoutumiereHTML(
       ${isCession ? `
       <div class="signatures-grid">
         <div class="sig-box">
-          <div class="sig-box-title">Le Cédant</div>
+          <div class="sig-box-title">Cédant — projet interne</div>
           <div class="sig-box-name">${cedantPrenom} ${cedantNom}</div>
-          <div class="sig-box-line">Signature</div>
+          <div class="sig-box-line">Aucune signature officielle</div>
         </div>
         <div class="sig-box">
-          <div class="sig-box-title">L'Acquéreur</div>
+          <div class="sig-box-title">Acquéreur — projet interne</div>
           <div class="sig-box-name">${proprietairePrenom} ${proprietaireNom}</div>
-          <div class="sig-box-line">Signature</div>
+          <div class="sig-box-line">Aucune signature officielle</div>
         </div>
       </div>` : `
       <div class="sig-box single-signature">
-        <div class="sig-box-title">Le Chef du Village</div>
+          <div class="sig-box-title">Visa interne — non officiel</div>
         <div class="sig-box-name">${chefNom || "—"}</div>
-        <div class="sig-box-line">Signature &amp; Sceau</div>
+          <div class="sig-box-line">Aucun visa ou sceau officiel</div>
       </div>`}
       ${qrDataUrl || controlNumber || hashSha256 ? `<div class="security-box">
         ${qrDataUrl ? `<div class="sec-qr"><img src="${qrDataUrl}" alt="Code de vérification"/></div>` : ""}
@@ -997,9 +1008,8 @@ function buildAttestationCoutumiereHTML(
     <!-- ══ PIED DE PAGE FINAL ══ -->
     <div class="page-footer">
       <div class="footer-mention">
-        La présente attestation ne vaut pas titre foncier.<br>
-        Elle constitue une présomption simple de possession coutumière,<br>
-        établie par l'autorité coutumière du Village de <strong>${villageNom.toUpperCase()}</strong>.
+        Document non officiel. Ne vaut pas certificat foncier et ne confirme aucun droit foncier.<br>
+        Toute validation institutionnelle relève exclusivement des autorités compétentes.
       </div>
       <div class="footer-date">
         ${safeText(data.lieu_signature) ? `Délivré à ${safeText(data.lieu_signature)}<br>` : ""}

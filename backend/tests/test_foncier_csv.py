@@ -112,7 +112,7 @@ def _make_session() -> sessionmaker:
         Column("reference", String(100), nullable=False, unique=True),
         Column("code_barre", String(64), nullable=False, unique=True),
         Column("superficie", Numeric(10, 2), nullable=False),
-        Column("prix", Numeric(12, 2)),
+        Column("prix_catalogue", Numeric(12, 2)),
         Column("statut", String(20), nullable=False, default="actif"),
         Column("proprietaire_client_id", String(), nullable=True),
         Column("proprietaire_nom", String(255)),
@@ -258,7 +258,7 @@ def _insert_lot(session, lot_id=LOT_ID, ilot_id=ILOT_ID, **overrides):
         "reference": "REF-001",
         "code_barre": "CB-001",
         "superficie": 100.0,
-        "prix": 5000000.0,
+        "prix_catalogue": 5000000.0,
         "statut": "actif",
         "row_version": 1,
         "created_at": now,
@@ -268,8 +268,8 @@ def _insert_lot(session, lot_id=LOT_ID, ilot_id=ILOT_ID, **overrides):
     session.execute(
         text(
             "INSERT INTO foncier_lots "
-            "(id, ilot_id, numero_lot, reference, code_barre, superficie, prix, statut, row_version, created_at, updated_at) "
-            "VALUES (:id, :ilot_id, :numero_lot, :reference, :code_barre, :superficie, :prix, :statut, :row_version, :created_at, :updated_at)"
+            "(id, ilot_id, numero_lot, reference, code_barre, superficie, prix_catalogue, statut, row_version, created_at, updated_at) "
+            "VALUES (:id, :ilot_id, :numero_lot, :reference, :code_barre, :superficie, :prix_catalogue, :statut, :row_version, :created_at, :updated_at)"
         ),
         data,
     )
@@ -383,7 +383,7 @@ def test_neutralize_csv_cell_normal():
 
 def test_csv_canonical_columns():
     assert _CSV_CANONICAL_COLUMNS == [
-        "numero_lot", "reference", "superficie", "prix", "statut", "ilot_id",
+        "numero_lot", "reference", "superficie", "prix_catalogue", "statut", "ilot_id",
     ]
 
 
@@ -398,7 +398,7 @@ def test_import_valid_csv_all_columns():
         _insert_user_village_access(session)
 
         csv_content = (
-            "numero_lot,reference,superficie,prix,statut,ilot_id\n"
+            "numero_lot,reference,superficie,prix_catalogue,statut,ilot_id\n"
             "LOT-010,REF-010,120.5,8000000,actif,\n"
             "LOT-011,REF-011,200.0,,vendu,\n"
         )
@@ -408,9 +408,16 @@ def test_import_valid_csv_all_columns():
         assert result["imported"] == 2
         assert result["errors"] == []
 
+        audit_rows = session.execute(
+            text("SELECT action, user_id, metadata FROM activity_logs WHERE action = 'import_csv'")
+        ).mappings().all()
+        assert len(audit_rows) == 1
+        assert audit_rows[0]["user_id"] == str(USER_ID)
+        assert json.loads(audit_rows[0]["metadata"])["imported"] == 2
+
         # Verify lots were created
         rows = session.execute(
-            text("SELECT numero_lot, reference, superficie, prix, statut FROM foncier_lots WHERE numero_lot IN ('LOT-010', 'LOT-011')")
+            text("SELECT numero_lot, reference, superficie, prix_catalogue, statut FROM foncier_lots WHERE numero_lot IN ('LOT-010', 'LOT-011')")
         ).mappings().all()
         assert len(rows) == 2
 
@@ -540,7 +547,7 @@ def test_export_canonical_columns():
         _insert_village(session)
         _insert_lotissement(session)
         _insert_ilot(session)
-        _insert_lot(session, numero_lot="LOT-010", reference="REF-010", superficie=120.5, prix=8000000.0, statut="actif")
+        _insert_lot(session, numero_lot="LOT-010", reference="REF-010", superficie=120.5, prix_catalogue=8000000.0, statut="actif")
         _insert_user_village_access(session)
 
         response = _call_export(session)
@@ -548,12 +555,17 @@ def test_export_canonical_columns():
         # StreamingResponse body
         body = response.body.decode("utf-8") if isinstance(response.body, bytes) else response.body
         lines = [l for l in body.splitlines() if l.strip()]
-        assert lines[0] == "numero_lot,reference,superficie,prix,statut,ilot_id"
+        assert lines[0] == "numero_lot,reference,superficie,prix_catalogue,statut,ilot_id"
         data_line = lines[1]
         assert "LOT-010" in data_line
         assert "REF-010" in data_line
         assert "120.5" in data_line or "120.50" in data_line
         assert "8000000.0" in data_line or "8000000" in data_line
+        audit = session.execute(
+            text("SELECT action, user_id, metadata FROM activity_logs WHERE action = 'export_csv'")
+        ).mappings().one()
+        assert audit["user_id"] == str(USER_ID)
+        assert json.loads(audit["metadata"])["row_count"] == 1
 
 
 def test_export_territorial_scoping():
@@ -586,7 +598,7 @@ def test_export_formula_injection_protection():
         _insert_village(session)
         _insert_lotissement(session)
         _insert_ilot(session)
-        _insert_lot(session, numero_lot="=1+1", reference="+100", superficie=120.5, prix=-5.0, statut="@risky")
+        _insert_lot(session, numero_lot="=1+1", reference="+100", superficie=120.5, prix_catalogue=-5.0, statut="@risky")
         _insert_user_village_access(session)
 
         response = _call_export(session)

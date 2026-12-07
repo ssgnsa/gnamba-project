@@ -4,7 +4,7 @@
  * Variant "danger" : bouton rouge.
  * Support clavier : Échap = cancel, Entrée = confirm.
  */
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect } from "react";
 
 interface ConfirmDialogProps {
   isOpen: boolean;

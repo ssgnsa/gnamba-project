@@ -9,18 +9,18 @@ import type { ActivityLogResponseNewValues } from './activityLogResponseNewValue
 import type { ActivityLogResponseOldValues } from './activityLogResponseOldValues';
 
 export interface ActivityLogResponse {
-  entity_type: string;
-  entity_id: string;
-  entity_reference?: string | null;
   action: string;
   action_category?: string;
-  old_values?: ActivityLogResponseOldValues;
-  new_values?: ActivityLogResponseNewValues;
   changed_fields?: string[] | null;
-  user_id?: string | null;
-  user_role?: string | null;
-  user_name?: string | null;
-  metadata?: ActivityLogResponseMetadata;
-  id: string;
   created_at: string;
+  entity_id: string;
+  entity_reference?: string | null;
+  entity_type: string;
+  id: string;
+  metadata?: ActivityLogResponseMetadata;
+  new_values?: ActivityLogResponseNewValues;
+  old_values?: ActivityLogResponseOldValues;
+  user_id?: string | null;
+  user_name?: string | null;
+  user_role?: string | null;
 }

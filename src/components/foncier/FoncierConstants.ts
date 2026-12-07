@@ -1,4 +1,4 @@
-import type { FoncierLot } from "../../types";
+import type { FoncierLotWithHierarchy } from "../../types";
 import type { Village, VillagesData } from "../../types/village";
 import villagesData from "../../lib/villages.json";
 
@@ -280,7 +280,7 @@ export const createEmptyForm = () => ({
   chef_village: "",
   arrete_prefectoral: "",
   arrete_date: "",
-  statut: "actif" as FoncierLot["statut"],
+  statut: "actif" as FoncierLotWithHierarchy["statut"],
   publier_sur_vitrine: false,
   date_cession: "",
   prix_cession: "",
@@ -427,7 +427,7 @@ export const parseAttestationSnapshot = (payload?: string | null) => {
   return null;
 };
 
-export const buildVillageStats = (rows: FoncierLot[]) => {
+export const buildVillageStats = (rows: FoncierLotWithHierarchy[]) => {
   const map: Record<string, { total: number; count: number }> = {};
   rows.forEach((lot) => {
     const key = lot.village || "—";

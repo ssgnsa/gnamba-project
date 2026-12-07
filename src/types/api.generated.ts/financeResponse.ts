@@ -6,17 +6,23 @@
  */
 
 export interface FinanceResponse {
-  id: string;
-  reference: string;
-  montant: number;
-  type_transaction?: string | null;
   categorie?: string | null;
-  date_transaction?: string | null;
-  mode_paiement?: string | null;
-  description?: string | null;
   client_id?: string | null;
-  project_id?: string | null;
-  statut?: string | null;
   created_at?: unknown | null;
+  date_operation?: string | null;
+  date_transaction?: string | null;
+  description?: string | null;
+  devise: string;
+  id: string;
+  mode_paiement?: string | null;
+  montant: string;
+  montant_xof?: string | null;
+  project_id?: string | null;
+  reference: string;
+  statut?: string | null;
+  taux_change?: string | null;
+  taux_source?: string | null;
+  type_operation: string;
+  type_transaction?: string | null;
   updated_at?: unknown | null;
 }

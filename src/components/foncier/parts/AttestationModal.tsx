@@ -1,6 +1,7 @@
 import { FC, useState, useEffect, useCallback } from "react";
 import dbClient from "@/lib/dbClient.service";
 import type { MediaFile } from "@/types";
+import type { FoncierLotWithHierarchy } from "@/types";
 import { 
   AttestationForm, 
   createAttestationForm,
@@ -17,15 +18,7 @@ interface AttestationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  lot: {
-    id: string;
-    reference: string;
-    numero_lot: string;
-    village: string;
-    proprietaire_nom?: string | null;
-    proprietaire_prenom?: string | null;
-    chef_village?: string | null;
-  } | null;
+  lot: FoncierLotWithHierarchy | null;
   isLoading?: boolean;
   villageConfig: Record<string, string>;
   profile: { id?: string | null; full_name?: string | null } | null;
@@ -266,7 +259,7 @@ export const AttestationModal: FC<AttestationModalProps> = ({
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <div><p className="text-xs text-gray-500">Référence</p><p className="font-medium">{lot.reference}</p></div>
                   <div><p className="text-xs text-gray-500">N° Lot</p><p className="font-medium">{lot.numero_lot}</p></div>
-                  <div><p className="text-xs text-gray-500">Village</p><p className="font-medium">{lot.village}</p></div>
+                  <div><p className="text-xs text-gray-500">Village</p><p className="font-medium">{lot.village ?? ""}</p></div>
                   <div><p className="text-xs text-gray-500">Propriétaire</p><p className="font-medium">{lot.proprietaire_prenom} {lot.proprietaire_nom}</p></div>
                 </div>
               </div>

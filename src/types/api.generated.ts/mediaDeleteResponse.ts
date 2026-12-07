@@ -6,7 +6,7 @@
  */
 
 export interface MediaDeleteResponse {
-  status: string;
   deleted_at?: unknown | null;
   media_id: string;
+  status: string;
 }

@@ -7,20 +7,29 @@
 import type { PropertyResponseProprietaire } from './propertyResponseProprietaire';
 
 export interface PropertyResponse {
-  type_bien?: string | null;
   adresse?: string | null;
-  proprietaire_name?: string | null;
-  valeur?: number | null;
-  loyer_mensuel?: number | null;
   charges_mensuelles?: number | null;
-  statut?: string | null;
-  description?: string | null;
+  commune?: string | null;
   cover_image_url?: string | null;
-  id: string;
   created_at: string;
-  updated_at: string;
-  created_by?: string | null;
-  updated_by?: string | null;
   deleted_at?: string | null;
+  description?: string | null;
+  id: string;
+  localite_anstat_code?: string | null;
+  localite_preuve_reference?: string | null;
+  localite_statut?: string;
+  localite_verifiee_le?: string | null;
+  localite_verifiee_par?: string | null;
+  loyer_mensuel?: number | null;
   proprietaire?: PropertyResponseProprietaire;
+  proprietaire_entity_id?: string | null;
+  publier_vitrine: boolean;
+  reference?: string | null;
+  statut?: string | null;
+  titre?: string | null;
+  titre_fige_le?: string | null;
+  type_bien?: string | null;
+  updated_at: string;
+  valeur?: number | null;
+  ville?: string | null;
 }

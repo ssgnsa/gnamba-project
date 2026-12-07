@@ -8,35 +8,31 @@ import type { AttestationCreateGpsPoints } from './attestationCreateGpsPoints';
 import type { TemoinCreate } from './temoinCreate';
 
 export interface AttestationCreate {
-  /** @pattern ^(standard|cession|succession|mutation)$ */
-  type?: string;
-  /** @pattern ^(brouillon|soumis|valide|archive|revoque|expire|annule)$ */
-  statut?: string;
-  date_etablissement?: string | null;
-  date_expiration?: string | null;
-  mode_acquisition?: string | null;
-  historique_possession?: string | null;
-  domicile?: string | null;
+  cedant_cni_numero?: string | null;
+  cedant_domicile?: string | null;
   cedant_nom?: string | null;
   cedant_prenom?: string | null;
-  cedant_cni_numero?: string | null;
   cedant_telephone?: string | null;
-  cedant_domicile?: string | null;
-  limites_nord?: string | null;
-  limites_sud?: string | null;
-  limites_est?: string | null;
-  limites_ouest?: string | null;
+  date_etablissement?: string | null;
+  date_expiration?: string | null;
+  domicile?: string | null;
   gps_lat?: number | null;
   gps_lng?: number | null;
-  gps_precision?: number | null;
   gps_points?: AttestationCreateGpsPoints;
-  registre_volume?: string | null;
-  registre_page?: number | null;
-  registre_ligne?: number | null;
-  numero_enregistrement?: string | null;
-  validation_agent_nom?: string | null;
-  validation_chef_nom?: string | null;
-  temoins?: TemoinCreate[];
+  gps_precision?: number | null;
+  historique_possession?: string | null;
+  limites_est?: string | null;
+  limites_nord?: string | null;
+  limites_ouest?: string | null;
+  limites_sud?: string | null;
   lot_id: string;
+  mode_acquisition?: string | null;
+  numero_enregistrement?: string | null;
   proprietaire_client_id?: string | null;
+  registre_ligne?: number | null;
+  registre_page?: number | null;
+  registre_volume?: string | null;
+  temoins?: TemoinCreate[];
+  /** @pattern ^(standard|cession|succession|mutation)$ */
+  type?: string;
 }

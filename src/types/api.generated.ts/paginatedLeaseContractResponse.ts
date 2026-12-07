@@ -8,8 +8,8 @@ import type { LeaseContractResponse } from './leaseContractResponse';
 
 export interface PaginatedLeaseContractResponse {
   items: LeaseContractResponse[];
-  total: number;
   page: number;
   page_size: number;
+  total: number;
   total_pages: number;
 }

@@ -2,7 +2,13 @@
  * Database Client Service - Local API client with repository pattern
  * Provides typed access to all database operations via apiClient
  */
-import type { FoncierLot, FoncierAttestation, FoncierVillage, Finance, Product, UserProfile, VillageWithStats } from '../types';
+import type { FoncierLot, FoncierLotWithHierarchy, FoncierLotWrite, FoncierAttestation, FoncierVillage, Finance, Product, UserProfile } from '../types';
+import type { VillageCreate } from '../types/api.generated.ts/villageCreate';
+import type { VillageUpdate } from '../types/api.generated.ts/villageUpdate';
+import type { IlotResponse } from '../types/api.generated.ts/ilotResponse';
+import type { LotissementResponse } from '../types/api.generated.ts/lotissementResponse';
+import type { VillageWithStats } from '../types/api.generated.ts/villageWithStats';
+import type { LotUpdate } from '../types/api.generated.ts/lotUpdate';
 import { apiClient } from '../api/client.ts';
 import tableClient from '../data/tableClient.ts';
 
@@ -21,7 +27,7 @@ const normalizeFoncierLabel = (value: unknown): string =>
     .toLocaleLowerCase("fr-FR");
 
 async function resolveExistingIlotId(
-  lotData: Partial<FoncierLot>,
+  lotData: FoncierLotWrite,
 ): Promise<{ ilotId?: string; error?: string }> {
   if (lotData.ilot_id) return { ilotId: String(lotData.ilot_id) };
 
@@ -131,7 +137,7 @@ export const foncierRepository = {
     page?: number;
     limit?: number;
     include_archived?: boolean;
-  } = {}): Promise<RepoResult<FoncierLot[]>> {
+  } = {}): Promise<RepoResult<FoncierLotWithHierarchy[]>> {
     const result = await apiClient.foncier.getLots({
       search: params.search || '',
       village: params.village || '',
@@ -149,10 +155,7 @@ export const foncierRepository = {
       return { data: null, error: result.error, count: null };
     }
 
-    const responseData = result.data as
-      | FoncierLot[]
-      | { items?: FoncierLot[]; total?: number }
-      | null;
+    const responseData = result.data;
     const lots = Array.isArray(responseData)
       ? responseData
       : Array.isArray(responseData?.items)
@@ -207,7 +210,7 @@ export const foncierRepository = {
     if (result.error) {
       return { data: null, error: result.error, count: null };
     }
-    return { data: result.data as VillageWithStats, error: null, count: 1 };
+    return { data: result.data, error: null, count: 1 };
   },
 
   /**
@@ -221,7 +224,7 @@ export const foncierRepository = {
       return { data: null, error: result.error, count: null };
     }
     return {
-      data: result.data as VillageWithStats[],
+      data: result.data,
       error: null,
       count: result.data?.length || 0,
     };
@@ -230,7 +233,7 @@ export const foncierRepository = {
   /**
    * Create a new village
    */
-  async createVillage(villageData: Partial<FoncierVillage>): Promise<RepoResult<FoncierVillage>> {
+  async createVillage(villageData: VillageCreate): Promise<RepoResult<FoncierVillage>> {
     const result = await apiClient.request<FoncierVillage>('/foncier/villages', {
       method: 'POST',
       body: JSON.stringify(villageData),
@@ -245,7 +248,7 @@ export const foncierRepository = {
   /**
    * Update a village
    */
-  async updateVillage(id: string, villageData: Partial<FoncierVillage>): Promise<RepoResult<FoncierVillage>> {
+  async updateVillage(id: string, villageData: VillageUpdate): Promise<RepoResult<FoncierVillage>> {
     const result = await apiClient.request<FoncierVillage>(`/foncier/villages/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(villageData),
@@ -274,25 +277,25 @@ export const foncierRepository = {
   /**
    * Get lotissements
    */
-  async getLotissements(): Promise<RepoResult<any[]>> {
+  async getLotissements(): Promise<RepoResult<LotissementResponse[]>> {
     const result = await apiClient.foncier.getLotissements();
 
     if (result.error) {
       return { data: null, error: result.error, count: null };
     }
-    return { data: result.data as any[], error: null, count: result.data?.length || 0 };
+    return { data: result.data, error: null, count: result.data?.length || 0 };
   },
 
   /**
    * Get îlots
    */
-  async getIlots(): Promise<RepoResult<any[]>> {
+  async getIlots(): Promise<RepoResult<IlotResponse[]>> {
     const result = await apiClient.foncier.getIlots();
 
     if (result.error) {
       return { data: null, error: result.error, count: null };
     }
-    return { data: result.data as any[], error: null, count: result.data?.length || 0 };
+    return { data: result.data, error: null, count: result.data?.length || 0 };
   },
 
   /**
@@ -303,9 +306,9 @@ export const foncierRepository = {
     numero: string;
     description?: string;
     superficie_totale?: number;
-  }): Promise<RepoResult<any>> {
+  }): Promise<RepoResult<IlotResponse>> {
     const { lotissement_id, ...payload } = data;
-    const result = await apiClient.request(
+    const result = await apiClient.request<IlotResponse>(
       `/foncier/lotissements/${lotissement_id}/ilots`,
       {
         method: "POST",
@@ -524,9 +527,37 @@ export const foncierRepository = {
   /**
    * Save lot (insert or update)
    */
-  async saveLot(lotData: Partial<FoncierLot>, isUpdate: boolean = false): Promise<RepoResult<FoncierLot>> {
+  async saveLot(lotData: FoncierLotWrite, isUpdate: boolean = false): Promise<RepoResult<FoncierLot>> {
     if (isUpdate) {
-      const result = await apiClient.foncier.updateLot(lotData.id!, lotData);
+      if (!lotData.id) return { data: null, error: "Identifiant du lot requis pour la mise à jour.", count: null };
+      const update: LotUpdate = {
+        arrete_date: lotData.arrete_date,
+        arrete_prefectoral: lotData.arrete_prefectoral,
+        chef_village: lotData.chef_village,
+        date_cession: lotData.date_cession,
+        gps_lat: lotData.gps_lat,
+        gps_lng: lotData.gps_lng,
+        gps_precision: lotData.gps_precision,
+        notes: lotData.notes,
+        numero_lot: lotData.numero_lot,
+        prix_catalogue: lotData.prix_catalogue,
+        prix_cession: lotData.prix_cession,
+        proprietaire_client_id: lotData.proprietaire_client_id,
+        proprietaire_cni_date: lotData.proprietaire_cni_date,
+        proprietaire_cni_lieu: lotData.proprietaire_cni_lieu,
+        proprietaire_cni_numero: lotData.proprietaire_cni_numero,
+        proprietaire_email: lotData.proprietaire_email,
+        proprietaire_naissance_date: lotData.proprietaire_naissance_date,
+        proprietaire_naissance_lieu: lotData.proprietaire_naissance_lieu,
+        proprietaire_nom: lotData.proprietaire_nom,
+        proprietaire_prenom: lotData.proprietaire_prenom,
+        proprietaire_profession: lotData.proprietaire_profession,
+        proprietaire_telephone: lotData.proprietaire_telephone,
+        publier_sur_vitrine: lotData.publier_sur_vitrine,
+        statut: lotData.statut,
+        superficie: lotData.superficie,
+      };
+      const result = await apiClient.foncier.updateLot(lotData.id, update);
 
       if (result.error) {
         return { data: null, error: result.error, count: null };
@@ -537,9 +568,36 @@ export const foncierRepository = {
       if (!hierarchy.ilotId) {
         return { data: null, error: hierarchy.error ?? "Îlot introuvable.", count: null };
       }
+      if (lotData.numero_lot === undefined || lotData.superficie === undefined) {
+        return { data: null, error: "Numéro et superficie du lot sont requis.", count: null };
+      }
       const result = await apiClient.foncier.createLot({
-        ...lotData,
         ilot_id: hierarchy.ilotId,
+        numero_lot: lotData.numero_lot,
+        superficie: lotData.superficie,
+        arrete_date: lotData.arrete_date,
+        arrete_prefectoral: lotData.arrete_prefectoral,
+        chef_village: lotData.chef_village,
+        date_cession: lotData.date_cession,
+        gps_lat: lotData.gps_lat,
+        gps_lng: lotData.gps_lng,
+        gps_precision: lotData.gps_precision,
+        notes: lotData.notes,
+        prix_catalogue: lotData.prix_catalogue,
+        prix_cession: lotData.prix_cession,
+        proprietaire_client_id: lotData.proprietaire_client_id,
+        proprietaire_cni_date: lotData.proprietaire_cni_date,
+        proprietaire_cni_lieu: lotData.proprietaire_cni_lieu,
+        proprietaire_cni_numero: lotData.proprietaire_cni_numero,
+        proprietaire_email: lotData.proprietaire_email,
+        proprietaire_naissance_date: lotData.proprietaire_naissance_date,
+        proprietaire_naissance_lieu: lotData.proprietaire_naissance_lieu,
+        proprietaire_nom: lotData.proprietaire_nom,
+        proprietaire_prenom: lotData.proprietaire_prenom,
+        proprietaire_profession: lotData.proprietaire_profession,
+        proprietaire_telephone: lotData.proprietaire_telephone,
+        publier_sur_vitrine: lotData.publier_sur_vitrine,
+        statut: lotData.statut,
       });
 
       if (result.error) {

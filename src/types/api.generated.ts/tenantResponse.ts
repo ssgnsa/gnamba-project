@@ -6,16 +6,16 @@
  */
 
 export interface TenantResponse {
-  id: string;
-  entity_id: string;
-  nom?: string | null;
-  prenom?: string | null;
-  nom_entreprise?: string | null;
-  telephone?: string | null;
-  email?: string | null;
   adresse?: string | null;
-  property_id?: string | null;
   contract_id?: string | null;
   created_at?: string | null;
+  email?: string | null;
+  entity_id: string;
+  id: string;
+  nom?: string | null;
+  nom_entreprise?: string | null;
+  prenom?: string | null;
+  property_id?: string | null;
+  telephone?: string | null;
   updated_at?: string | null;
 }

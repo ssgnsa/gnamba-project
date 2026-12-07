@@ -7,7 +7,9 @@
 import type { ConflictResolutionRequestMergedData } from './conflictResolutionRequestMergedData';
 
 export interface ConflictResolutionRequest {
+  /** Version attendue du lot pour le contrôle optimiste (concurrence). */
+  expected_row_version?: number | null;
+  merged_data?: ConflictResolutionRequestMergedData;
   /** @pattern ^(local|server|merge)$ */
   resolution: string;
-  merged_data?: ConflictResolutionRequestMergedData;
 }

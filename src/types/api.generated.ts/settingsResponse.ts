@@ -10,14 +10,14 @@ import type { SettingsResponseValidationSchema } from './settingsResponseValidat
  * Réponse pour un paramètre
  */
 export interface SettingsResponse {
+  category: string;
+  default_value?: unknown | null;
+  description?: string | null;
+  is_editable: boolean;
+  is_public: boolean;
   key: string;
+  updated_at?: string | null;
+  validation_schema?: SettingsResponseValidationSchema;
   value: unknown;
   value_type: string;
-  category: string;
-  description?: string | null;
-  is_public: boolean;
-  is_editable: boolean;
-  validation_schema?: SettingsResponseValidationSchema;
-  default_value?: unknown | null;
-  updated_at?: string | null;
 }

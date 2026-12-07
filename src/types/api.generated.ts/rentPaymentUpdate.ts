@@ -6,18 +6,18 @@
  */
 
 export interface RentPaymentUpdate {
-  locataire_id?: string | null;
-  property_id?: string | null;
   contract_id?: string | null;
-  montant?: number | null;
-  date_paiement?: string | null;
   date_echeance?: string | null;
-  mois_concerne?: string | null;
-  mode_paiement?: string | null;
-  statut?: string | null;
-  notes?: string | null;
-  reference?: string | null;
-  last_document_type?: string | null;
+  date_paiement?: string | null;
   last_document_at?: string | null;
   last_document_by?: string | null;
+  last_document_type?: string | null;
+  locataire_entity_id?: string | null;
+  mode_paiement?: string | null;
+  mois_concerne?: string | null;
+  montant?: number | null;
+  notes?: string | null;
+  property_id?: string | null;
+  reference?: string | null;
+  statut?: string | null;
 }

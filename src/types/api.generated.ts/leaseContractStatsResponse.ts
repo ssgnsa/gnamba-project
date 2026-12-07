@@ -6,12 +6,12 @@
  */
 
 export interface LeaseContractStatsResponse {
-  total_contracts: number;
   actif: number;
-  termine: number;
-  resilie: number;
-  renouvele: number;
   en_attente: number;
-  total_monthly_revenue: number;
+  renouvele: number;
+  resilie: number;
+  termine: number;
+  total_contracts: number;
   total_deposits_held: number;
+  total_monthly_revenue: number;
 }

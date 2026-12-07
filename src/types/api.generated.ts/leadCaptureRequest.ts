@@ -7,13 +7,13 @@
 import type { LeadCaptureRequestChannelsOptin } from './leadCaptureRequestChannelsOptin';
 
 export interface LeadCaptureRequest {
-  phone: string;
+  channels_optin?: LeadCaptureRequestChannelsOptin;
+  consent_text?: string | null;
+  email?: string | null;
   first_name?: string | null;
   last_name?: string | null;
-  email?: string | null;
+  phone: string;
   source?: string;
-  source_page?: string | null;
   source_form?: string | null;
-  consent_text?: string | null;
-  channels_optin?: LeadCaptureRequestChannelsOptin;
+  source_page?: string | null;
 }

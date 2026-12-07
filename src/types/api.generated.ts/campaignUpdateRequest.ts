@@ -9,15 +9,15 @@ import type { CampaignUpdateRequestSegmentFilter } from './campaignUpdateRequest
 import type { CampaignUpdateRequestTemplateContent } from './campaignUpdateRequestTemplateContent';
 
 export interface CampaignUpdateRequest {
-  nom?: string | null;
-  description?: string | null;
-  type_campagne?: string | null;
   budget?: number | null;
+  canaux?: string[] | null;
   date_debut?: string | null;
   date_fin?: string | null;
-  canaux?: string[] | null;
+  description?: string | null;
   kpi_cibles?: CampaignUpdateRequestKpiCibles;
-  template_content?: CampaignUpdateRequestTemplateContent;
+  nom?: string | null;
   segment_filter?: CampaignUpdateRequestSegmentFilter;
   statut?: string | null;
+  template_content?: CampaignUpdateRequestTemplateContent;
+  type_campagne?: string | null;
 }

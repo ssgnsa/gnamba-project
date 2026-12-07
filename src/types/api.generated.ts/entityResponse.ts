@@ -7,29 +7,33 @@
 import type { EntityResponseEntityMetadata } from './entityResponseEntityMetadata';
 
 export interface EntityResponse {
-  /** @pattern ^(client|employee|supplier|partner|lead|visitor|user)$ */
-  type: string;
-  subtype?: string | null;
-  /** @pattern ^(active|inactive|archived|pending|onboarding)$ */
-  status?: string;
-  display_name?: string | null;
-  first_name?: string | null;
-  last_name?: string | null;
-  company_name?: string | null;
-  id_document_type?: string | null;
-  id_document_number?: string | null;
-  id_document_date?: string | null;
-  id_document_place?: string | null;
-  phone?: string | null;
-  email?: string | null;
   address?: string | null;
-  profession?: string | null;
-  employer?: string | null;
   birth_date?: string | null;
   birth_place?: string | null;
-  nationality?: string | null;
-  entity_metadata?: EntityResponseEntityMetadata;
-  id: string;
+  company_name?: string | null;
   created_at: string;
+  display_name?: string | null;
+  email?: string | null;
+  employer?: string | null;
+  entity_metadata?: EntityResponseEntityMetadata;
+  first_name?: string | null;
+  id: string;
+  /** @nullable */
+  id_document_date?: null;
+  /** @nullable */
+  id_document_number?: null;
+  /** @nullable */
+  id_document_place?: null;
+  /** @nullable */
+  id_document_type?: null;
+  last_name?: string | null;
+  nationality?: string | null;
+  phone?: string | null;
+  profession?: string | null;
+  /** @pattern ^(active|inactive|archived|pending|onboarding)$ */
+  status?: string;
+  subtype?: string | null;
+  /** @pattern ^(client|employee|supplier|partner|lead|visitor|user)$ */
+  type: string;
   updated_at: string;
 }

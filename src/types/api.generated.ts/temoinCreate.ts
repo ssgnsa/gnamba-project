@@ -6,6 +6,7 @@
  */
 
 export interface TemoinCreate {
+  cni?: string | null;
   /**
      * @minLength 2
      * @maxLength 255
@@ -18,5 +19,4 @@ export interface TemoinCreate {
   prenom: string;
   profession?: string | null;
   telephone?: string | null;
-  cni?: string | null;
 }

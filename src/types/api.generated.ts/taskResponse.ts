@@ -6,15 +6,15 @@
  */
 
 export interface TaskResponse {
-  id: string;
-  titre: string;
-  description?: string | null;
-  employee_id?: string | null;
-  project_id?: string | null;
-  statut?: string | null;
-  priorite?: string | null;
+  created_at?: unknown | null;
   date_debut?: unknown | null;
   date_echeance?: unknown | null;
-  created_at?: unknown | null;
+  description?: string | null;
+  employee_id?: string | null;
+  id: string;
+  priorite?: string | null;
+  project_id?: string | null;
+  statut?: string | null;
+  titre: string;
   updated_at?: unknown | null;
 }

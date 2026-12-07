@@ -6,12 +6,12 @@
  */
 
 export interface TaskCreateRequest {
-  titre: string;
-  description?: string | null;
-  employee_id?: string | null;
-  project_id?: string | null;
-  statut?: string;
-  priorite?: string;
   date_debut?: string | null;
   date_echeance?: string | null;
+  description?: string | null;
+  employee_id?: string | null;
+  priorite?: string;
+  project_id?: string | null;
+  statut?: string;
+  titre: string;
 }

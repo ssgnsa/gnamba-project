@@ -6,7 +6,7 @@
  */
 
 export interface BodyImportLotsApiV1FoncierIlotsIlotIdLotsImportPost {
+  delimiter?: string;
   file: Blob;
   skip_header?: boolean;
-  delimiter?: string;
 }

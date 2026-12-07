@@ -6,6 +6,15 @@
  */
 
 export interface LoginRequest {
+  /**
+     * @minLength 3
+     * @maxLength 320
+     */
   email: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
   password: string;
+  turnstile_token?: string | null;
 }

@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { foncierRepository } from '@/data/foncier.repository';
 import { withBackoff } from '@/lib/retry';
 import { getCachedLots } from '@/lib/foncierOffline';
+import type { FoncierLotWithHierarchy } from '@/types';
 
 interface FoncierVillageManagerProps {
   initialVillage?: string;
@@ -22,8 +23,8 @@ export const FoncierVillageManager: React.FC<FoncierVillageManagerProps> = ({
     setError(null);
 
     try {
-      const cachedLots = await getCachedLots();
-      const cachedVillages = [...new Set(cachedLots.map((lot) => lot.village).filter(Boolean))];
+      const cachedLots: FoncierLotWithHierarchy[] = await getCachedLots();
+      const cachedVillages = [...new Set(cachedLots.map((lot) => lot.village).filter((village): village is string => typeof village === "string" && village.length > 0))];
 
       if (cachedVillages.length > 0) {
         setVillages(cachedVillages);

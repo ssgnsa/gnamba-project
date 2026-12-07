@@ -1,4 +1,5 @@
 import os
+import json
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
@@ -125,6 +126,38 @@ def test_foncier_policy_rejects_unapproved_authenticated_roles():
     assert has_permission(employe, "foncier", "read") is False
 
 
+def test_audit_exports_record_actor_filters_and_result(monkeypatch):
+    class FakeAuditService:
+        def search(self, _params):
+            return [], 0
+
+    class FakeDB:
+        def __init__(self):
+            self.events = []
+
+        def add(self, event):
+            self.events.append(event)
+
+        def commit(self):
+            pass
+
+    monkeypatch.setattr(foncier_router, "get_audit_service", lambda _db: FakeAuditService())
+    user = {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "role": "admin",
+        "full_name": "Audit Admin",
+    }
+    db = FakeDB()
+
+    foncier_router.export_audit_csv(db=db, current_user=user)
+    pytest.importorskip("reportlab")
+    foncier_router.export_audit_pdf(db=db, current_user=user)
+
+    assert [event.action for event in db.events] == ["export_audit_csv", "export_audit_pdf"]
+    assert all(event.user_id == user["id"] for event in db.events)
+    assert all(event.log_metadata["row_count"] == 0 for event in db.events)
+
+
 def test_foncier_archival_endpoints_never_physically_delete(monkeypatch):
     class ExistingRepository:
         def get(self, _row_id):
@@ -135,11 +168,18 @@ def test_foncier_archival_endpoints_never_physically_delete(monkeypatch):
 
     monkeypatch.setattr(foncier_router, "get_lotissement_service", lambda _db: ExistingService())
     monkeypatch.setattr(foncier_router, "get_ilot_service", lambda _db: ExistingService())
+    monkeypatch.setattr(foncier_router, "_authorized_lotissement", lambda *_args: None)
+    monkeypatch.setattr(foncier_router, "_authorized_ilot", lambda *_args: None)
     entity_id = UUID("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
+    user_id = UUID("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
 
     for delete_call in (
-        lambda: foncier_router.delete_lotissement(entity_id, db=None),
-        lambda: foncier_router.delete_ilot(entity_id, db=None),
+        lambda: foncier_router.delete_lotissement(
+            entity_id, db=None, user_id=user_id, current_user={"role": "admin"}
+        ),
+        lambda: foncier_router.delete_ilot(
+            entity_id, db=None, user_id=user_id, current_user={"role": "admin"}
+        ),
     ):
         try:
             delete_call()
@@ -162,6 +202,61 @@ def test_foncier_villages_are_not_exposed_through_generic_table_api(test_client)
         assert response.status_code == 404
     finally:
         app.dependency_overrides.pop(deps.get_optional_current_user, None)
+
+
+def test_village_creation_is_limited_to_global_admin(test_client, monkeypatch):
+    app.dependency_overrides[deps.get_current_user] = lambda: {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "sub": "00000000-0000-0000-0000-000000000002",
+        "role": "gestionnaire",
+        "mfa_verified": True,
+    }
+    monkeypatch.setattr(
+        foncier_router,
+        "get_village_service",
+        lambda _db: pytest.fail("Un gestionnaire ne doit pas créer de village"),
+    )
+    try:
+        response = test_client.post(
+            "/api/v1/foncier/villages",
+            json={"nom": "Village hors périmètre", "code": "VHP"},
+        )
+        assert response.status_code == 403
+    finally:
+        app.dependency_overrides.pop(deps.get_current_user, None)
+
+
+def test_village_collection_reads_are_scoped_to_assigned_villages(test_client, monkeypatch):
+    user_id = "00000000-0000-0000-0000-000000000002"
+    app.dependency_overrides[deps.get_current_user] = lambda: {
+        "id": user_id,
+        "sub": user_id,
+        "role": "gestionnaire",
+        "mfa_verified": True,
+    }
+    calls = []
+
+    class ScopedVillageService:
+        def search(self, params, received_user_id, role):
+            calls.append(("search", received_user_id, role, params.limit))
+            return [], 0
+
+        def get_all_with_stats(self, received_user_id, role):
+            calls.append(("stats", received_user_id, role))
+            return []
+
+    monkeypatch.setattr(
+        foncier_router, "get_village_service", lambda _db: ScopedVillageService()
+    )
+    try:
+        assert test_client.get("/api/v1/foncier/villages").status_code == 200
+        assert test_client.get("/api/v1/foncier/villages/with-stats").status_code == 200
+        assert calls == [
+            ("search", user_id, "gestionnaire", 50),
+            ("stats", user_id, "gestionnaire"),
+        ]
+    finally:
+        app.dependency_overrides.pop(deps.get_current_user, None)
 
 
 def _fake_lot_service():
@@ -196,6 +291,9 @@ class _FakeAttestationPrintDeliverService:
     """Fake service simulant le workflow impression / délivrance d'attestation."""
 
     def __init__(self):
+        self.repo = type("Repo", (), {"get": lambda _self, _id: type("Att", (), {"lot_id": "lot-1"})()})()
+        self.lot_repo = type("LotRepo", (), {"get_with_hierarchy": lambda _self, _id: {"village_id": "village-1"}})()
+        self.access_service = type("Access", (), {"check_access": lambda *_args, **_kwargs: True})()
         self.printed = False
         self.delivered = False
 

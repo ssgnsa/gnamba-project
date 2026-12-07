@@ -7,12 +7,12 @@
 import type { PageLayoutRowLayoutJson } from './pageLayoutRowLayoutJson';
 
 export interface PageLayoutRow {
-  page_slug: string;
-  layout_json?: PageLayoutRowLayoutJson;
   is_published?: boolean;
+  layout_json?: PageLayoutRowLayoutJson;
+  og_image_media_id?: string | null;
   page_name?: string | null;
-  seo_title?: string | null;
+  page_slug: string;
   seo_description?: string | null;
   seo_keywords?: string[] | null;
-  og_image_media_id?: string | null;
+  seo_title?: string | null;
 }

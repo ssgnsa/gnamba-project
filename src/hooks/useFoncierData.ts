@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { dataService } from "../lib/dbClient.service";
-import type { FoncierLot } from "../types";
+import type { FoncierLotWithHierarchy } from "../types";
 
 /**
  * Hook pour la gestion des données foncier (lots)
@@ -15,7 +15,7 @@ export function useFoncierData() {
       page: number,
       pageSize: number,
       isOnline: boolean,
-    ): Promise<{ data: FoncierLot[] | null; error: any; total: number }> => {
+    ): Promise<{ data: FoncierLotWithHierarchy[] | null; error: any; total: number }> => {
       if (!isOnline) {
         // Implementation offline would go here
         return { data: null, error: "Offline mode not implemented", total: 0 };
@@ -38,7 +38,7 @@ export function useFoncierData() {
         return { data: null, error, total: 0 };
       }
 
-      const lotsData = (data || []) as FoncierLot[];
+      const lotsData = data ?? [];
       const total =
         lotsData.length > 0 && lotsData[0].total_count !== undefined
           ? lotsData[0].total_count

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   MapPin,
   Phone,
@@ -14,12 +14,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import dbClient from "../../data/tableClient";
-import { useSiteContent } from "../../context/SiteContentContext";
-import DOMPurify from "dompurify";
 import {
   OFFICIAL_CONTACT,
   buildGoogleMapsDirectionsUrl,
-  buildGoogleMapsEmbedUrl,
   buildWhatsAppUrl,
 } from "../../lib/officialContact";
 import LeafletMap from "../../components/public/LeafletMap";
@@ -54,7 +51,6 @@ const subjects = [
 ];
 
 export default function PublicContact() {
-  const { get } = useSiteContent();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -129,51 +125,8 @@ export default function PublicContact() {
   const phone = OFFICIAL_CONTACT.phone;
   const email = OFFICIAL_CONTACT.email;
   const hours = OFFICIAL_CONTACT.hours;
-  const mapsEmbed = get("contact", "maps_embed", "");
-  const defaultMapsEmbed = buildGoogleMapsEmbedUrl(
-    OFFICIAL_CONTACT.physicalAddress || OFFICIAL_CONTACT.address,
-  );
-  const mapsDirectionsUrl = buildGoogleMapsDirectionsUrl(
-    OFFICIAL_CONTACT.physicalAddress || OFFICIAL_CONTACT.address,
-  );
   const whatsappLink = buildWhatsAppUrl(phone);
   const quoteEmail = OFFICIAL_CONTACT.quoteEmail;
-
-  const [sanitizedMapsEmbed, setSanitizedMapsEmbed] = useState<string>("");
-
-  useEffect(() => {
-    if (mapsEmbed) {
-      const clean = DOMPurify.sanitize(mapsEmbed, {
-        ALLOWED_TAGS: ["iframe"],
-        ALLOWED_ATTR: [
-          "src",
-          "width",
-          "height",
-          "style",
-          "frameborder",
-          "loading",
-          "referrerpolicy",
-          "allow",
-          "allowfullscreen",
-          "title",
-        ],
-        ALLOWED_URI_REGEXP:
-          /^(https?:\/\/(www\.)?(google\.com|maps\.google\.com)|about:blank)/i,
-      });
-      setSanitizedMapsEmbed(clean);
-    } else {
-      setSanitizedMapsEmbed("");
-    }
-  }, [mapsEmbed]);
-
-  const extractIframeSrc = (iframeHtml: string): string => {
-    const match = iframeHtml.match(/src=["']([^"']+)["']/i);
-    return match?.[1] || "";
-  };
-
-  const mapsSrc = sanitizedMapsEmbed
-    ? extractIframeSrc(sanitizedMapsEmbed) || defaultMapsEmbed
-    : defaultMapsEmbed;
 
   const contactInfo = [
     { icon: MapPin, label: "Adresse", value: address },

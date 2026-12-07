@@ -6,13 +6,13 @@
  */
 
 export interface LeadUpdateRequest {
-  last_name?: string | null;
-  first_name?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  source?: string | null;
-  campagne_id?: string | null;
-  statut?: string | null;
   assigned_to?: string | null;
+  campagne_id?: string | null;
+  email?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
   notes?: string | null;
+  phone?: string | null;
+  source?: string | null;
+  statut?: string | null;
 }

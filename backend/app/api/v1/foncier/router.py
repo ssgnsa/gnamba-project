@@ -3,14 +3,15 @@
 
 import csv
 import io
+import math
 from datetime import datetime, timezone
 from typing import Any, List, Optional
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Request, Response, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
 from sqlalchemy.exc import IntegrityError
 
 from app.core.database import get_db, SessionLocal
@@ -23,7 +24,7 @@ from app.services.foncier import (
 from app.models.foncier import (
     FoncierAttestation, FoncierLot, FoncierIlot,
     FoncierLotissement, FoncierVillage, FoncierAttestationTemoin,
-    SyncQueueItem,
+    SyncQueueItem, ActivityLog,
 )
 from app.schemas.foncier import (
     VillageCreate, VillageUpdate, VillageResponse, VillageWithStats, VillageStats,
@@ -63,16 +64,93 @@ def get_user_id(current_user: dict = Depends(get_current_user)) -> str:
 def get_device_id(current_user: dict = Depends(get_current_user)) -> str:
     return current_user.get("device_id", "web")
 
+
+def _record_foncier_audit_event(
+    db: Session,
+    *,
+    action: str,
+    user_id: UUID | str,
+    current_user: dict,
+    metadata: dict[str, Any],
+) -> None:
+    """Persist the actor, filters, and outcome of a bulk operation."""
+    db.add(
+        ActivityLog(
+            entity_type="foncier_audit",
+            entity_id=str(uuid4()),
+            action=action,
+            action_category="audit",
+            user_id=str(user_id),
+            user_role=current_user.get("role"),
+            user_name=current_user.get("full_name"),
+            log_metadata=metadata,
+        )
+    )
+    db.commit()
+
+
+def _require_village_scope(
+    db: Session,
+    village_id: UUID,
+    user_id: UUID,
+    user_role: str | None,
+    required_level: str = "lecteur",
+) -> None:
+    service = get_village_service(db)
+    if not service.has_village_access(user_id, village_id, user_role, required_level):
+        raise HTTPException(status_code=404, detail="Village introuvable")
+
+
+def _authorized_lotissement(
+    db: Session,
+    lotissement_id: UUID,
+    user_id: UUID,
+    user_role: str | None,
+    required_level: str = "lecteur",
+) -> FoncierLotissement:
+    lotissement = db.query(FoncierLotissement).filter(
+        FoncierLotissement.id == lotissement_id
+    ).first()
+    if not lotissement:
+        raise HTTPException(status_code=404, detail="Lotissement introuvable")
+    _require_village_scope(db, lotissement.village_id, user_id, user_role, required_level)
+    return lotissement
+
+
+def _authorized_ilot(
+    db: Session,
+    ilot_id: UUID,
+    user_id: UUID,
+    user_role: str | None,
+    required_level: str = "lecteur",
+) -> FoncierIlot:
+    ilot = db.query(FoncierIlot).filter(FoncierIlot.id == ilot_id).first()
+    if not ilot:
+        raise HTTPException(status_code=404, detail="Îlot introuvable")
+    _authorized_lotissement(db, ilot.lotissement_id, user_id, user_role, required_level)
+    return ilot
+
 # ============================================
 # VILLAGES
 # ============================================
 
-@router.post("/villages", response_model=VillageResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/villages",
+    response_model=VillageResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_permission("foncier", "create"))],
+)
 def create_village(
     data: VillageCreate,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    # La création n'a pas de village cible sur lequel appliquer UserVillageAccess.
+    # Elle est donc réservée à l'administrateur global; les accès territoriaux
+    # individuels servent ensuite à borner les lectures et mutations.
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Création de village réservée à l'administrateur")
     service = get_village_service(db)
     try:
         return service.create(data, user_id)
@@ -84,30 +162,46 @@ def list_villages(
     search: Optional[str] = None,
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
     service = get_village_service(db)
     params = LotSearchParams(search=search, limit=limit, offset=offset)
-    items, _ = service.search(params)
+    items, _ = service.search(params, user_id, current_user.get("role"))
     return items
 
 @router.get("/villages/with-stats", response_model=List[VillageWithStats])
-def list_villages_with_stats(db: Session = Depends(get_db)):
+def list_villages_with_stats(
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
     service = get_village_service(db)
-    return service.get_all_with_stats()
+    return service.get_all_with_stats(user_id, current_user.get("role"))
 
 @router.get("/villages/{village_id:uuid}", response_model=VillageResponse)
-def get_village(village_id: UUID, db: Session = Depends(get_db)):
+def get_village(
+    village_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
     service = get_village_service(db)
-    village = service.repo.get(village_id)
+    village = service.get(village_id, user_id, current_user.get("role"))
     if not village:
         raise HTTPException(status_code=404, detail="Village introuvable")
     return village
 
 @router.get("/villages/{village_id}/with-stats", response_model=VillageWithStats)
-def get_village_with_stats(village_id: UUID, db: Session = Depends(get_db)):
+def get_village_with_stats(
+    village_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
     service = get_village_service(db)
-    result = service.get_with_stats(village_id)
+    result = service.get_with_stats(village_id, user_id, current_user.get("role"))
     if not result:
         raise HTTPException(status_code=404, detail="Village introuvable")
     return result
@@ -117,11 +211,12 @@ def update_village(
     village_id: UUID,
     data: VillageUpdate,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
     service = get_village_service(db)
     try:
-        village = service.update(village_id, data, user_id)
+        village = service.update(village_id, data, user_id, current_user.get("role"))
         if not village:
             raise HTTPException(status_code=404, detail="Village introuvable")
         return village
@@ -132,10 +227,11 @@ def update_village(
 def delete_village(
     village_id: UUID,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
     service = get_village_service(db)
-    if not service.delete(village_id, user_id):
+    if not service.delete(village_id, user_id, current_user.get("role")):
         raise HTTPException(status_code=404, detail="Village introuvable")
 
 # ============================================
@@ -147,8 +243,12 @@ def create_lotissement(
     village_id: UUID,
     data: LotissementCreate,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    _require_village_scope(
+        db, village_id, user_id, current_user.get("role"), "agent"
+    )
     service = get_lotissement_service(db)
     try:
         return service.create(village_id, data, user_id)
@@ -161,15 +261,26 @@ def list_lotissements(
     search: Optional[str] = None,
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    _require_village_scope(
+        db, village_id, user_id, current_user.get("role"), "lecteur"
+    )
     service = get_lotissement_service(db)
     params = LotSearchParams(search=search, limit=limit, offset=offset)
     items, _ = service.search(village_id, params)
     return items
 
 @router.get("/lotissements/{lotissement_id}", response_model=LotissementResponse)
-def get_lotissement(lotissement_id: UUID, db: Session = Depends(get_db)):
+def get_lotissement(
+    lotissement_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    _authorized_lotissement(db, lotissement_id, user_id, current_user.get("role"))
     service = get_lotissement_service(db)
     lotissement = service.repo.get(lotissement_id)
     if not lotissement:
@@ -181,8 +292,12 @@ def update_lotissement(
     lotissement_id: UUID,
     data: LotissementUpdate,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    _authorized_lotissement(
+        db, lotissement_id, user_id, current_user.get("role"), "agent"
+    )
     service = get_lotissement_service(db)
     try:
         lotissement = service.update(lotissement_id, data, user_id)
@@ -193,7 +308,15 @@ def update_lotissement(
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/lotissements/{lotissement_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_lotissement(lotissement_id: UUID, db: Session = Depends(get_db)):
+def delete_lotissement(
+    lotissement_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    _authorized_lotissement(
+        db, lotissement_id, user_id, current_user.get("role"), "gestionnaire"
+    )
     service = get_lotissement_service(db)
     if not service.repo.get(lotissement_id):
         raise HTTPException(status_code=404, detail="Lotissement introuvable")
@@ -211,8 +334,12 @@ def create_ilot(
     lotissement_id: UUID,
     data: IlotCreate,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    _authorized_lotissement(
+        db, lotissement_id, user_id, current_user.get("role"), "agent"
+    )
     service = get_ilot_service(db)
     try:
         return service.create(lotissement_id, data, user_id)
@@ -220,12 +347,24 @@ def create_ilot(
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/lotissements/{lotissement_id}/ilots", response_model=List[IlotResponse])
-def list_ilots(lotissement_id: UUID, db: Session = Depends(get_db)):
+def list_ilots(
+    lotissement_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    _authorized_lotissement(db, lotissement_id, user_id, current_user.get("role"))
     service = get_ilot_service(db)
     return service.get_by_lotissement(lotissement_id)
 
 @router.get("/ilots/{ilot_id}", response_model=IlotResponse)
-def get_ilot(ilot_id: UUID, db: Session = Depends(get_db)):
+def get_ilot(
+    ilot_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    _authorized_ilot(db, ilot_id, user_id, current_user.get("role"))
     service = get_ilot_service(db)
     ilot = service.repo.get(ilot_id)
     if not ilot:
@@ -237,8 +376,12 @@ def update_ilot(
     ilot_id: UUID,
     data: IlotUpdate,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    _authorized_ilot(
+        db, ilot_id, user_id, current_user.get("role"), "agent"
+    )
     service = get_ilot_service(db)
     try:
         ilot = service.update(ilot_id, data, user_id)
@@ -249,7 +392,13 @@ def update_ilot(
         raise HTTPException(status_code=400, detail=str(e))
 
 @router.delete("/ilots/{ilot_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_ilot(ilot_id: UUID, db: Session = Depends(get_db)):
+def delete_ilot(
+    ilot_id: UUID,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    _authorized_ilot(db, ilot_id, user_id, current_user.get("role"), "gestionnaire")
     service = get_ilot_service(db)
     if not service.repo.get(ilot_id):
         raise HTTPException(status_code=404, detail="Îlot introuvable")
@@ -412,7 +561,10 @@ def check_lot_exists(
         return {"exists": True, "lot_id": str(lot.id), "reference": lot.reference, "numero_lot": lot.numero_lot}
     return {"exists": False}
 
-@router.post("/ilots/{ilot_id}/lots/import")
+@router.post(
+    "/ilots/{ilot_id}/lots/import",
+    dependencies=[Depends(require_permission("foncier", "import"))],
+)
 async def import_lots(
     ilot_id: UUID,
     file: UploadFile = File(...),
@@ -426,7 +578,7 @@ async def import_lots(
     """Import lots from CSV with territorial security check.
 
     Seules les colonnes canoniques sont acceptées (numero_lot, reference,
-    superficie, prix, statut, ilot_id). Toute colonne inconnue est rejetée
+    superficie, prix_catalogue, statut, ilot_id). Toute colonne inconnue est rejetée
     (400). Les doublons de numero_lot (intra-fichier ou en base) sont refusés
     (400). Les cellules sont neutralisées contre l'injection de formules.
     """
@@ -517,14 +669,14 @@ async def import_lots(
             if superficie <= 0:
                 raise ValueError("La superficie doit être positive")
 
-            prix_s = get("prix")
-            prix = None
-            if prix_s is not None:
+            prix_catalogue_s = get("prix_catalogue")
+            prix_catalogue = None
+            if prix_catalogue_s is not None:
                 try:
-                    prix = float(prix_s.replace(",", "."))
+                    prix_catalogue = float(prix_catalogue_s.replace(",", "."))
                 except ValueError:
-                    raise ValueError(f"Prix invalide : {prix_s}")
-                if prix < 0:
+                    raise ValueError(f"Prix catalogue invalide : {prix_catalogue_s}")
+                if prix_catalogue < 0:
                     raise ValueError("Le prix ne peut être négatif")
 
             statut = get("statut") or "actif"
@@ -537,7 +689,7 @@ async def import_lots(
                 numero_lot=numero_lot,
                 reference=reference,
                 superficie=superficie,
-                prix=prix,
+                prix_catalogue=prix_catalogue,
                 statut=statut,
             )
             lot_service.create(ilot_id, lot_data, user_id, device_id)
@@ -545,13 +697,29 @@ async def import_lots(
         except Exception as e:
             errors.append(f"Ligne {i} ({row[0] if row else 'inconnu'}) : {str(e)}")
 
+    _record_foncier_audit_event(
+        db,
+        action="import_csv",
+        user_id=user_id,
+        current_user=current_user,
+        metadata={
+            "ilot_id": str(ilot_id),
+            "village_id": str(lotissement.village_id),
+            "imported": success_count,
+            "error_count": len(errors),
+        },
+    )
+
     return {
         "status": "success" if not errors else "partial_success",
         "imported": success_count,
         "errors": errors
     }
 
-@router.post("/lots/export")
+@router.post(
+    "/lots/export",
+    dependencies=[Depends(require_permission("foncier", "export"))],
+)
 def export_lots(
     village_id: Optional[UUID] = None,
     statut: Optional[str] = None,
@@ -562,7 +730,7 @@ def export_lots(
     """Export lots to CSV with territorial scoping.
 
     Colonnes canoniques (Arbitrage 1 — Option A) :
-    numero_lot, reference, superficie, prix, statut, ilot_id.
+    numero_lot, reference, superficie, prix_catalogue, statut, ilot_id.
     Toutes les cellules sont neutralisées contre l'injection de formules.
     """
     access_service = get_user_access_service(db)
@@ -609,10 +777,22 @@ def export_lots(
             _neutralize_csv_cell(lot.numero_lot),
             _neutralize_csv_cell(lot.reference),
             _neutralize_csv_cell(lot.superficie),
-            _neutralize_csv_cell(lot.prix),
+            _neutralize_csv_cell(lot.prix_catalogue),
             _neutralize_csv_cell(lot.statut),
             _neutralize_csv_cell(str(lot.ilot_id)),
         ])
+
+    _record_foncier_audit_event(
+        db,
+        action="export_csv",
+        user_id=user_id,
+        current_user=current_user,
+        metadata={
+            "village_id": str(village_id) if village_id else None,
+            "status_filter": statut,
+            "row_count": len(lots),
+        },
+    )
 
     output.seek(0)
     return StreamingResponse(
@@ -742,16 +922,29 @@ def scan_attestation(
         raise HTTPException(status_code=400, detail="Attestation introuvable ou ne peut pas être archivée")
     return attestation
 
-@router.post("/attestations/{attestation_id}/print")
+@router.post(
+    "/attestations/{attestation_id}/print",
+    dependencies=[Depends(require_permission("foncier", "pdf.generate"))],
+)
 def print_attestation(
     attestation_id: UUID,
     data: AttestationPrintRequest = None,
     db: Session = Depends(get_db),
-    user_id: UUID = Depends(get_user_id)
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    service = get_attestation_service(db)
+    attestation_record = service.repo.get(attestation_id)
+    if not attestation_record:
+        raise HTTPException(status_code=404, detail="Attestation introuvable")
+    hierarchy = service.lot_repo.get_with_hierarchy(attestation_record.lot_id)
+    village_id = hierarchy.get("village_id") if hierarchy else None
+    if not village_id or not service.access_service.check_access(
+        user_id, village_id, "lecteur", user_role=current_user.get("role")
+    ):
+        raise HTTPException(status_code=403, detail="Accès refusé : hors de votre zone territoriale")
     if data is None:
         data = AttestationPrintRequest()
-    service = get_attestation_service(db)
     attestation = service.print(attestation_id, data.raison, user_id)
     if not attestation:
         raise HTTPException(status_code=409, detail="L'attestation doit être validée avant impression")
@@ -815,7 +1008,10 @@ def sign_attestation(
         raise HTTPException(status_code=409, detail="L’attestation doit être soumise ou validée avant signature")
     return attestation
 
-@router.post("/attestations/{attestation_id}/generate-pdf")
+@router.post(
+    "/attestations/{attestation_id}/generate-pdf",
+    dependencies=[Depends(require_permission("foncier", "pdf.generate"))],
+)
 def generate_attestation_pdf(
     attestation_id: UUID,
     db: Session = Depends(get_db),
@@ -860,7 +1056,10 @@ def generate_attestation_pdf(
         headers={"Content-Disposition": f'attachment; filename="attestation-{attestation.reference}.pdf"'},
     )
 
-@router.get("/attestations/{attestation_id:uuid}/pdf")
+@router.get(
+    "/attestations/{attestation_id:uuid}/pdf",
+    dependencies=[Depends(require_permission("foncier", "pdf.generate"))],
+)
 def download_attestation_pdf(
     attestation_id: UUID,
     request: Request,
@@ -978,7 +1177,10 @@ def search_audit(
         total_pages=(total + page_size - 1) // page_size
     )
 
-@router.post("/audit/export-csv")
+@router.post(
+    "/audit/export-csv",
+    dependencies=[Depends(require_permission("foncier", "audit.export"))],
+)
 def export_audit_csv(
     entity_type: Optional[str] = None,
     entity_id: Optional[UUID] = None,
@@ -991,10 +1193,25 @@ def export_audit_csv(
         raise HTTPException(403, "Accès réservé à l'administrateur")
 
     service = get_audit_service(db)
-    params = AuditSearchParams(
-        entity_type=entity_type, entity_id=entity_id, date_from=date_from, date_to=date_to, limit=10000, offset=0
-    )
-    items, _ = service.search(params)
+    items = []
+    offset = 0
+    total = 0
+    while offset < 10000:
+        params = AuditSearchParams(
+            entity_type=entity_type,
+            entity_id=entity_id,
+            date_from=date_from,
+            date_to=date_to,
+            limit=500,
+            offset=offset,
+        )
+        batch, total = service.search(params)
+        if not batch:
+            break
+        items.extend(batch)
+        offset += len(batch)
+        if offset >= total:
+            break
 
     output = io.StringIO()
     writer = csv.writer(output, delimiter=',')
@@ -1005,13 +1222,30 @@ def export_audit_csv(
             item.action, item.entity_type, item.entity_id, item.new_values
         ])
 
+    _record_foncier_audit_event(
+        db,
+        action="export_audit_csv",
+        user_id=current_user.get("id") or current_user.get("sub"),
+        current_user=current_user,
+        metadata={
+            "entity_type": entity_type,
+            "entity_id": str(entity_id) if entity_id else None,
+            "date_from": date_from.isoformat() if date_from else None,
+            "date_to": date_to.isoformat() if date_to else None,
+            "row_count": len(items),
+        },
+    )
+
     output.seek(0)
     return StreamingResponse(
         iter([output.getvalue()]), media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=audit_log.csv"}
     )
 
-@router.post("/audit/export-pdf")
+@router.post(
+    "/audit/export-pdf",
+    dependencies=[Depends(require_permission("foncier", "audit.export"))],
+)
 def export_audit_pdf(
     entity_type: Optional[str] = None,
     entity_id: Optional[UUID] = None,
@@ -1030,10 +1264,25 @@ def export_audit_pdf(
         raise HTTPException(501, "Module reportlab non installé sur le serveur")
 
     service = get_audit_service(db)
-    params = AuditSearchParams(
-        entity_type=entity_type, entity_id=entity_id, date_from=date_from, date_to=date_to, limit=1000, offset=0
-    )
-    items, _ = service.search(params)
+    items = []
+    offset = 0
+    total = 0
+    while offset < 1000:
+        params = AuditSearchParams(
+            entity_type=entity_type,
+            entity_id=entity_id,
+            date_from=date_from,
+            date_to=date_to,
+            limit=500,
+            offset=offset,
+        )
+        batch, total = service.search(params)
+        if not batch:
+            break
+        items.extend(batch)
+        offset += len(batch)
+        if offset >= total:
+            break
 
     buffer = io.BytesIO()
     p = canvas.Canvas(buffer, pagesize=letter)
@@ -1050,6 +1299,20 @@ def export_audit_pdf(
 
     p.save()
     buffer.seek(0)
+
+    _record_foncier_audit_event(
+        db,
+        action="export_audit_pdf",
+        user_id=current_user.get("id") or current_user.get("sub"),
+        current_user=current_user,
+        metadata={
+            "entity_type": entity_type,
+            "entity_id": str(entity_id) if entity_id else None,
+            "date_from": date_from.isoformat() if date_from else None,
+            "date_to": date_to.isoformat() if date_to else None,
+            "row_count": len(items),
+        },
+    )
 
     return StreamingResponse(
         buffer, media_type="application/pdf",
@@ -1099,11 +1362,17 @@ def get_my_villages(db: Session = Depends(get_db), user_id: UUID = Depends(get_u
 def get_village_users(
     village_id: UUID,
     db: Session = Depends(get_db),
-    current_user_id: UUID = Depends(get_user_id)
+    current_user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
     service = get_user_access_service(db)
-    if not service.check_access(current_user_id, village_id, "validateur"):
-        raise HTTPException(status_code=403, detail="Accès refusé")
+    if not service.check_access(
+        current_user_id,
+        village_id,
+        "validateur",
+        user_role=current_user.get("role"),
+    ):
+        raise HTTPException(status_code=404, detail="Village introuvable")
     users = service.get_village_users(village_id)
     return {"users": users}
 
@@ -1115,7 +1384,7 @@ def get_village_users(
 # Liste blanche explicite pour éviter toute écriture non intentionnelle
 # (id, row_version, created_at, updated_at, deleted_at...).
 _ALLOWED_LOT_FIELDS = {
-    "numero_lot", "reference", "superficie", "prix", "statut",
+    "numero_lot", "reference", "superficie", "prix_catalogue", "statut",
     "proprietaire_client_id", "proprietaire_nom", "proprietaire_prenom",
     "gps_lat", "gps_lng", "gps_precision", "gps_bornage",
     "chef_village", "arrete_prefectoral", "arrete_date",
@@ -1126,7 +1395,7 @@ _ALLOWED_LOT_FIELDS = {
 # Colonnes canoniques CSV pour import/export lots (Arbitrage 1 — Option A).
 # L'ordre définit l'ordre des colonnes à l'export.
 _CSV_CANONICAL_COLUMNS = [
-    "numero_lot", "reference", "superficie", "prix", "statut", "ilot_id",
+    "numero_lot", "reference", "superficie", "prix_catalogue", "statut", "ilot_id",
 ]
 
 _CSV_REQUIRED_COLUMNS = {"numero_lot", "superficie"}
@@ -1164,15 +1433,21 @@ def _validate_lot_field(field: str, value: Any) -> None:
         return
 
     # Champs numériques : doivent être convertibles en float
-    numeric_fields = {"superficie", "prix", "gps_lat", "gps_lng", "gps_precision"}
+    numeric_fields = {"superficie", "prix_catalogue", "gps_lat", "gps_lng", "gps_precision"}
     if field in numeric_fields:
         try:
-            float(value)
+            numeric_value = float(value)
         except (TypeError, ValueError):
             raise HTTPException(
                 status_code=422,
                 detail=f"Champ invalide: {field} doit être numérique",
             )
+        if not math.isfinite(numeric_value):
+            raise HTTPException(status_code=422, detail=f"Champ invalide: {field} doit être fini")
+        if field == "superficie" and numeric_value <= 0:
+            raise HTTPException(status_code=422, detail="La superficie doit être positive")
+        if field == "prix_catalogue" and numeric_value < 0:
+            raise HTTPException(status_code=422, detail="Le prix ne peut pas être négatif")
 
     # Statut : doit figurer dans l'énumération autorisée
     if field == "statut":
@@ -1234,16 +1509,41 @@ def trigger_sync(db: Session = Depends(get_db), user_id: UUID = Depends(get_user
     return {"synced": 0, "failed": 0, "errors": []}
 
 @router.get("/sync/queue", response_model=List[SyncQueueItemSchema])
-def get_sync_queue(db: Session = Depends(get_db), user_id: UUID = Depends(get_user_id)):
+def get_sync_queue(
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
     items = (
         db.query(SyncQueueItem)
         .filter(SyncQueueItem.status != "resolved")
         .order_by(SyncQueueItem.created_at.asc())
         .all()
     )
-    return items
+    if current_user.get("role") == "admin" or current_user.get("access_level") == "admin":
+        return items
 
-@router.post("/sync/queue/{queue_item_id}/resolve")
+    access_service = get_user_access_service(db)
+    visible_items = []
+    for item in items:
+        if item.entity_type != "lot":
+            continue
+        lot = db.query(FoncierLot).filter(FoncierLot.id == item.entity_id).first()
+        ilot = db.query(FoncierIlot).filter(FoncierIlot.id == lot.ilot_id).first() if lot else None
+        lotissement = (
+            db.query(FoncierLotissement).filter(FoncierLotissement.id == ilot.lotissement_id).first()
+            if ilot else None
+        )
+        if lotissement and access_service.check_access(
+            user_id, lotissement.village_id, "agent", user_role=current_user.get("role")
+        ):
+            visible_items.append(item)
+    return visible_items
+
+@router.post(
+    "/sync/queue/{queue_item_id}/resolve",
+    dependencies=[Depends(require_permission("foncier", "sync.resolve"))],
+)
 def resolve_sync_conflict(
     queue_item_id: UUID,
     data: ConflictResolutionRequest,
@@ -1261,6 +1561,37 @@ def resolve_sync_conflict(
     if item.status == "resolved":
         raise HTTPException(status_code=409, detail="Item déjà résolu")
 
+    if item.entity_type != "lot":
+        raise HTTPException(
+            status_code=400,
+            detail=f"Type d'entité non supporté pour la résolution: {item.entity_type}",
+        )
+    lot = db.query(FoncierLot).filter(FoncierLot.id == item.entity_id).first()
+    if not lot:
+        raise HTTPException(status_code=404, detail="Lot cible introuvable")
+    ilot = db.query(FoncierIlot).filter(FoncierIlot.id == lot.ilot_id).first()
+    lotissement = (
+        db.query(FoncierLotissement).filter(FoncierLotissement.id == ilot.lotissement_id).first()
+        if ilot else None
+    )
+    if not lotissement:
+        raise HTTPException(status_code=404, detail="Village du lot introuvable")
+    access_service = get_user_access_service(db)
+    if not access_service.check_access(
+        user_id, lotissement.village_id, "agent", user_role=current_user.get("role")
+    ):
+        raise HTTPException(status_code=403, detail="Accès refusé : hors de votre zone territoriale")
+
+    # Contrôle de version optimiste avant toute stratégie de résolution.
+    if data.expected_row_version is not None and lot.row_version != data.expected_row_version:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"Conflit de version: attendu {data.expected_row_version}, "
+                f"actuel {lot.row_version}"
+            ),
+        )
+
     if data.resolution == "server":
         # Abandonne les modifications locales, garde l'état serveur inchangé
         item.status = "resolved"
@@ -1271,44 +1602,10 @@ def resolve_sync_conflict(
         return {"status": "resolved", "resolution": "server"}
 
     # Résolutions qui modifient le lot : local et merge.
-    if item.entity_type != "lot":
-        raise HTTPException(
-            status_code=400,
-            detail=f"Type d'entité non supporté pour la résolution: {item.entity_type}",
-        )
-    lot = db.query(FoncierLot).filter(FoncierLot.id == item.entity_id).first()
-    if not lot:
-        raise HTTPException(status_code=404, detail="Lot cible introuvable")
-
-    # Contrôle territorial : l'utilisateur doit avoir accès au village du lot.
-    ilot = db.query(FoncierIlot).filter(FoncierIlot.id == lot.ilot_id).first()
-    if ilot:
-        lotissement = (
-            db.query(FoncierLotissement)
-            .filter(FoncierLotissement.id == ilot.lotissement_id)
-            .first()
-        )
-        if lotissement:
-            access_service = get_user_access_service(db)
-            if not access_service.check_access(
-                user_id, lotissement.village_id, "agent", user_role=current_user.get("role")
-            ):
-                raise HTTPException(
-                    status_code=403,
-                    detail="Accès refusé : hors de votre zone territoriale",
-                )
-
-    # Contrôle de version optimiste : rejeter si la version serveur a changé.
-    if data.expected_row_version is not None and lot.row_version != data.expected_row_version:
-        raise HTTPException(
-            status_code=409,
-            detail=(
-                f"Conflit de version: attendu {data.expected_row_version}, "
-                f"actuel {lot.row_version}"
-            ),
-        )
-
     if data.resolution == "local":
+        # This endpoint is the explicit human decision point. The selected
+        # resolution and actor are persisted below; area values are validated
+        # before they can be applied by _apply_payload.
         _apply_payload(db, item)
         item.status = "resolved"
         item.resolution = "local"
@@ -1369,20 +1666,8 @@ def get_dashboard_stats(
             "attestations_revoquees": stats.get("nb_attestations_revoquees") or 0,
         }
 
-    if user_role != "admin":
-        accessible = access_service.get_user_villages(user_id)
-        village_ids = [a.village_id for a in accessible]
-        if not village_ids:
-            return {
-                "total_villages": 0, "total_lotissements": 0, "total_ilots": 0, "total_lots": 0,
-                "lots_actifs": 0, "lots_vendus": 0, "lots_litiges": 0, "lots_reserves": 0,
-                "superficie_totale": 0, "total_attestations": 0, "attestations_actives": 0,
-                "attestations_validees": 0, "attestations_delivrees": 0, "attestations_revoquees": 0,
-            }
-        all_stats = service.get_all_with_stats()
-        village_stats = [s for s in all_stats if s.get("village_id") in village_ids]
-    else:
-        village_stats = service.get_all_with_stats()
+    village_ids = service.accessible_village_ids(user_id, user_role)
+    village_stats = service.get_all_with_stats(user_id, user_role)
 
     result = {
         "total_villages": len(village_stats), "total_lotissements": 0, "total_ilots": 0, "total_lots": 0,
@@ -1402,13 +1687,19 @@ def get_dashboard_stats(
 
     result["attestations_actives"] = result["total_attestations"] - result["attestations_delivrees"] - result["attestations_revoquees"]
 
-    counts = db.execute(text("""
+    scope_clause = " AND v.id IN :village_ids" if village_ids is not None else ""
+    counts_query = text(f"""
         SELECT COUNT(DISTINCT ls.id) AS total_lotissements, COUNT(DISTINCT i.id) AS total_ilots
         FROM foncier_villages v
         LEFT JOIN foncier_lotissements ls ON ls.village_id = v.id
         LEFT JOIN foncier_ilots i ON i.lotissement_id = ls.id
-        WHERE v.actif = true
-    """)).one()
+        WHERE v.actif = true{scope_clause}
+    """)
+    if village_ids is not None:
+        counts_query = counts_query.bindparams(bindparam("village_ids", expanding=True))
+        counts = db.execute(counts_query, {"village_ids": village_ids}).one()
+    else:
+        counts = db.execute(counts_query).one()
     result["total_lotissements"] = counts.total_lotissements
     result["total_ilots"] = counts.total_ilots
     return result
@@ -1422,37 +1713,76 @@ def list_all_lotissements(
     search: Optional[str] = None,
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
     query = db.query(FoncierLotissement)
+    village_ids = get_village_service(db).accessible_village_ids(
+        user_id, current_user.get("role")
+    )
+    if village_ids is not None:
+        if not village_ids:
+            return []
+        query = query.filter(FoncierLotissement.village_id.in_(village_ids))
     if search:
         query = query.filter(FoncierLotissement.nom.ilike(f"%{search}%") | FoncierLotissement.code.ilike(f"%{search}%"))
     return query.order_by(FoncierLotissement.created_at.desc()).offset(offset).limit(limit).all()
 
 @router.get("/ilots", response_model=List[IlotResponse])
-def list_all_ilots(lotissement_id: Optional[UUID] = None, db: Session = Depends(get_db)):
+def list_all_ilots(
+    lotissement_id: Optional[UUID] = None,
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    village_service = get_village_service(db)
+    user_role = current_user.get("role")
+    village_ids = village_service.accessible_village_ids(user_id, user_role)
+    if lotissement_id:
+        _authorized_lotissement(db, lotissement_id, user_id, user_role)
     query = db.query(FoncierIlot)
     if lotissement_id:
         query = query.filter(FoncierIlot.lotissement_id == lotissement_id)
+    elif village_ids is not None:
+        if not village_ids:
+            return []
+        query = query.join(
+            FoncierLotissement,
+            FoncierLotissement.id == FoncierIlot.lotissement_id,
+        ).filter(FoncierLotissement.village_id.in_(village_ids))
     return query.order_by(FoncierIlot.lotissement_id, FoncierIlot.numero).all()
 
 @router.get("/assembly")
 def get_assembly(
     village_id: Optional[UUID] = None,
     lotissement_id: Optional[UUID] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
 ):
+    village_service = get_village_service(db)
+    user_role = current_user.get("role")
+    village_ids = village_service.accessible_village_ids(user_id, user_role)
     if village_id:
+        _require_village_scope(db, village_id, user_id, user_role)
         lotissements = db.query(FoncierLotissement).filter(FoncierLotissement.village_id == village_id).order_by(FoncierLotissement.nom).all()
         return [{"id": str(l.id), "village_id": str(l.village_id), "nom": l.nom, "code": l.code, "description": l.description} for l in lotissements]
     elif lotissement_id:
+        _authorized_lotissement(db, lotissement_id, user_id, user_role)
         ilots = db.query(FoncierIlot).filter(FoncierIlot.lotissement_id == lotissement_id).order_by(FoncierIlot.numero).all()
         return [{"id": str(i.id), "lotissement_id": str(i.lotissement_id), "numero": i.numero, "description": i.description} for i in ilots]
     else:
-        villages = db.query(FoncierVillage).filter(FoncierVillage.actif == True).order_by(FoncierVillage.nom).all()
+        villages = village_service.get_active_villages(user_id, user_role)
         return [{"id": str(v.id), "nom": v.nom, "code": v.code} for v in villages]
 
 @router.get("/villages/names")
-def get_village_names(db: Session = Depends(get_db)):
-    villages = db.query(FoncierVillage).filter(FoncierVillage.actif == True).order_by(FoncierVillage.nom).all()
+def get_village_names(
+    db: Session = Depends(get_db),
+    user_id: UUID = Depends(get_user_id),
+    current_user: dict = Depends(get_current_user),
+):
+    villages = get_village_service(db).get_active_villages(
+        user_id, current_user.get("role")
+    )
     return [{"id": str(v.id), "nom": v.nom, "code": v.code} for v in villages]

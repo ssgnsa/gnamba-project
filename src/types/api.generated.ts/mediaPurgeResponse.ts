@@ -6,6 +6,6 @@
  */
 
 export interface MediaPurgeResponse {
-  status: string;
   media_id: string;
+  status: string;
 }

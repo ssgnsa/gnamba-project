@@ -1,4 +1,4 @@
-import { FC, useState, useContext } from "react";
+import { FC, useState } from "react";
 import { foncierRepository } from "@/data/foncier.repository";
 import { useFoncier } from "@/contexts/FoncierContext";
 
@@ -45,7 +45,7 @@ export const IlotFormModal: FC<IlotFormModalProps> = ({
     });
     setLoading(false);
     if (err || !data) {
-      setError((err as { message?: string })?.message || "Erreur inconnue");
+      setError(err || "Erreur inconnue");
       return;
     }
     setNumero("");

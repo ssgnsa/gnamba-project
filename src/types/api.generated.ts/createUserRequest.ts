@@ -6,12 +6,24 @@
  */
 
 export interface CreateUserRequest {
-  email: string;
-  password: string;
-  full_name: string;
   access_level?: string;
-  role?: string | null;
-  poste?: string | null;
   department?: string | null;
+  /**
+     * @minLength 3
+     * @maxLength 320
+     */
+  email: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  full_name: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  password: string;
   phone?: string | null;
+  poste?: string | null;
+  role?: string | null;
 }

@@ -13,7 +13,7 @@ import path from "node:path";
  */
 const SRC_ROOT = path.resolve(__dirname, "..");
 const FORBIDDEN_LOCALSTORAGE_WRITE = /localStorage\.setItem\(["']filebrowser_/;
-const FORBIDDEN_LOCALSTORAGE_READ = /localStorage\.getItem\(['\"](token|access_token)['\"]/;
+const FORBIDDEN_LOCALSTORAGE_READ = /localStorage\.getItem\(['"](token|access_token)['"]/;
 const FORBIDDEN_CREDENTIAL = /gnambaAdmin2025/;
 const FORBIDDEN_CONFIG_TOKEN = /CONFIG\.\w+\.accessToken/;
 const FORBIDDEN_FB_LOGIN = /FileBrowser.*\/login|\/api\/login|filebrowser.*login/i;

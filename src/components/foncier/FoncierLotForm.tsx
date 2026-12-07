@@ -2,6 +2,7 @@ import { FC, useEffect, useState } from 'react';
 import { z } from 'zod';
 import { foncierRepository } from '../../data/foncier.repository';
 import { foncierLotFormSchema, type FoncierLotFormInput, validateFoncierForm } from '../../lib/foncierValidation';
+import type { FoncierLotWrite } from '../../types';
 
 interface FoncierLotFormProps {
   onClose: () => void;
@@ -174,23 +175,29 @@ export const FoncierLotForm: FC<FoncierLotFormProps> = ({ onClose, onSuccess, in
       }
 
       // Construire les données de sauvegarde en utilisant la référence client au lieu de dupliquer les données
-      const saveData = {
-        ...parsedData,
+      const optionalNumber = (value: string | null | undefined) =>
+        value ? Number(value) : undefined;
+      const saveData: FoncierLotWrite = {
+        ilot_id: parsedData.ilot_id ?? undefined,
+        numero_lot: parsedData.numero_lot,
+        superficie: parsedData.superficie,
         statut: parsedData.statut || 'actif',
         proprietaire_client_id: selectedPartyId, // Référence vers la table parties (source de vérité)
-
-        // NE PAS copier les données du client propriétaire puisque nous utilisons la référence
-        // Ces champs seraient dupliqués et pourraient devenir incohérents
-        proprietaire_nom: undefined,
-        proprietaire_prenom: undefined,
-        proprietaire_naissance_date: undefined,
-        proprietaire_naissance_lieu: undefined,
-        proprietaire_cni_numero: undefined,
-        proprietaire_cni_date: undefined,
-        proprietaire_cni_lieu: undefined,
-        proprietaire_profession: undefined,
-        proprietaire_telephone: undefined,
-        proprietaire_email: undefined,
+        village: parsedData.village,
+        nom_lotissement: parsedData.nom_lotissement,
+        numero_ilot: parsedData.numero_ilot,
+        commune: parsedData.commune,
+        departement: parsedData.departement,
+        region: parsedData.region,
+        chef_village: parsedData.chef_village,
+        arrete_prefectoral: parsedData.arrete_prefectoral,
+        arrete_date: parsedData.arrete_date,
+        date_cession: parsedData.date_cession,
+        prix_cession: parsedData.prix_cession,
+        gps_lat: optionalNumber(parsedData.latitude),
+        gps_lng: optionalNumber(parsedData.longitude),
+        gps_precision: optionalNumber(parsedData.gps_precision),
+        notes: parsedData.notes,
       };
 
       const result = await foncierRepository.saveLot(saveData, false);

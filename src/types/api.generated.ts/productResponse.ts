@@ -6,16 +6,17 @@
  */
 
 export interface ProductResponse {
-  id: string;
-  designation?: string | null;
-  nom?: string | null;
   categorie?: string | null;
+  created_at?: unknown | null;
+  description?: string | null;
+  designation?: string | null;
+  id: string;
+  image_url?: string | null;
+  nom?: string | null;
   prix_unitaire?: number | null;
+  reference: string;
   stock_actuel?: number | null;
   stock_minimum?: number | null;
   unite?: string | null;
-  description?: string | null;
-  image_url?: string | null;
-  created_at?: unknown | null;
   updated_at?: unknown | null;
 }

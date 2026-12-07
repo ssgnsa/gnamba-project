@@ -101,6 +101,30 @@ class VillageService:
     def __init__(self, db: Session):
         self.db = db
         self.repo = get_village_repo(db)
+        self.access_service = get_user_access_service(db)
+
+    def accessible_village_ids(
+        self,
+        user_id: UUID,
+        user_role: str | None,
+    ) -> Optional[List[UUID]]:
+        if user_role == "admin":
+            return None
+        return [access.village_id for access in self.access_service.get_user_villages(user_id)]
+
+    def has_village_access(
+        self,
+        user_id: UUID,
+        village_id: UUID,
+        user_role: str | None,
+        required_level: str = "lecteur",
+    ) -> bool:
+        return self.access_service.check_access(
+            user_id,
+            village_id,
+            required_level,
+            user_role=user_role,
+        )
     
     def create(self, data: VillageCreate, user_id: UUID) -> FoncierVillage:
         # VérifierCode unique
@@ -113,7 +137,25 @@ class VillageService:
         
         return self.repo.create(village_data)
     
-    def update(self, village_id: UUID, data: VillageUpdate, user_id: UUID) -> Optional[FoncierVillage]:
+    def get(
+        self,
+        village_id: UUID,
+        user_id: UUID,
+        user_role: str | None,
+    ) -> Optional[FoncierVillage]:
+        if not self.has_village_access(user_id, village_id, user_role, "lecteur"):
+            return None
+        return self.repo.get(village_id)
+
+    def update(
+        self,
+        village_id: UUID,
+        data: VillageUpdate,
+        user_id: UUID,
+        user_role: str | None,
+    ) -> Optional[FoncierVillage]:
+        if not self.has_village_access(user_id, village_id, user_role, "agent"):
+            return None
         village = self.repo.get(village_id)
         if not village:
             return None
@@ -128,7 +170,9 @@ class VillageService:
         
         return self.repo.update(village_id, update_data)
     
-    def delete(self, village_id: UUID, user_id: UUID) -> bool:
+    def delete(self, village_id: UUID, user_id: UUID, user_role: str | None) -> bool:
+        if not self.has_village_access(user_id, village_id, user_role, "gestionnaire"):
+            return False
         village = self.repo.get(village_id)
         if not village:
             return False
@@ -139,14 +183,32 @@ class VillageService:
         self.db.commit()
         return True
     
-    def get_with_stats(self, village_id: UUID) -> Optional[Dict]:
+    def get_with_stats(
+        self,
+        village_id: UUID,
+        user_id: UUID,
+        user_role: str | None,
+    ) -> Optional[Dict]:
+        if not self.has_village_access(user_id, village_id, user_role, "lecteur"):
+            return None
         return self.repo.get_with_stats(village_id)
     
-    def get_all_with_stats(self) -> List[Dict]:
-        return self.repo.get_all_with_stats()
+    def get_all_with_stats(self, user_id: UUID, user_role: str | None) -> List[Dict]:
+        village_ids = self.accessible_village_ids(user_id, user_role)
+        return self.repo.get_all_with_stats(village_ids)
     
-    def search(self, params: LotSearchParams) -> Tuple[List[FoncierVillage], int]:
-        return self.repo.search(params)
+    def search(
+        self,
+        params: LotSearchParams,
+        user_id: UUID,
+        user_role: str | None,
+    ) -> Tuple[List[FoncierVillage], int]:
+        village_ids = self.accessible_village_ids(user_id, user_role)
+        return self.repo.search(params, village_ids)
+
+    def get_active_villages(self, user_id: UUID, user_role: str | None) -> List[FoncierVillage]:
+        village_ids = self.accessible_village_ids(user_id, user_role)
+        return self.repo.get_active_villages(village_ids)
 
 
 # ============================================

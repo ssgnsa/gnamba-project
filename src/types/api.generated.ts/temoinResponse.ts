@@ -6,21 +6,13 @@
  */
 
 export interface TemoinResponse {
-  /**
-     * @minLength 2
-     * @maxLength 255
-     */
+  attestation_id: string;
+  cni?: string | null;
+  created_at: string;
+  empreinte_media_id?: string | null;
+  id: string;
   nom: string;
-  /**
-     * @minLength 2
-     * @maxLength 255
-     */
   prenom: string;
   profession?: string | null;
   telephone?: string | null;
-  cni?: string | null;
-  id: string;
-  attestation_id: string;
-  empreinte_media_id?: string | null;
-  created_at: string;
 }

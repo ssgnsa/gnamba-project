@@ -56,7 +56,6 @@ function FoncierInner() {
     setPage,
     search,
     setSearch,
-    debouncedSearch,
     filterStatut,
     setFilterStatut,
     filterVillage,
@@ -164,14 +163,6 @@ function FoncierInner() {
     try {
       const result = await foncierRepository.getVillages();
       if (result.error) throw result.error;
-      // Validation: s'assurer que chaque village a la structure attendue
-      const validatedVillages = (result.data ?? [])
-        .filter((v: any) => v && typeof v.id === 'string' && typeof v.nom === 'string')
-        .map((v: any) => ({
-          id: String(v.id),
-          nom: String(v.nom),
-          code: v.code ? String(v.code) : undefined,
-        }));
     } catch (err) {
       console.error("Error loading villages for lotissement modal:", err);
     } finally {
@@ -350,7 +341,6 @@ function FoncierInner() {
             showArchived={showArchived}
             setShowArchived={setShowArchived}
             setPage={setPage}
-            debouncedSearch={debouncedSearch}
             villageOptions={villageOptions}
             villageStats={villageStats}
             isOnline={isOnline}

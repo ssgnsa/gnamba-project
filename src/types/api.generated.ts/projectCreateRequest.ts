@@ -6,15 +6,15 @@
  */
 
 export interface ProjectCreateRequest {
-  nom: string;
-  client_id?: string | null;
-  localisation?: string | null;
-  type_projet?: string | null;
   budget?: number | null;
+  client_id?: string | null;
+  cover_image_url?: string | null;
   date_debut?: string | null;
   date_fin?: string | null;
   description?: string | null;
-  statut?: string;
+  localisation?: string | null;
+  nom: string;
   notes?: string | null;
-  cover_image_url?: string | null;
+  statut?: string;
+  type_projet?: string | null;
 }

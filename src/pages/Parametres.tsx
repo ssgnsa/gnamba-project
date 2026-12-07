@@ -32,7 +32,6 @@ import {
   Youtube,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   Trash2,
 } from "lucide-react";
 import { apiClient } from "../api/client";
@@ -511,19 +510,6 @@ export default function Parametres() {
   const goToModule = (page: Page) => {
     window.dispatchEvent(new CustomEvent("egs:navigate", { detail: page }));
   };
-
-  const brandingStatus = [
-    { label: "Logo principal", ok: Boolean(form.logo_url), hint: "Sidebar, entêtes, documents, pages publiques" },
-    { label: "Logo secondaire", ok: Boolean(form.brand_logo_dark), hint: "Fond sombre (footer, hero, emails)" },
-    { label: "Favicon", ok: Boolean(form.brand_favicon_url), hint: "Onglet navigateur et favoris" },
-    { label: "Filigrane", ok: Boolean(form.brand_watermark_url), hint: "Documents imprimés et exportés" },
-  ];
-
-  const logoCoverage = [
-    "Sidebar dashboard", "En-tête dashboard", "Accueil employé",
-    "Page de connexion", "Site vitrine (navbar + footer)", "Registre visiteur",
-    "Vérification publique", "Documents PDF",
-  ];
 
   return (
     <div className="max-w-6xl space-y-6">

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { dataService, withBackoff } from "../lib/dbClient.service";
 export { withBackoff } from "../lib/dbClient.service";
-import type { FoncierLot } from "../types";
+import type { FoncierLotWithHierarchy } from "../types";
 import {
   getCachedLots,
   countQueueItems,
@@ -49,7 +49,7 @@ export function useFoncierSync() {
       isOnline: boolean,
     ) => {
       if (!isOnline) {
-        const cached = await getCachedLots();
+        const cached: FoncierLotWithHierarchy[] = await getCachedLots();
         let filtered = cached.slice();
         if (!showArchived) {
           filtered = filtered.filter((lot) => !lot.deleted_at);
@@ -96,7 +96,7 @@ export function useFoncierSync() {
         return { data: null, error, total: 0 };
       }
 
-      const lotsData = (data || []) as FoncierLot[];
+      const lotsData = data ?? [];
       const total =
         lotsData.length > 0 && lotsData[0].total_count !== undefined
           ? lotsData[0].total_count
@@ -120,7 +120,7 @@ export function useFoncierSync() {
   const fetchVillageStats = useCallback(
     async (showArchived: boolean, isOnline: boolean = navigator.onLine) => {
       if (!isOnline) {
-        const cached = await getCachedLots();
+        const cached: FoncierLotWithHierarchy[] = await getCachedLots();
         const map: Record<string, { total: number; count: number }> = {};
         cached.forEach((lot) => {
           const key = lot.village || "—";
@@ -200,7 +200,7 @@ export function useFoncierSync() {
 
     if (!error && data) {
       try {
-        await upsertCachedLots(data as FoncierLot[]);
+        await upsertCachedLots(data);
       } catch (err: any) {
         if (import.meta.env.DEV)
           console.warn("Cache refresh failed:", err?.code);
@@ -221,7 +221,7 @@ export function useFoncierSync() {
   }, []);
 
   // ============ CACHE OPERATIONS ============
-  const upsertLot = useCallback(async (lot: FoncierLot) => {
+  const upsertLot = useCallback(async (lot: FoncierLotWithHierarchy) => {
     return await upsertCachedLot(lot);
   }, []);
 

@@ -6,5 +6,10 @@
  */
 
 export interface BodyReplaceMediaApiV1MediaMediaIdReplacePost {
+  alt_text?: string;
+  category?: string;
+  description?: string;
   file: Blob;
+  metadata?: string | null;
+  tags?: string | null;
 }

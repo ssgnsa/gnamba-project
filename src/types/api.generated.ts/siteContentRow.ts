@@ -6,7 +6,7 @@
  */
 
 export interface SiteContentRow {
-  section: string;
   key: string;
+  section: string;
   value?: string | null;
 }

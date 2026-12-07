@@ -8,8 +8,8 @@ import type { RentPaymentResponse } from './rentPaymentResponse';
 
 export interface PaginatedRentPaymentResponse {
   items: RentPaymentResponse[];
-  total: number;
   page: number;
   page_size: number;
+  total: number;
   total_pages: number;
 }

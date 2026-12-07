@@ -4,19 +4,24 @@
  * EGS Local API
  * OpenAPI spec version: 0.2.0
  */
+import type { FinanceCreateRequestTypeOperation } from './financeCreateRequestTypeOperation';
 
 /**
  * Schéma de création d'une transaction
  */
 export interface FinanceCreateRequest {
-  reference: string;
-  montant: number;
-  type_transaction?: string | null;
   categorie?: string | null;
-  date_transaction?: string | null;
-  mode_paiement?: string | null;
-  description?: string | null;
   client_id?: string | null;
+  date_operation?: string | null;
+  date_transaction?: string | null;
+  description?: string | null;
+  /** @pattern ^[A-Z]{3}$ */
+  devise?: string;
+  mode_paiement?: string | null;
+  montant: number | string;
   project_id?: string | null;
+  reference: string;
   statut?: string;
+  type_operation?: FinanceCreateRequestTypeOperation;
+  type_transaction?: string | null;
 }

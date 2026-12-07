@@ -1,4 +1,4 @@
-import { FC, useState, useCallback, useContext, useEffect } from "react";
+import { FC, useState, useCallback, useEffect } from "react";
 import { foncierApi } from "@/api/foncier";
 import { useFoncier } from "@/contexts/FoncierContext";
 
@@ -24,7 +24,7 @@ export const LotissementFormModal: FC<LotissementFormModalProps> = ({
   onSuccess,
   isLoading = false,
 }) => {
-  const { villages, selectedVillage, setVillage, publishEvent } = useFoncier();
+  const { villages, publishEvent } = useFoncier();
   const [form, setForm] = useState({ ...emptyForm });
   const [selectedVillageId, setSelectedVillageId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

@@ -9,11 +9,11 @@
  * Réponse pour l'audit
  */
 export interface SettingsAuditResponse {
-  id: string;
-  setting_key: string;
-  old_value?: unknown;
-  new_value?: unknown;
-  changed_by?: string | null;
-  changed_at?: string | null;
   action: string;
+  changed_at?: string | null;
+  changed_by?: string | null;
+  id: string;
+  new_value?: unknown;
+  old_value?: unknown;
+  setting_key: string;
 }

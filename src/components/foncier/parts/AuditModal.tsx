@@ -10,7 +10,7 @@ interface AuditModalProps {
   onClose: () => void;
   isLoading?: boolean;
   accessLevel?: string;
-  profile?: { id?: string | null; full_name?: string | null } | null;
+  profile?: { id?: string | null; full_name?: string | null; role?: string } | null;
   canManage?: boolean;
 }
 
@@ -37,6 +37,7 @@ const auditActionLabels: Record<string, string> = {
 export const AuditModal: FC<AuditModalProps> = ({
   isOpen,
   onClose,
+  profile,
 }) => {
   const [records, setRecords] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -46,6 +47,7 @@ export const AuditModal: FC<AuditModalProps> = ({
   const [actionFilter, setActionFilter] = useState("");
   const pageSize = 50;
   const totalPages = Math.ceil(totalCount / pageSize);
+  const canExportAudit = profile?.role === "admin";
 
   const fetchAudit = useCallback(async () => {
     setLoading(true);
@@ -148,12 +150,14 @@ export const AuditModal: FC<AuditModalProps> = ({
                   <option key={action} value={action}>{auditActionLabels[action] || action}</option>
                 ))}
               </select>
-              <button onClick={handlePrint} disabled={!records.length} className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50">
-                <Printer size={16} className="inline mr-1" /> Imprimer (PDF)
-              </button>
-              <button onClick={handleExport} disabled={!records.length} className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50">
-                <Download size={16} className="inline mr-1" /> Export CSV
-              </button>
+              {canExportAudit && <>
+                <button onClick={handlePrint} disabled={!records.length} className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50">
+                  <Printer size={16} className="inline mr-1" /> Imprimer (PDF)
+                </button>
+                <button onClick={handleExport} disabled={!records.length} className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50">
+                  <Download size={16} className="inline mr-1" /> Export CSV
+                </button>
+              </>}
             </div>
 
             {loading ? (

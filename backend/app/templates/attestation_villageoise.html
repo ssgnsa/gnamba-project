@@ -65,6 +65,18 @@
     margin-bottom: 20px;
     font-size: 14px;
   }
+  .draft-warning {
+    border: 3px solid #a40000;
+    color: #8b0000;
+    background: #fff1f1;
+    padding: 12px;
+    margin: 0 0 20px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
   .body-text { 
     text-align: justify; 
     margin-bottom: 15px; 
@@ -111,6 +123,11 @@
 </style>
 </head>
 <body>
+  <div class="draft-warning">
+    Brouillon interne — document non officiel — ne vaut pas certificat foncier<br>
+    Ne constitue pas une délibération du CVGFR
+  </div>
+
   <div class="header">
     <div class="header-left">
       RÉPUBLIQUE DE CÔTE D'IVOIRE<br>
@@ -134,11 +151,11 @@
   </div>
 
   <div class="title-box">
-    <div class="title">Attestation d'Attribution Villageoise</div>
+    <div class="title">Projet d'attestation villageoise</div>
   </div>
 
   <div class="body-text">
-    La Chefferie de <strong>{{ village.nom or '.....................' }}</strong>, représentée par son Chef <strong>{{ village.nom_signataire or '.....................' }}</strong> atteste que :
+    Projet interne relatif au village de <strong>{{ village.nom or '.....................' }}</strong>. Les informations ci-dessous restent à examiner et valider par les autorités compétentes.
   </div>
 
   <div class="info-row"><span class="label">M./Mme :</span> <span class="value">{{ attestation.proprietaire_client_id or '..........................................' }}</span></div>
@@ -161,7 +178,7 @@
   {% endif %}
 
   <div class="body-text" style="margin-top: 30px;">
-    En foi de quoi cette attestation lui est délivrée pour servir et valoir ce que de droit.
+    Ce projet ne constate aucune attribution et ne produit aucun effet juridique.
   </div>
 
   <div class="footer">

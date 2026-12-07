@@ -25,7 +25,6 @@ export default function FileBrowserIntegration({
 }: FileBrowserIntegrationProps) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [currentPath, setCurrentPath] = useState(initialPath);
   const [files, setFiles] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -45,7 +44,7 @@ export default function FileBrowserIntegration({
       const fileList = await resp.json();
       setFiles(fileList);
     } catch {
-      setError("Impossible de charger les fichiers.");
+      return;
     } finally {
       setLoading(false);
     }

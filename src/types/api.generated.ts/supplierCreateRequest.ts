@@ -6,11 +6,11 @@
  */
 
 export interface SupplierCreateRequest {
-  nom: string;
-  email?: string | null;
-  telephone?: string | null;
   adresse?: string | null;
+  email?: string | null;
+  nom: string;
+  notes?: string | null;
   produits_fournis?: string | null;
   statut?: string;
-  notes?: string | null;
+  telephone?: string | null;
 }

@@ -6,11 +6,15 @@
  */
 
 export interface LotissementUpdate {
-  nom?: string | null;
+  arrete_date?: string | null;
+  arrete_lotissement?: string | null;
   code?: string | null;
   description?: string | null;
-  superficie_totale?: number | null;
+  /**
+     * @minLength 2
+     * @maxLength 255
+     */
+  nom?: string;
   nombre_lots_prevus?: number | null;
-  arrete_lotissement?: string | null;
-  arrete_date?: string | null;
+  superficie_totale?: number | null;
 }

@@ -8,4 +8,13 @@
 export type ListCampaignsApiV1LeadsCampaignsGetParams = {
 statut?: string | null;
 type_campagne?: string | null;
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+limit?: number;
+/**
+ * @minimum 0
+ */
+offset?: number;
 };

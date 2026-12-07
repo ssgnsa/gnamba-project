@@ -6,9 +6,10 @@
  */
 
 export interface BodyUploadMediaApiV1MediaPost {
-  file: Blob;
-  category?: string;
   alt_text?: string;
+  category?: string;
   description?: string;
+  file: Blob;
+  metadata?: string | null;
   tags?: string | null;
 }

@@ -10,7 +10,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import dbClient from "../../data/tableClient";
-import { attestationsApi, lotsApi } from "../../api/foncier";
+import { accessApi, attestationsApi, lotsApi } from "../../api/foncier";
 import { logFoncierAudit } from "../../lib/foncierAudit";
 import Badge from "../ui/Badge";
 import MediaPicker from "../media/MediaPicker";
@@ -32,10 +32,14 @@ interface AttestationStatus {
     reference: string;
     numero_lot: string;
     village: string;
+    village_id?: string | null;
     proprietaire_nom?: string | null;
     proprietaire_prenom?: string | null;
   } | null;
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 interface WorkflowValidationProps {
   lotId: string;
@@ -85,13 +89,15 @@ export default function WorkflowValidation({
   const [scanMedia, setScanMedia] = useState<MediaFile | null>(null);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasVillageValidatorAccess, setHasVillageValidatorAccess] = useState(false);
 
   const fetchAttestation = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const [attestationsResult, lotResult] = await Promise.all([
+    const [attestationsResult, lotResult, villageAccessResult] = await Promise.all([
       attestationsApi.listByLot(lotId),
       lotsApi.get(lotId),
+      accessApi.myVillages(),
     ]);
 
     if (attestationsResult.error || lotResult.error) {
@@ -108,18 +114,35 @@ export default function WorkflowValidation({
       return;
     }
 
+    const hierarchy = lotResult.data?.hierarchy;
+    const hierarchyRecord = isRecord(hierarchy) ? hierarchy : null;
+    const villageRecord = isRecord(hierarchyRecord?.village) ? hierarchyRecord.village : null;
+    const normalizedVillageId = typeof villageRecord?.id === "string"
+      ? villageRecord.id
+      : typeof hierarchyRecord?.village_id === "string"
+        ? hierarchyRecord.village_id
+        : null;
     const normalized: AttestationStatus = {
       ...raw,
       foncier_lots: lotResult.data
         ? {
             reference: lotResult.data.reference,
             numero_lot: lotResult.data.numero_lot,
-            village: lotResult.data.hierarchy?.village?.nom ?? "",
+            village: typeof villageRecord?.nom === "string" ? villageRecord.nom : "",
+            village_id: normalizedVillageId,
             proprietaire_nom: lotResult.data.proprietaire_nom,
             proprietaire_prenom: lotResult.data.proprietaire_prenom,
           }
         : null,
     };
+    const villageId = normalized.foncier_lots?.village_id;
+    setHasVillageValidatorAccess(
+      Boolean(
+        villageId && villageAccessResult.data?.accesses?.some(
+          (access) => access.village_id === villageId && access.access_level === "validateur",
+        ),
+      ),
+    );
     setAttestation(normalized);
     setLoading(false);
   }, [lotId]);
@@ -153,7 +176,7 @@ export default function WorkflowValidation({
   }, [attestation?.id, fetchScan]);
 
   const canSubmit = isAdmin;
-  const canValidateChef = isAdmin;
+  const canValidateChef = isAdmin || hasVillageValidatorAccess;
 
   const handleSubmit = async () => {
     if (!attestation) return;
@@ -180,7 +203,7 @@ export default function WorkflowValidation({
       alert("Connexion requise pour valider.");
       return;
     }
-    if (!confirm("Valider l’attestation (signature physique du Chef) ?"))
+    if (!confirm("Enregistrer la validation applicative de cette attestation ? Cette action ne vaut pas délibération du CVGFR."))
       return;
 
     setValidatingChef(true);
@@ -266,10 +289,10 @@ export default function WorkflowValidation({
             </div>
             <div>
               <h2 className="text-lg font-bold text-gray-900">
-                Validation Chef de Village
+                Validation applicative du village
               </h2>
               <p className="text-sm text-gray-500">
-                Signature physique requise
+                Cette étape EGS ne vaut pas délibération du CVGFR.
               </p>
             </div>
           </div>
@@ -388,9 +411,9 @@ export default function WorkflowValidation({
                 )}
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                {attestation.statut === "valide"
-                  ? `Validé par ${attestation.validation_chef_nom || "Chef du village"}`
-                  : "Signature physique du Chef requise"}
+                  {attestation.statut === "valide"
+                  ? `Validation enregistrée par ${attestation.validation_chef_nom || "un validateur"}`
+                  : "Validation applicative requise"}
               </p>
               {attestation.statut === "soumis" && canValidateChef && (
                 <button
@@ -398,12 +421,12 @@ export default function WorkflowValidation({
                   disabled={validatingChef}
                   className="mt-2 px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 disabled:opacity-50"
                 >
-                  {validatingChef ? "Validation..." : "Valider (Chef)"}
+                  {validatingChef ? "Validation..." : "Valider dans EGS"}
                 </button>
               )}
               {attestation.statut === "soumis" && !canValidateChef && (
                 <p className="text-xs text-amber-600 mt-2">
-                  Accès réservé au Chef (validateur village) ou admin.
+                  Accès réservé au validateur affecté à ce village ou à l’administrateur.
                 </p>
               )}
             </div>

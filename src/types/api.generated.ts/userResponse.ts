@@ -6,14 +6,17 @@
  */
 
 export interface UserResponse {
-  id: string;
-  entity_id: string;
-  email: string;
-  full_name: string;
-  role: string;
+  aal?: string | null;
   access_level: string;
-  poste?: string | null;
-  department?: string | null;
-  phone?: string | null;
   avatar_url?: string | null;
+  department?: string | null;
+  email: string;
+  entity_id: string;
+  full_name: string;
+  id: string;
+  mfa_enabled?: boolean;
+  mfa_verified?: boolean | null;
+  phone?: string | null;
+  poste?: string | null;
+  role: string;
 }

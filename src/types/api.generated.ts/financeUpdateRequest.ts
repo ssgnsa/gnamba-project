@@ -4,18 +4,22 @@
  * EGS Local API
  * OpenAPI spec version: 0.2.0
  */
+import type { FinanceUpdateRequestTypeOperation } from './financeUpdateRequestTypeOperation';
 
 /**
  * Mise à jour partielle - tous les champs optionnels.
  */
 export interface FinanceUpdateRequest {
-  type_transaction?: string | null;
   categorie?: string | null;
-  montant?: number | null;
-  date_transaction?: string | null;
-  mode_paiement?: string | null;
-  description?: string | null;
   client_id?: string | null;
+  date_operation?: string | null;
+  date_transaction?: string | null;
+  description?: string | null;
+  devise?: string | null;
+  mode_paiement?: string | null;
+  montant?: number | string | null;
   project_id?: string | null;
   statut?: string | null;
+  type_operation?: FinanceUpdateRequestTypeOperation;
+  type_transaction?: string | null;
 }

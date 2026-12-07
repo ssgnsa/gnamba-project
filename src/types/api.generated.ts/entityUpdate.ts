@@ -7,24 +7,24 @@
 import type { EntityUpdateEntityMetadata } from './entityUpdateEntityMetadata';
 
 export interface EntityUpdate {
-  type?: string | null;
-  subtype?: string | null;
-  status?: string | null;
-  display_name?: string | null;
-  first_name?: string | null;
-  last_name?: string | null;
-  company_name?: string | null;
-  id_document_type?: string | null;
-  id_document_number?: string | null;
-  id_document_date?: string | null;
-  id_document_place?: string | null;
-  phone?: string | null;
-  email?: string | null;
   address?: string | null;
-  profession?: string | null;
-  employer?: string | null;
   birth_date?: string | null;
   birth_place?: string | null;
-  nationality?: string | null;
+  company_name?: string | null;
+  display_name?: string | null;
+  email?: string | null;
+  employer?: string | null;
   entity_metadata?: EntityUpdateEntityMetadata;
+  first_name?: string | null;
+  id_document_date?: string | null;
+  id_document_number?: string | null;
+  id_document_place?: string | null;
+  id_document_type?: string | null;
+  last_name?: string | null;
+  nationality?: string | null;
+  phone?: string | null;
+  profession?: string | null;
+  status?: string | null;
+  subtype?: string | null;
+  type?: string | null;
 }

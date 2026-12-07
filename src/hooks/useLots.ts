@@ -4,7 +4,7 @@ import {
   countQueueItems,
   getCachedLots,
 } from "../lib/foncierOffline";
-import type { FoncierLot } from "../types";
+import type { FoncierLotWithHierarchy } from "../types";
 
 interface UseLotsOptions {
   initialPageSize?: number;
@@ -12,7 +12,7 @@ interface UseLotsOptions {
 
 interface UseLotsReturn {
   // Data
-  lots: FoncierLot[];
+  lots: FoncierLotWithHierarchy[];
   totalCount: number;
   villageStats: Record<string, { total: number; count: number }>;
   villageOptions: string[];
@@ -49,7 +49,7 @@ interface UseLotsReturn {
   saveLot: (data: Record<string, unknown>, isUpdate?: boolean) => Promise<any>;
   softDeleteLot: (id: string, reason?: string) => Promise<any>;
   restoreLot: (id: string) => Promise<any>;
-  checkDuplicate: (params: { village: string; lotissement: string; ilot: string; lot: string; exclude_lot_id?: string | null }) => Promise<any>;
+  checkDuplicate: (params: { village: string; lotissement: string; ilot: string; lot: string; exclude_lot_id?: string }) => Promise<any>;
   ensureHierarchy: (params: { village: string; lotissement: string; ilot: string }) => Promise<any>;
   
   // Offline
@@ -57,14 +57,14 @@ interface UseLotsReturn {
   refreshQueueCount: () => Promise<number>;
   
   // Local filtered/paged data
-  applyLocalFilters: (rows: FoncierLot[]) => { paged: FoncierLot[]; total: number };
+  applyLocalFilters: (rows: FoncierLotWithHierarchy[]) => { paged: FoncierLotWithHierarchy[]; total: number };
 }
 
 export function useLots(options: UseLotsOptions = {}): UseLotsReturn {
   const { initialPageSize = 20 } = options;
   
   // Core data
-  const [lots, setLots] = useState<FoncierLot[]>([]);
+  const [lots, setLots] = useState<FoncierLotWithHierarchy[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [villageStats, setVillageStats] = useState<Record<string, { total: number; count: number }>>({});
   const [villageOptions, setVillageOptions] = useState<string[]>([]);
@@ -104,7 +104,7 @@ export function useLots(options: UseLotsOptions = {}): UseLotsReturn {
   }, [filterStatut, filterVillage, showArchived]);
 
   // Local filtering for offline/immediate feedback
-  const applyLocalFilters = useCallback((rows: FoncierLot[]) => {
+  const applyLocalFilters = useCallback((rows: FoncierLotWithHierarchy[]) => {
     let filtered = rows.slice();
     if (!showArchived) {
       filtered = filtered.filter((lot) => !lot.deleted_at);
@@ -159,10 +159,10 @@ export function useLots(options: UseLotsOptions = {}): UseLotsReturn {
         page,
         limit: pageSize,
         include_archived: showArchived,
-      })) as { error?: unknown; data?: FoncierLot[] | null; count?: number | null } | null;
+      })) as { error?: unknown; data?: FoncierLotWithHierarchy[] | null; count?: number | null } | null;
       const result = (repositoryResult ?? { error: null, data: [], count: 0 }) as {
         error?: unknown;
-        data?: FoncierLot[] | null;
+        data?: FoncierLotWithHierarchy[] | null;
         count?: number | null;
       };
 
@@ -247,7 +247,7 @@ export function useLots(options: UseLotsOptions = {}): UseLotsReturn {
     return foncierRepository.restoreLot(id);
   }, []);
 
-  const checkDuplicate = useCallback(async (params: { village: string; lotissement: string; ilot: string; lot: string; exclude_lot_id?: string | null }) => {
+  const checkDuplicate = useCallback(async (params: { village: string; lotissement: string; ilot: string; lot: string; exclude_lot_id?: string }) => {
     return foncierRepository.checkDuplicate(params);
   }, []);
 
@@ -306,7 +306,7 @@ export function useLots(options: UseLotsOptions = {}): UseLotsReturn {
 }
 
 // Helper function for village stats
-function buildVillageStats(rows: FoncierLot[], showArchived: boolean) {
+function buildVillageStats(rows: FoncierLotWithHierarchy[], showArchived: boolean) {
   const map: Record<string, { total: number; count: number }> = {};
   rows.forEach((lot) => {
     if (!showArchived && lot.deleted_at) return;

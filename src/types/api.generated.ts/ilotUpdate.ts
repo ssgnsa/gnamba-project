@@ -6,7 +6,11 @@
  */
 
 export interface IlotUpdate {
-  numero?: string | null;
   description?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  numero?: string;
   superficie_totale?: number | null;
 }

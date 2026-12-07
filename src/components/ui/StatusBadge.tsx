@@ -3,11 +3,10 @@
  * reserve→jaune, annule→gris, archive→gris foncé, brouillon→gris,
  * soumis→bleu, valide→vert, revoqué→rouge, livre→vert.
  */
-import { FC, ClassNameIndex } from "react";
+import { FC } from "react";
 
 interface StatusBadgeProps {
   status: string;
-  size?: "sm" | "md";
   customLabels?: Record<string, string>;
 }
 
@@ -43,7 +42,6 @@ const statusColors: Record<string, string> = {
 
 export const StatusBadge: FC<StatusBadgeProps> = ({
   status,
-  size = "md",
   customLabels,
 }) => {
   const label = customLabels?.[status] || defaultLabels[status] || status;

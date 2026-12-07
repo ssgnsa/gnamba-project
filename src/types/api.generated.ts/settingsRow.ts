@@ -10,17 +10,17 @@ import type { SettingsRowValidationSchema } from './settingsRowValidationSchema'
  * Ligne de paramètre pour requête bulk
  */
 export interface SettingsRow {
+  category?: string;
+  default_value?: unknown | null;
+  description?: string | null;
+  is_editable?: boolean;
+  is_public?: boolean;
   /**
      * @minLength 1
      * @maxLength 100
      */
   key: string;
+  validation_schema?: SettingsRowValidationSchema;
   value?: unknown;
   value_type?: string;
-  category?: string;
-  description?: string | null;
-  is_public?: boolean;
-  is_editable?: boolean;
-  validation_schema?: SettingsRowValidationSchema;
-  default_value?: unknown | null;
 }

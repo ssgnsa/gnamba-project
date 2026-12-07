@@ -12,16 +12,25 @@ from dotenv import load_dotenv
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect, text
+from sqlalchemy.engine import make_url
 
 # Load POSTGRES_PASSWORD (and other vars) from backend/.env before deciding
 # the test DATABASE_URL, so the password is available for injection.
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 if os.getenv("EGS_ALLOW_FONCIER_INTEGRATION") == "1":
-    _pg_password = os.getenv("POSTGRES_PASSWORD", "")
-    os.environ["DATABASE_URL"] = (
-        f"postgresql://postgres:{_pg_password}@127.0.0.1:5433/egs_test"
-    )
+    _integration_database_url = os.getenv("DATABASE_URL", "")
+    if not _integration_database_url:
+        _pg_password = os.getenv("POSTGRES_PASSWORD", "")
+        _integration_database_url = (
+            f"postgresql://postgres:{_pg_password}@127.0.0.1:5433/egs_test"
+        )
+    _integration_database = make_url(_integration_database_url).database
+    if not _integration_database or not _integration_database.endswith("_test"):
+        raise RuntimeError(
+            "EGS_ALLOW_FONCIER_INTEGRATION=1 requires DATABASE_URL to target a database ending in _test"
+        )
+    os.environ["DATABASE_URL"] = _integration_database_url
 else:
     # Force a local sqlite DB for tests to run isolated from Postgres.
     # `setdefault` ne suffit pas: .env (chargé juste avant avec override=False)
