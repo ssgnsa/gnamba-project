@@ -34,7 +34,8 @@ describe("ResetPasswordPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer le nouveau mot de passe" }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/auth/password/reset");
+    const requestUrl = new URL(String(fetchMock.mock.calls[0][0]), window.location.origin);
+    expect(requestUrl.pathname).toBe("/api/v1/auth/password/reset");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       token: "high-entropy-reset-token-1234567890",
       new_password: "UnePhraseDePasseTresSolide2026!",

@@ -67,6 +67,8 @@ Ces décisions sont enregistrées comme arbitrages du maître d'ouvrage au 6 dé
 - `alembic heads` : une seule tête, `044_rename_lot_prix_catalogue`. Aucun upgrade PostgreSQL n'a été exécuté localement.
 - Revue du PDF backend avec données synthétiques et WeasyPrint 70.0 : génération réussie, mais rendu sur deux pages A4. Le bandeau d'avertissement et le titre ne sont pas visuellement mis en évidence ; l'en-tête est empilé, le QR code et la signature sont repoussés sur une seconde page largement vide. Le corps conserve « devient attributaire » / « cédé par », en contradiction avec la phrase disant qu'aucune attribution n'est constatée. **Revue visuelle refusée ; correction du gabarit et nouvelle revue nécessaires.**
 - Le rendu a été réalisé localement avec des valeurs de démonstration ; aucune donnée métier réelle n'a été utilisée.
+- CI initiale `47891987459` sur `cbb36a4754f63e06dcc0bff5daaf0d18506724e6` : échec. La migration 032 attend le rôle PostgreSQL `postgres`, absent du service CI; le test de réinitialisation de mot de passe supposait une URL relative malgré la base API configurée. Les tests backend PostgreSQL et les jobs dépendants ont donc été ignorés.
+- Correctifs préparés : création du rôle `postgres NOLOGIN` dans la base PostgreSQL éphémère CI; assertion frontend du chemin d'URL, indépendante de l'hôte configuré. Le test ciblé `ResetPasswordPage.test.tsx` passe (2/2). Le workflow complet PostgreSQL doit être relancé sur le commit correctif.
 
 ## 6. Verdict
 
